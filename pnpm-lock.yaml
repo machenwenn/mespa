@@ -306,6 +306,12 @@ importers:
 
   packages/persistence:
     dependencies:
+      '@mespa/application':
+        specifier: workspace:*
+        version: link:../application
+      '@mespa/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@mespa/domain':
         specifier: workspace:*
         version: link:../domain
