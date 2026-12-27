@@ -138,6 +138,36 @@ jobs:
         env:
           DATABASE_URL: postgres://mespa:mespa@localhost:5432/mespa
 
+  worker:
+    name: JOB-01/SIM-01 sur PostgreSQL reel (MES-012)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env:
+          POSTGRES_USER: mespa
+          POSTGRES_PASSWORD: mespa
+          POSTGRES_DB: mespa
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U mespa -d mespa" --health-interval 5s --health-timeout 3s --health-retries 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/migrate.mjs up
+        env:
+          DATABASE_URL: postgres://mespa:mespa@localhost:5432/mespa
+      - run: pnpm --filter @mespa/worker test
+        env:
+          DATABASE_URL: postgres://mespa:mespa@localhost:5432/mespa
+
   compose:
     name: validation du Compose infra
     runs-on: ubuntu-latest

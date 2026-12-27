@@ -11,6 +11,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@mespa/contracts": "workspace:*",
+    "@mespa/domain": "workspace:*",
+    "@mespa/persistence": "workspace:*",
+    "@mespa/solver-adapter": "workspace:*",
     "pg": "8.23.1"
   },
   "devDependencies": {
