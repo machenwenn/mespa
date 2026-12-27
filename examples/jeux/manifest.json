@@ -1,0 +1,23 @@
+{
+ "schema": "mespa-manifest-v1",
+ "jeux": [
+  {
+   "file": "normal-42.json",
+   "schema": "mespa-fixture-v2",
+   "profil": "normal",
+   "seed": 42,
+   "operations": 200,
+   "workOrders": 50,
+   "sha256": "01cf885e25bf90db92ce4c669760712873fbfcb8484abf8042d277ac3bcec2ab"
+  },
+  {
+   "file": "sature-42.json",
+   "schema": "mespa-fixture-v2",
+   "profil": "sature",
+   "seed": 42,
+   "operations": 200,
+   "workOrders": 50,
+   "sha256": "7ee9b55b54583180c5742b50c578f71e3e86f8107565446a69a1a94c4db1fc46"
+  }
+ ]
+}

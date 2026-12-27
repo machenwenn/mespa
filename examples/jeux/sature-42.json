@@ -1,0 +1,5000 @@
+{
+ "schema": "mespa-fixture-v2",
+ "profil": "sature",
+ "seed": 42,
+ "origin": "2027-01-11T00:00:00Z",
+ "timeZone": "Europe/Paris",
+ "horizonSeconds": 2592000,
+ "site": {
+  "id": "site-1"
+ },
+ "sections": [
+  {
+   "id": "section-atelier-1",
+   "code": "ATELIER-1"
+  }
+ ],
+ "calendars": [
+  {
+   "id": "cal-atelier-1",
+   "sectionId": "section-atelier-1",
+   "windows": [
+    {
+     "start": 21600,
+     "end": 50400
+    },
+    {
+     "start": 50400,
+     "end": 79200
+    },
+    {
+     "start": 108000,
+     "end": 136800
+    },
+    {
+     "start": 136800,
+     "end": 165600
+    },
+    {
+     "start": 194400,
+     "end": 223200
+    },
+    {
+     "start": 223200,
+     "end": 252000
+    },
+    {
+     "start": 280800,
+     "end": 309600
+    },
+    {
+     "start": 309600,
+     "end": 338400
+    },
+    {
+     "start": 367200,
+     "end": 396000
+    },
+    {
+     "start": 396000,
+     "end": 424800
+    },
+    {
+     "start": 626400,
+     "end": 655200
+    },
+    {
+     "start": 655200,
+     "end": 684000
+    },
+    {
+     "start": 712800,
+     "end": 741600
+    },
+    {
+     "start": 741600,
+     "end": 770400
+    },
+    {
+     "start": 799200,
+     "end": 828000
+    },
+    {
+     "start": 828000,
+     "end": 856800
+    },
+    {
+     "start": 885600,
+     "end": 914400
+    },
+    {
+     "start": 914400,
+     "end": 943200
+    },
+    {
+     "start": 972000,
+     "end": 1000800
+    },
+    {
+     "start": 1000800,
+     "end": 1029600
+    },
+    {
+     "start": 1231200,
+     "end": 1260000
+    },
+    {
+     "start": 1260000,
+     "end": 1288800
+    },
+    {
+     "start": 1317600,
+     "end": 1346400
+    },
+    {
+     "start": 1346400,
+     "end": 1375200
+    },
+    {
+     "start": 1404000,
+     "end": 1432800
+    },
+    {
+     "start": 1432800,
+     "end": 1461600
+    },
+    {
+     "start": 1490400,
+     "end": 1519200
+    },
+    {
+     "start": 1519200,
+     "end": 1548000
+    },
+    {
+     "start": 1576800,
+     "end": 1605600
+    },
+    {
+     "start": 1605600,
+     "end": 1634400
+    },
+    {
+     "start": 1836000,
+     "end": 1864800
+    },
+    {
+     "start": 1864800,
+     "end": 1893600
+    },
+    {
+     "start": 1922400,
+     "end": 1951200
+    },
+    {
+     "start": 1951200,
+     "end": 1980000
+    },
+    {
+     "start": 2008800,
+     "end": 2037600
+    },
+    {
+     "start": 2037600,
+     "end": 2066400
+    },
+    {
+     "start": 2095200,
+     "end": 2124000
+    },
+    {
+     "start": 2124000,
+     "end": 2152800
+    },
+    {
+     "start": 2181600,
+     "end": 2210400
+    },
+    {
+     "start": 2210400,
+     "end": 2239200
+    },
+    {
+     "start": 2440800,
+     "end": 2469600
+    },
+    {
+     "start": 2469600,
+     "end": 2498400
+    },
+    {
+     "start": 2527200,
+     "end": 2556000
+    },
+    {
+     "start": 2556000,
+     "end": 2584800
+    }
+   ],
+   "exceptions": [
+    {
+     "id": "panne-0",
+     "kind": "maintenance",
+     "start": 28800,
+     "end": 43200,
+     "label": "Panne M-0"
+    },
+    {
+     "id": "panne-3",
+     "kind": "maintenance",
+     "start": 298800,
+     "end": 313200,
+     "label": "Panne M-3"
+    },
+    {
+     "id": "panne-9",
+     "kind": "maintenance",
+     "start": 820800,
+     "end": 835200,
+     "label": "Panne M-1"
+    },
+    {
+     "id": "panne-15",
+     "kind": "maintenance",
+     "start": 1324800,
+     "end": 1339200,
+     "label": "Panne M-3"
+    },
+    {
+     "id": "panne-18",
+     "kind": "maintenance",
+     "start": 1594800,
+     "end": 1609200,
+     "label": "Panne M-2"
+    },
+    {
+     "id": "panne-21",
+     "kind": "maintenance",
+     "start": 1846800,
+     "end": 1861200,
+     "label": "Panne M-1"
+    },
+    {
+     "id": "panne-24",
+     "kind": "maintenance",
+     "start": 2116800,
+     "end": 2131200,
+     "label": "Panne M-0"
+    }
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "M0",
+   "code": "M0",
+   "sectionId": "section-atelier-1",
+   "slotId": "slot-principal-M0",
+   "maintenance": [
+    {
+     "start": 802800,
+     "end": 810000
+    }
+   ]
+  },
+  {
+   "id": "M1",
+   "code": "M1",
+   "sectionId": "section-atelier-1",
+   "slotId": "slot-principal-M1",
+   "maintenance": [
+    {
+     "start": 903600,
+     "end": 910800
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "code": "M2",
+   "sectionId": "section-atelier-1",
+   "slotId": "slot-principal-M2",
+   "maintenance": [
+    {
+     "start": 982800,
+     "end": 990000
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "code": "M3",
+   "sectionId": "section-atelier-1",
+   "slotId": "slot-principal-M3",
+   "maintenance": [
+    {
+     "start": 720000,
+     "end": 727200
+    }
+   ]
+  }
+ ],
+ "workforcePools": [
+  {
+   "id": "equipe-a",
+   "sectionId": "section-atelier-1",
+   "windows": [
+    {
+     "start": 21600,
+     "end": 50400,
+     "headcount": 2
+    },
+    {
+     "start": 50400,
+     "end": 79200,
+     "headcount": 2
+    },
+    {
+     "start": 108000,
+     "end": 136800,
+     "headcount": 2
+    },
+    {
+     "start": 136800,
+     "end": 165600,
+     "headcount": 2
+    },
+    {
+     "start": 194400,
+     "end": 223200,
+     "headcount": 2
+    },
+    {
+     "start": 223200,
+     "end": 252000,
+     "headcount": 2
+    },
+    {
+     "start": 280800,
+     "end": 309600,
+     "headcount": 2
+    },
+    {
+     "start": 309600,
+     "end": 338400,
+     "headcount": 2
+    },
+    {
+     "start": 367200,
+     "end": 396000,
+     "headcount": 2
+    },
+    {
+     "start": 396000,
+     "end": 424800,
+     "headcount": 2
+    },
+    {
+     "start": 626400,
+     "end": 655200,
+     "headcount": 2
+    },
+    {
+     "start": 655200,
+     "end": 684000,
+     "headcount": 2
+    },
+    {
+     "start": 712800,
+     "end": 741600,
+     "headcount": 2
+    },
+    {
+     "start": 741600,
+     "end": 770400,
+     "headcount": 2
+    },
+    {
+     "start": 799200,
+     "end": 828000,
+     "headcount": 2
+    },
+    {
+     "start": 828000,
+     "end": 856800,
+     "headcount": 2
+    },
+    {
+     "start": 885600,
+     "end": 914400,
+     "headcount": 2
+    },
+    {
+     "start": 914400,
+     "end": 943200,
+     "headcount": 2
+    },
+    {
+     "start": 972000,
+     "end": 1000800,
+     "headcount": 2
+    },
+    {
+     "start": 1000800,
+     "end": 1029600,
+     "headcount": 2
+    },
+    {
+     "start": 1231200,
+     "end": 1260000,
+     "headcount": 2
+    },
+    {
+     "start": 1260000,
+     "end": 1288800,
+     "headcount": 2
+    },
+    {
+     "start": 1317600,
+     "end": 1346400,
+     "headcount": 2
+    },
+    {
+     "start": 1346400,
+     "end": 1375200,
+     "headcount": 2
+    },
+    {
+     "start": 1404000,
+     "end": 1432800,
+     "headcount": 2
+    },
+    {
+     "start": 1432800,
+     "end": 1461600,
+     "headcount": 2
+    },
+    {
+     "start": 1490400,
+     "end": 1519200,
+     "headcount": 2
+    },
+    {
+     "start": 1519200,
+     "end": 1548000,
+     "headcount": 2
+    },
+    {
+     "start": 1576800,
+     "end": 1605600,
+     "headcount": 2
+    },
+    {
+     "start": 1605600,
+     "end": 1634400,
+     "headcount": 2
+    },
+    {
+     "start": 1836000,
+     "end": 1864800,
+     "headcount": 2
+    },
+    {
+     "start": 1864800,
+     "end": 1893600,
+     "headcount": 2
+    },
+    {
+     "start": 1922400,
+     "end": 1951200,
+     "headcount": 2
+    },
+    {
+     "start": 1951200,
+     "end": 1980000,
+     "headcount": 2
+    },
+    {
+     "start": 2008800,
+     "end": 2037600,
+     "headcount": 2
+    },
+    {
+     "start": 2037600,
+     "end": 2066400,
+     "headcount": 2
+    },
+    {
+     "start": 2095200,
+     "end": 2124000,
+     "headcount": 2
+    },
+    {
+     "start": 2124000,
+     "end": 2152800,
+     "headcount": 2
+    },
+    {
+     "start": 2181600,
+     "end": 2210400,
+     "headcount": 2
+    },
+    {
+     "start": 2210400,
+     "end": 2239200,
+     "headcount": 2
+    },
+    {
+     "start": 2440800,
+     "end": 2469600,
+     "headcount": 2
+    },
+    {
+     "start": 2469600,
+     "end": 2498400,
+     "headcount": 2
+    },
+    {
+     "start": 2527200,
+     "end": 2556000,
+     "headcount": 2
+    },
+    {
+     "start": 2556000,
+     "end": 2584800,
+     "headcount": 2
+    }
+   ]
+  }
+ ],
+ "workOrders": [
+  {
+   "id": "OF-1",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-1",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 11,
+   "unit": "piece",
+   "dueOffsetSeconds": 950400,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-2",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-2",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 54,
+   "unit": "piece",
+   "dueOffsetSeconds": 691200,
+   "urgent": true,
+   "urgentMotive": "Commande prioritaire client",
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-3",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-3",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 35,
+   "unit": "piece",
+   "dueOffsetSeconds": 2160000,
+   "urgent": false,
+   "createdOffsetSeconds": 432000
+  },
+  {
+   "id": "OF-4",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-4",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 96,
+   "unit": "piece",
+   "dueOffsetSeconds": 2332800,
+   "urgent": true,
+   "urgentMotive": "Commande prioritaire client",
+   "createdOffsetSeconds": 604800
+  },
+  {
+   "id": "OF-5",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-5",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 52,
+   "unit": "piece",
+   "dueOffsetSeconds": 1900800,
+   "urgent": false,
+   "createdOffsetSeconds": 172800
+  },
+  {
+   "id": "OF-6",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-6",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 61,
+   "unit": "piece",
+   "dueOffsetSeconds": 1123200,
+   "urgent": true,
+   "urgentMotive": "Commande prioritaire client",
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-7",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-7",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 23,
+   "unit": "piece",
+   "dueOffsetSeconds": 345600,
+   "urgent": true,
+   "urgentMotive": "Commande prioritaire client",
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-8",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-8",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 73,
+   "unit": "piece",
+   "dueOffsetSeconds": 1209600,
+   "urgent": true,
+   "urgentMotive": "Commande prioritaire client",
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-9",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-9",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 88,
+   "unit": "piece",
+   "dueOffsetSeconds": 1814400,
+   "urgent": true,
+   "urgentMotive": "Commande prioritaire client",
+   "createdOffsetSeconds": 86400
+  },
+  {
+   "id": "OF-10",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-10",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 99,
+   "unit": "piece",
+   "dueOffsetSeconds": 1209600,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-11",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-11",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 81,
+   "unit": "piece",
+   "dueOffsetSeconds": 2332800,
+   "urgent": true,
+   "urgentMotive": "Commande prioritaire client",
+   "createdOffsetSeconds": 604800
+  },
+  {
+   "id": "OF-12",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-12",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 15,
+   "unit": "piece",
+   "dueOffsetSeconds": 1728000,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-13",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-13",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 50,
+   "unit": "piece",
+   "dueOffsetSeconds": 432000,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-14",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-14",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 34,
+   "unit": "piece",
+   "dueOffsetSeconds": 1123200,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-15",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-15",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 46,
+   "unit": "piece",
+   "dueOffsetSeconds": 2246400,
+   "urgent": false,
+   "createdOffsetSeconds": 518400
+  },
+  {
+   "id": "OF-16",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-16",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 35,
+   "unit": "piece",
+   "dueOffsetSeconds": 604800,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-17",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-17",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 91,
+   "unit": "piece",
+   "dueOffsetSeconds": 2505600,
+   "urgent": false,
+   "createdOffsetSeconds": 777600
+  },
+  {
+   "id": "OF-18",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-18",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 88,
+   "unit": "piece",
+   "dueOffsetSeconds": 2505600,
+   "urgent": true,
+   "urgentMotive": "Commande prioritaire client",
+   "createdOffsetSeconds": 777600
+  },
+  {
+   "id": "OF-19",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-19",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 64,
+   "unit": "piece",
+   "dueOffsetSeconds": 1987200,
+   "urgent": false,
+   "createdOffsetSeconds": 259200
+  },
+  {
+   "id": "OF-20",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-20",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 55,
+   "unit": "piece",
+   "dueOffsetSeconds": 691200,
+   "urgent": true,
+   "urgentMotive": "Commande prioritaire client",
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-21",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-21",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 32,
+   "unit": "piece",
+   "dueOffsetSeconds": 691200,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-22",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-22",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 20,
+   "unit": "piece",
+   "dueOffsetSeconds": 777600,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-23",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-23",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 42,
+   "unit": "piece",
+   "dueOffsetSeconds": 777600,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-24",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-24",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 76,
+   "unit": "piece",
+   "dueOffsetSeconds": 950400,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-25",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-25",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 94,
+   "unit": "piece",
+   "dueOffsetSeconds": 2073600,
+   "urgent": false,
+   "createdOffsetSeconds": 345600
+  },
+  {
+   "id": "OF-26",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-26",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 29,
+   "unit": "piece",
+   "dueOffsetSeconds": 2332800,
+   "urgent": false,
+   "createdOffsetSeconds": 604800
+  },
+  {
+   "id": "OF-27",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-27",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 16,
+   "unit": "piece",
+   "dueOffsetSeconds": 345600,
+   "urgent": true,
+   "urgentMotive": "Commande prioritaire client",
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-28",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-28",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 91,
+   "unit": "piece",
+   "dueOffsetSeconds": 1900800,
+   "urgent": true,
+   "urgentMotive": "Commande prioritaire client",
+   "createdOffsetSeconds": 172800
+  },
+  {
+   "id": "OF-29",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-29",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 79,
+   "unit": "piece",
+   "dueOffsetSeconds": 1814400,
+   "urgent": false,
+   "createdOffsetSeconds": 86400
+  },
+  {
+   "id": "OF-30",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-30",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 36,
+   "unit": "piece",
+   "dueOffsetSeconds": 432000,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-31",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-31",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 55,
+   "unit": "piece",
+   "dueOffsetSeconds": 2419200,
+   "urgent": true,
+   "urgentMotive": "Commande prioritaire client",
+   "createdOffsetSeconds": 691200
+  },
+  {
+   "id": "OF-32",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-32",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 82,
+   "unit": "piece",
+   "dueOffsetSeconds": 345600,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-33",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-33",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 98,
+   "unit": "piece",
+   "dueOffsetSeconds": 2332800,
+   "urgent": false,
+   "createdOffsetSeconds": 604800
+  },
+  {
+   "id": "OF-34",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-34",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 41,
+   "unit": "piece",
+   "dueOffsetSeconds": 1468800,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-35",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-35",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 83,
+   "unit": "piece",
+   "dueOffsetSeconds": 1641600,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-36",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-36",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 21,
+   "unit": "piece",
+   "dueOffsetSeconds": 1468800,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-37",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-37",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 25,
+   "unit": "piece",
+   "dueOffsetSeconds": 1123200,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-38",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-38",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 33,
+   "unit": "piece",
+   "dueOffsetSeconds": 1123200,
+   "urgent": true,
+   "urgentMotive": "Commande prioritaire client",
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-39",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-39",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 58,
+   "unit": "piece",
+   "dueOffsetSeconds": 2332800,
+   "urgent": false,
+   "createdOffsetSeconds": 604800
+  },
+  {
+   "id": "OF-40",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-40",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 52,
+   "unit": "piece",
+   "dueOffsetSeconds": 2332800,
+   "urgent": false,
+   "createdOffsetSeconds": 604800
+  },
+  {
+   "id": "OF-41",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-41",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 40,
+   "unit": "piece",
+   "dueOffsetSeconds": 777600,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-42",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-42",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 83,
+   "unit": "piece",
+   "dueOffsetSeconds": 1209600,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-43",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-43",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 68,
+   "unit": "piece",
+   "dueOffsetSeconds": 1382400,
+   "urgent": true,
+   "urgentMotive": "Commande prioritaire client",
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-44",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-44",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 38,
+   "unit": "piece",
+   "dueOffsetSeconds": 864000,
+   "urgent": true,
+   "urgentMotive": "Commande prioritaire client",
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-45",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-45",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 88,
+   "unit": "piece",
+   "dueOffsetSeconds": 1468800,
+   "urgent": true,
+   "urgentMotive": "Commande prioritaire client",
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-46",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-46",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 72,
+   "unit": "piece",
+   "dueOffsetSeconds": 2160000,
+   "urgent": false,
+   "createdOffsetSeconds": 432000
+  },
+  {
+   "id": "OF-47",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-47",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 50,
+   "unit": "piece",
+   "dueOffsetSeconds": 950400,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-48",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-48",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 11,
+   "unit": "piece",
+   "dueOffsetSeconds": 1468800,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-49",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-49",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 58,
+   "unit": "piece",
+   "dueOffsetSeconds": 691200,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  },
+  {
+   "id": "OF-50",
+   "sectionId": "section-atelier-1",
+   "externalRef": {
+    "source": "ERP-FICTIF",
+    "number": "OF-50",
+    "observedAt": "2027-01-11T00:00:00Z"
+   },
+   "quantity": 49,
+   "unit": "piece",
+   "dueOffsetSeconds": 1123200,
+   "urgent": false,
+   "createdOffsetSeconds": 0
+  }
+ ],
+ "operations": [
+  {
+   "id": "OF-1-1",
+   "orderId": "OF-1",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 68,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-1-2",
+   "orderId": "OF-1",
+   "predecessorId": "OF-1-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 74,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-1-3",
+   "orderId": "OF-1",
+   "predecessorId": "OF-1-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 58,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-1-4",
+   "orderId": "OF-1",
+   "predecessorId": "OF-1-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 29,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-2-1",
+   "orderId": "OF-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 57,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-2-2",
+   "orderId": "OF-2",
+   "predecessorId": "OF-2-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 47,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-2-3",
+   "orderId": "OF-2",
+   "predecessorId": "OF-2-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 41,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-2-4",
+   "orderId": "OF-2",
+   "predecessorId": "OF-2-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 63,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-3-1",
+   "orderId": "OF-3",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 47,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-3-2",
+   "orderId": "OF-3",
+   "predecessorId": "OF-3-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 37,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-3-3",
+   "orderId": "OF-3",
+   "predecessorId": "OF-3-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 48,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-3-4",
+   "orderId": "OF-3",
+   "predecessorId": "OF-3-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 72,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-4-1",
+   "orderId": "OF-4",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 45,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-4-2",
+   "orderId": "OF-4",
+   "predecessorId": "OF-4-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 33,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-4-3",
+   "orderId": "OF-4",
+   "predecessorId": "OF-4-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 43,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-4-4",
+   "orderId": "OF-4",
+   "predecessorId": "OF-4-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 33,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-5-1",
+   "orderId": "OF-5",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 59,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-5-2",
+   "orderId": "OF-5",
+   "predecessorId": "OF-5-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 74,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-5-3",
+   "orderId": "OF-5",
+   "predecessorId": "OF-5-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 52,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-5-4",
+   "orderId": "OF-5",
+   "predecessorId": "OF-5-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 42,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-6-1",
+   "orderId": "OF-6",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 21,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-6-2",
+   "orderId": "OF-6",
+   "predecessorId": "OF-6-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 74,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-6-3",
+   "orderId": "OF-6",
+   "predecessorId": "OF-6-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 32,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-6-4",
+   "orderId": "OF-6",
+   "predecessorId": "OF-6-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 60,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-7-1",
+   "orderId": "OF-7",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 54,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-7-2",
+   "orderId": "OF-7",
+   "predecessorId": "OF-7-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 36,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-7-3",
+   "orderId": "OF-7",
+   "predecessorId": "OF-7-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 31,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-7-4",
+   "orderId": "OF-7",
+   "predecessorId": "OF-7-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 24,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-8-1",
+   "orderId": "OF-8",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 38,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-8-2",
+   "orderId": "OF-8",
+   "predecessorId": "OF-8-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 45,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-8-3",
+   "orderId": "OF-8",
+   "predecessorId": "OF-8-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 64,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-8-4",
+   "orderId": "OF-8",
+   "predecessorId": "OF-8-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 62,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-9-1",
+   "orderId": "OF-9",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 69,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-9-2",
+   "orderId": "OF-9",
+   "predecessorId": "OF-9-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 29,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-9-3",
+   "orderId": "OF-9",
+   "predecessorId": "OF-9-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 40,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-9-4",
+   "orderId": "OF-9",
+   "predecessorId": "OF-9-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 29,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-10-1",
+   "orderId": "OF-10",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 30,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-10-2",
+   "orderId": "OF-10",
+   "predecessorId": "OF-10-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 33,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-10-3",
+   "orderId": "OF-10",
+   "predecessorId": "OF-10-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 67,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-10-4",
+   "orderId": "OF-10",
+   "predecessorId": "OF-10-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 64,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-11-1",
+   "orderId": "OF-11",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 59,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-11-2",
+   "orderId": "OF-11",
+   "predecessorId": "OF-11-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 18,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-11-3",
+   "orderId": "OF-11",
+   "predecessorId": "OF-11-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 25,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-11-4",
+   "orderId": "OF-11",
+   "predecessorId": "OF-11-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 46,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-12-1",
+   "orderId": "OF-12",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 68,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-12-2",
+   "orderId": "OF-12",
+   "predecessorId": "OF-12-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 55,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-12-3",
+   "orderId": "OF-12",
+   "predecessorId": "OF-12-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 61,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-12-4",
+   "orderId": "OF-12",
+   "predecessorId": "OF-12-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 68,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-13-1",
+   "orderId": "OF-13",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 31,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-13-2",
+   "orderId": "OF-13",
+   "predecessorId": "OF-13-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 36,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-13-3",
+   "orderId": "OF-13",
+   "predecessorId": "OF-13-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 48,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-13-4",
+   "orderId": "OF-13",
+   "predecessorId": "OF-13-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 46,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-14-1",
+   "orderId": "OF-14",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 65,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-14-2",
+   "orderId": "OF-14",
+   "predecessorId": "OF-14-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 28,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-14-3",
+   "orderId": "OF-14",
+   "predecessorId": "OF-14-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 22,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-14-4",
+   "orderId": "OF-14",
+   "predecessorId": "OF-14-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 55,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-15-1",
+   "orderId": "OF-15",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 52,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-15-2",
+   "orderId": "OF-15",
+   "predecessorId": "OF-15-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 27,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-15-3",
+   "orderId": "OF-15",
+   "predecessorId": "OF-15-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 22,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-15-4",
+   "orderId": "OF-15",
+   "predecessorId": "OF-15-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 35,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-16-1",
+   "orderId": "OF-16",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 32,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-16-2",
+   "orderId": "OF-16",
+   "predecessorId": "OF-16-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 37,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-16-3",
+   "orderId": "OF-16",
+   "predecessorId": "OF-16-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 42,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-16-4",
+   "orderId": "OF-16",
+   "predecessorId": "OF-16-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 40,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-17-1",
+   "orderId": "OF-17",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 19,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-17-2",
+   "orderId": "OF-17",
+   "predecessorId": "OF-17-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 54,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-17-3",
+   "orderId": "OF-17",
+   "predecessorId": "OF-17-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 62,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-17-4",
+   "orderId": "OF-17",
+   "predecessorId": "OF-17-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 49,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-18-1",
+   "orderId": "OF-18",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 30,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-18-2",
+   "orderId": "OF-18",
+   "predecessorId": "OF-18-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 56,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-18-3",
+   "orderId": "OF-18",
+   "predecessorId": "OF-18-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 70,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-18-4",
+   "orderId": "OF-18",
+   "predecessorId": "OF-18-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 67,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-19-1",
+   "orderId": "OF-19",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 35,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-19-2",
+   "orderId": "OF-19",
+   "predecessorId": "OF-19-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 25,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-19-3",
+   "orderId": "OF-19",
+   "predecessorId": "OF-19-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 36,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-19-4",
+   "orderId": "OF-19",
+   "predecessorId": "OF-19-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 32,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-20-1",
+   "orderId": "OF-20",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 57,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-20-2",
+   "orderId": "OF-20",
+   "predecessorId": "OF-20-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 39,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-20-3",
+   "orderId": "OF-20",
+   "predecessorId": "OF-20-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 70,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-20-4",
+   "orderId": "OF-20",
+   "predecessorId": "OF-20-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 22,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-21-1",
+   "orderId": "OF-21",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 59,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-21-2",
+   "orderId": "OF-21",
+   "predecessorId": "OF-21-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 22,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-21-3",
+   "orderId": "OF-21",
+   "predecessorId": "OF-21-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 34,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-21-4",
+   "orderId": "OF-21",
+   "predecessorId": "OF-21-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 74,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-22-1",
+   "orderId": "OF-22",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 60,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-22-2",
+   "orderId": "OF-22",
+   "predecessorId": "OF-22-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 64,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-22-3",
+   "orderId": "OF-22",
+   "predecessorId": "OF-22-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 71,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-22-4",
+   "orderId": "OF-22",
+   "predecessorId": "OF-22-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 60,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-23-1",
+   "orderId": "OF-23",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 31,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-23-2",
+   "orderId": "OF-23",
+   "predecessorId": "OF-23-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 22,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-23-3",
+   "orderId": "OF-23",
+   "predecessorId": "OF-23-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 45,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-23-4",
+   "orderId": "OF-23",
+   "predecessorId": "OF-23-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 38,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-24-1",
+   "orderId": "OF-24",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 71,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-24-2",
+   "orderId": "OF-24",
+   "predecessorId": "OF-24-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 59,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-24-3",
+   "orderId": "OF-24",
+   "predecessorId": "OF-24-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 18,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-24-4",
+   "orderId": "OF-24",
+   "predecessorId": "OF-24-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 45,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-25-1",
+   "orderId": "OF-25",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 74,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-25-2",
+   "orderId": "OF-25",
+   "predecessorId": "OF-25-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 46,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-25-3",
+   "orderId": "OF-25",
+   "predecessorId": "OF-25-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 60,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-25-4",
+   "orderId": "OF-25",
+   "predecessorId": "OF-25-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 53,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-26-1",
+   "orderId": "OF-26",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 32,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-26-2",
+   "orderId": "OF-26",
+   "predecessorId": "OF-26-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 72,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-26-3",
+   "orderId": "OF-26",
+   "predecessorId": "OF-26-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 64,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-26-4",
+   "orderId": "OF-26",
+   "predecessorId": "OF-26-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 44,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-27-1",
+   "orderId": "OF-27",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 75,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-27-2",
+   "orderId": "OF-27",
+   "predecessorId": "OF-27-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 66,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-27-3",
+   "orderId": "OF-27",
+   "predecessorId": "OF-27-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 51,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-27-4",
+   "orderId": "OF-27",
+   "predecessorId": "OF-27-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 73,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-28-1",
+   "orderId": "OF-28",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 51,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-28-2",
+   "orderId": "OF-28",
+   "predecessorId": "OF-28-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 49,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-28-3",
+   "orderId": "OF-28",
+   "predecessorId": "OF-28-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 58,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-28-4",
+   "orderId": "OF-28",
+   "predecessorId": "OF-28-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 70,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-29-1",
+   "orderId": "OF-29",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 62,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-29-2",
+   "orderId": "OF-29",
+   "predecessorId": "OF-29-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 29,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-29-3",
+   "orderId": "OF-29",
+   "predecessorId": "OF-29-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 17,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-29-4",
+   "orderId": "OF-29",
+   "predecessorId": "OF-29-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 63,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-30-1",
+   "orderId": "OF-30",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 51,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-30-2",
+   "orderId": "OF-30",
+   "predecessorId": "OF-30-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 50,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-30-3",
+   "orderId": "OF-30",
+   "predecessorId": "OF-30-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 18,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-30-4",
+   "orderId": "OF-30",
+   "predecessorId": "OF-30-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 21,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-31-1",
+   "orderId": "OF-31",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 37,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-31-2",
+   "orderId": "OF-31",
+   "predecessorId": "OF-31-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 68,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-31-3",
+   "orderId": "OF-31",
+   "predecessorId": "OF-31-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 19,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-31-4",
+   "orderId": "OF-31",
+   "predecessorId": "OF-31-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 54,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-32-1",
+   "orderId": "OF-32",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 20,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-32-2",
+   "orderId": "OF-32",
+   "predecessorId": "OF-32-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 30,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-32-3",
+   "orderId": "OF-32",
+   "predecessorId": "OF-32-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 49,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-32-4",
+   "orderId": "OF-32",
+   "predecessorId": "OF-32-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 45,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-33-1",
+   "orderId": "OF-33",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 40,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-33-2",
+   "orderId": "OF-33",
+   "predecessorId": "OF-33-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 40,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-33-3",
+   "orderId": "OF-33",
+   "predecessorId": "OF-33-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 48,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-33-4",
+   "orderId": "OF-33",
+   "predecessorId": "OF-33-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 16,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-34-1",
+   "orderId": "OF-34",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 27,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-34-2",
+   "orderId": "OF-34",
+   "predecessorId": "OF-34-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 45,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-34-3",
+   "orderId": "OF-34",
+   "predecessorId": "OF-34-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 19,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-34-4",
+   "orderId": "OF-34",
+   "predecessorId": "OF-34-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 42,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-35-1",
+   "orderId": "OF-35",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 48,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-35-2",
+   "orderId": "OF-35",
+   "predecessorId": "OF-35-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 41,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-35-3",
+   "orderId": "OF-35",
+   "predecessorId": "OF-35-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 59,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-35-4",
+   "orderId": "OF-35",
+   "predecessorId": "OF-35-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 41,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-36-1",
+   "orderId": "OF-36",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 47,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-36-2",
+   "orderId": "OF-36",
+   "predecessorId": "OF-36-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 40,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-36-3",
+   "orderId": "OF-36",
+   "predecessorId": "OF-36-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 28,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-36-4",
+   "orderId": "OF-36",
+   "predecessorId": "OF-36-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 32,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-37-1",
+   "orderId": "OF-37",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 39,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-37-2",
+   "orderId": "OF-37",
+   "predecessorId": "OF-37-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 67,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-37-3",
+   "orderId": "OF-37",
+   "predecessorId": "OF-37-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 17,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-37-4",
+   "orderId": "OF-37",
+   "predecessorId": "OF-37-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 28,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-38-1",
+   "orderId": "OF-38",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 37,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-38-2",
+   "orderId": "OF-38",
+   "predecessorId": "OF-38-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 53,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-38-3",
+   "orderId": "OF-38",
+   "predecessorId": "OF-38-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 23,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-38-4",
+   "orderId": "OF-38",
+   "predecessorId": "OF-38-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 26,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-39-1",
+   "orderId": "OF-39",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 71,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-39-2",
+   "orderId": "OF-39",
+   "predecessorId": "OF-39-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 42,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-39-3",
+   "orderId": "OF-39",
+   "predecessorId": "OF-39-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 60,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-39-4",
+   "orderId": "OF-39",
+   "predecessorId": "OF-39-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 53,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-40-1",
+   "orderId": "OF-40",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 65,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-40-2",
+   "orderId": "OF-40",
+   "predecessorId": "OF-40-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 65,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-40-3",
+   "orderId": "OF-40",
+   "predecessorId": "OF-40-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 24,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-40-4",
+   "orderId": "OF-40",
+   "predecessorId": "OF-40-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 21,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-41-1",
+   "orderId": "OF-41",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 45,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-41-2",
+   "orderId": "OF-41",
+   "predecessorId": "OF-41-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 23,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-41-3",
+   "orderId": "OF-41",
+   "predecessorId": "OF-41-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 54,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-41-4",
+   "orderId": "OF-41",
+   "predecessorId": "OF-41-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 52,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-42-1",
+   "orderId": "OF-42",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 22,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-42-2",
+   "orderId": "OF-42",
+   "predecessorId": "OF-42-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 21,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-42-3",
+   "orderId": "OF-42",
+   "predecessorId": "OF-42-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 42,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-42-4",
+   "orderId": "OF-42",
+   "predecessorId": "OF-42-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 63,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-43-1",
+   "orderId": "OF-43",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 25,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-43-2",
+   "orderId": "OF-43",
+   "predecessorId": "OF-43-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 49,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-43-3",
+   "orderId": "OF-43",
+   "predecessorId": "OF-43-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 60,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-43-4",
+   "orderId": "OF-43",
+   "predecessorId": "OF-43-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 69,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-44-1",
+   "orderId": "OF-44",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 54,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-44-2",
+   "orderId": "OF-44",
+   "predecessorId": "OF-44-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 44,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-44-3",
+   "orderId": "OF-44",
+   "predecessorId": "OF-44-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 61,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-44-4",
+   "orderId": "OF-44",
+   "predecessorId": "OF-44-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 52,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-45-1",
+   "orderId": "OF-45",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 62,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-45-2",
+   "orderId": "OF-45",
+   "predecessorId": "OF-45-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 42,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-45-3",
+   "orderId": "OF-45",
+   "predecessorId": "OF-45-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 71,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-45-4",
+   "orderId": "OF-45",
+   "predecessorId": "OF-45-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-0",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 61,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-46-1",
+   "orderId": "OF-46",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 31,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-46-2",
+   "orderId": "OF-46",
+   "predecessorId": "OF-46-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 32,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-46-3",
+   "orderId": "OF-46",
+   "predecessorId": "OF-46-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 19,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-46-4",
+   "orderId": "OF-46",
+   "predecessorId": "OF-46-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 51,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-47-1",
+   "orderId": "OF-47",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 27,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-47-2",
+   "orderId": "OF-47",
+   "predecessorId": "OF-47-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 21,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-47-3",
+   "orderId": "OF-47",
+   "predecessorId": "OF-47-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 56,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-47-4",
+   "orderId": "OF-47",
+   "predecessorId": "OF-47-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 25,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-48-1",
+   "orderId": "OF-48",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 41,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-48-2",
+   "orderId": "OF-48",
+   "predecessorId": "OF-48-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 52,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-48-3",
+   "orderId": "OF-48",
+   "predecessorId": "OF-48-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 32,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-48-4",
+   "orderId": "OF-48",
+   "predecessorId": "OF-48-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-3",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 33,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-49-1",
+   "orderId": "OF-49",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 1800,
+   "runSecondsPerUnit": 47,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-49-2",
+   "orderId": "OF-49",
+   "predecessorId": "OF-49-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 1200,
+   "runSecondsPerUnit": 61,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 0,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-49-3",
+   "orderId": "OF-49",
+   "predecessorId": "OF-49-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 63,
+   "quantityReference": 10,
+   "efficiencyPercent": 100,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-49-4",
+   "orderId": "OF-49",
+   "predecessorId": "OF-49-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-2",
+   "setupSeconds": 1500,
+   "runSecondsPerUnit": 47,
+   "quantityReference": 10,
+   "efficiencyPercent": 110,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-50-1",
+   "orderId": "OF-50",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 38,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-50-2",
+   "orderId": "OF-50",
+   "predecessorId": "OF-50-1",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 600,
+   "runSecondsPerUnit": 59,
+   "quantityReference": 10,
+   "efficiencyPercent": 80,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-50-3",
+   "orderId": "OF-50",
+   "predecessorId": "OF-50-2",
+   "slotIds": [
+    "slot-principal-M0",
+    "slot-principal-M1"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 900,
+   "runSecondsPerUnit": 73,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  },
+  {
+   "id": "OF-50-4",
+   "orderId": "OF-50",
+   "predecessorId": "OF-50-3",
+   "slotIds": [
+    "slot-principal-M2",
+    "slot-principal-M3"
+   ],
+   "poolId": "equipe-a",
+   "setupKey": "famille-1",
+   "setupSeconds": 300,
+   "runSecondsPerUnit": 61,
+   "quantityReference": 10,
+   "efficiencyPercent": 95,
+   "interruptible": true,
+   "workforceSetup": 1,
+   "workforceRun": 1,
+   "earliestOffsetSeconds": 0
+  }
+ ]
+}
