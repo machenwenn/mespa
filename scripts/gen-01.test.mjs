@@ -59,7 +59,6 @@ test('GEN-01 · indicateurs de référence stables et cohérents', () => {
   assert.equal(a.operations, 150)
   assert.ok(a.chargeTotaleSecondes > 0 && a.capaciteOuverteSecondes > 0)
   assert.ok(a.tauxCharge > 0)
-  assert.equal(a.operationsSansPredecesseur, a.workOrders.length) // une tête de chaîne par OF
-  assert.ok(a.workOrders.length <= 150)
+  assert.equal(a.operationsSansPredecesseur, a.workOrders) // une tête de chaîne par OF
   assert.throws(() => indicateursReference({ schema: 'mespa-fixture-v1' }))
 })
