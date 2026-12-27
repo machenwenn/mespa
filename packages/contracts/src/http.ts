@@ -1,0 +1,178 @@
+// Schémas HTTP du contrat REST `/api/v1` (docs/specs/api.md).
+// Le corps est strict : toute propriété inconnue est refusée (Zod refuse par défaut
+// uniquement si .strict() est posé ; on pose .strict() sur chaque schéma de commande).
+
+import { z } from 'zod'
+
+import { CorrelationId, IdempotencyKey, IsoTimestamp, PageQuery, SchemaVersion, Uuid } from './common.js'
+import { SimulationOutput } from './aps.js'
+import { JOB_STATES, SIMULATION_CYCLES } from './codes.js'
+
+/** En-têtes communs exigés sur les commandes. */
+export const CommandHeaders = z.object({
+  ifMatch: z.string().min(1).optional(),
+  idempotencyKey: IdempotencyKey,
+})
+
+export const CreateWorkOrder = z.strictObject({
+  schemaVersion: SchemaVersion,
+  sectionId: Uuid,
+  externalRef: z
+    .strictObject({
+      source: z.string().min(1),
+      number: z.string().min(1),
+      sequence: z.string().min(1).optional(),
+    })
+    .optional(),
+  quantity: z.number().positive(),
+  unit: z.string().min(1),
+  dueDate: IsoTimestamp.optional(),
+})
+
+export const ReleaseWorkOrder = z.strictObject({
+  schemaVersion: SchemaVersion,
+  gammeRevision: z.string().min(1),
+})
+
+/** Translation stricte : seul un nouvel instant de début est accepté (REQ-GANTT-003). */
+export const MoveOperation = z.strictObject({
+  schemaVersion: SchemaVersion,
+  startAt: IsoTimestamp,
+  lock: z.boolean().default(false),
+  reason: z.string().min(1),
+})
+
+export const CreateLock = z.strictObject({
+  schemaVersion: SchemaVersion,
+  operationId: Uuid,
+  slotId: Uuid.optional(),
+  startAt: IsoTimestamp,
+  endAt: IsoTimestamp,
+  reason: z.string().min(1),
+})
+
+export const CreateSimulation = z.strictObject({
+  schemaVersion: SchemaVersion,
+  sectionId: Uuid,
+  parameters: z.strictObject({
+    seed: z.int().nonnegative(),
+    threads: z.int().min(1).max(64).default(1),
+    timeBudgetSeconds: z.int().positive(),
+  }),
+  hypotheses: z
+    .array(
+      z.strictObject({
+        kind: z.enum(['breakdown', 'urgency', 'overtime', 'subcontracting', 'other']),
+        label: z.string().min(1),
+        detail: z.string().min(1),
+      }),
+    )
+    .default([]),
+  parentSimulationId: Uuid.optional(),
+})
+
+export const SimulationPreview = z.strictObject({
+  schemaVersion: SchemaVersion,
+  workOrderIds: z.array(Uuid).min(1),
+})
+
+export const SimulationApply = z.strictObject({
+  schemaVersion: SchemaVersion,
+  workOrderIds: z.array(Uuid).min(1),
+  previewToken: z.string().min(1),
+  reason: z.string().min(1),
+})
+
+export const RestorePreview = z.strictObject({
+  schemaVersion: SchemaVersion,
+  reason: z.string().min(1),
+})
+
+/** Réponse 202 d'une création de simulation : identifiants et URL de suivi. */
+export const SimulationAccepted = z.strictObject({
+  schemaVersion: SchemaVersion,
+  simulationId: Uuid,
+  jobId: Uuid,
+  correlationId: CorrelationId,
+  statusUrl: z.string().min(1),
+})
+
+export const JobView = z.strictObject({
+  schemaVersion: SchemaVersion,
+  jobId: Uuid,
+  state: z.enum(JOB_STATES),
+  progress: z.number().min(0).max(1),
+  correlationId: CorrelationId,
+  updatedAt: IsoTimestamp,
+})
+
+export const SimulationView = SimulationOutput.extend({
+  cycle: z.enum(SIMULATION_CYCLES),
+})
+
+/** Réponse d'une commande de déplacement : nouvelle version, segments et corrélation. */
+export const MoveResult = z.strictObject({
+  schemaVersion: SchemaVersion,
+  planVersion: z.int().nonnegative(),
+  segments: z.array(
+    z.strictObject({
+      operationId: Uuid,
+      slotId: Uuid,
+      startAt: IsoTimestamp,
+      endAt: IsoTimestamp,
+    }),
+  ),
+  correlationId: CorrelationId,
+})
+
+/** Projection fenêtrée d'un plan avec ETag, curseur, version et horodatage. */
+export const PlanProjection = z.strictObject({
+  schemaVersion: SchemaVersion,
+  sectionId: Uuid,
+  version: z.int().nonnegative(),
+  etag: z.string().min(1),
+  generatedAt: IsoTimestamp,
+  segments: z.array(
+    z.strictObject({
+      operationId: Uuid,
+      orderId: Uuid,
+      slotId: Uuid,
+      startAt: IsoTimestamp,
+      endAt: IsoTimestamp,
+    }),
+  ),
+  nextCursor: z.string().min(1).optional(),
+})
+
+export const PlanQuery = PageQuery
+
+export const EventsQuery = z.strictObject({
+  lastEventId: z.string().min(1).optional(),
+})
+
+/** Événement SSE : identifiant durable ordonné, type et version de contrat (REQ-SSE-001). */
+export const SseEvent = z.strictObject({
+  id: z.string().min(1),
+  event: z.enum(['plan.committed', 'lock.changed', 'simulation.stale', 'job.progress', 'job.finished']),
+  schemaVersion: SchemaVersion,
+  data: z.record(z.string(), z.unknown()),
+})
+
+export const VersionSummary = z.strictObject({
+  id: Uuid,
+  version: z.int().nonnegative(),
+  parentVersion: z.int().nonnegative().optional(),
+  source: z.enum(['manual', 'aps']),
+  actorId: Uuid,
+  at: IsoTimestamp,
+  motive: z.string().min(1),
+})
+
+export type CreateWorkOrder = z.infer<typeof CreateWorkOrder>
+export type MoveOperation = z.infer<typeof MoveOperation>
+export type CreateSimulation = z.infer<typeof CreateSimulation>
+export type SimulationApply = z.infer<typeof SimulationApply>
+export type SimulationAccepted = z.infer<typeof SimulationAccepted>
+export type PlanProjection = z.infer<typeof PlanProjection>
+export type MoveResult = z.infer<typeof MoveResult>
+export type SseEvent = z.infer<typeof SseEvent>
