@@ -30,6 +30,7 @@ Ce registre v0.2 intègre les arbitrages du cadrage et de la revue. Les décisio
 | 0023 | Acté | Référentiels et OF sur PostgreSQL (migration 0003), instantané de libération figé, références actives uniques par site, avancement avec motif. | [ADR 0023](0023-persistence.md) · OF-01, PRO-01, CAL-01 sur base réelle |
 | 0024 | Acté | Planning manuel (migration 0004) : translation stricte revalidée, projection active avec exclusion anti-chevauchement, verrous, versions historisées, reçus d'idempotence, audit et outbox transactionnelle. | [ADR 0024](0024-planning.md) · GNT-01, TX-01, HIS-01 sur base réelle |
 | 0025 | Acté | Worker persistant : jobs avec bail à expiration et fencing par jeton, simulations avec cycle DRAFT → APPLIED \| DISCARDED \| STALE, détection de changement par empreinte (migration 0005). | [ADR 0025](0025-worker-persistant.md) · JOB-01, SIM-01 sur base réelle |
+| 0026 | Acté | Prévisualisation et engagement transactionnel (migration 0006) : jeton lié à la sélection d'OF, à la version du plan et à l'empreinte d'entrée ; application partielle par OF entier dans une seule transaction avec revalidation. | [ADR 0026](0026-preview-engagement.md) · SEL-01, TX-01 sur base réelle |
 
 ## Format pour la suite
 
