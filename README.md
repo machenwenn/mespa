@@ -1,1 +1,36 @@
-"# mespa" 
+# MESPA
+
+MESPA est un projet de logiciel de pilotage de production (MES). Le premier jalon aide un ordonnanceur à construire, comparer et engager des plannings à capacité finie sur une section d’atelier. Le solveur d’optimisation APS fait partie du premier jalon.
+
+**État du dépôt — cadrage v0.2.** Ce socle fournit les règles métier, les décisions techniques, un plan de développement et des exemples vérifiables. L’application, la base de production et le solveur restent à développer.
+
+## Démarrer en cinq minutes
+
+1. Lire [AGENTS.md](AGENTS.md) et le [périmètre du pilote](docs/produit.md).
+2. Avec Node.js 24, depuis la racine, exécuter les commandes ci-dessous. Aucune installation de paquet ni connexion réseau n’est nécessaire.
+3. Prendre une tâche disponible dans le [plan de développement](docs/plan.md). Les trois points de départ sont MES-001 (socle), MES-002 (contrat et solveur) et MES-003 (Gantt libre).
+
+```sh
+node scripts/check.mjs
+node --test scripts/recette.test.mjs
+node scripts/generate.mjs 42 1000 > /tmp/mespa-1000.json
+```
+
+## Guide de lecture
+
+| Question | Référence |
+|---|---|
+| Que doit pouvoir faire l’ordonnanceur ? | [Produit et parcours](docs/produit.md) |
+| Comment calculer la charge et la capacité ? | [OF, gammes et ressources](docs/specs/metier.md) |
+| Que doit optimiser le solveur ? | [Spécification APS](docs/specs/aps.md) |
+| Que se passe-t-il après un déplacement ou une application partielle ? | [Gantt, versions et transactions](docs/specs/planning.md) |
+| Comment interfacer web, calcul et stockage ? | [Architecture](docs/architecture.md) · [API et SSE](docs/specs/api.md) |
+| Quels choix sont actés ou proposés ? | [Registre des décisions](docs/decisions/README.md) |
+| Comment accepter une livraison ? | [Recette](docs/recette/README.md) · [Exploitation](docs/exploitation.md) |
+| Quelles leçons tirer d’OpenMES ? | [Revue des sources publiques](docs/references/openmes.md) |
+
+## Première démonstration attendue
+
+Charger un poste de travail avec trois machines et deux opérateurs disponibles. Comparer deux scénarios, comprendre pourquoi une opération attend, déplacer une opération dans le temps puis la verrouiller. Constater le refus du scénario périmé. Recalculer, engager une sélection compatible et retrouver la version antérieure. Vérifier la notification dans une seconde session.
+
+Les exemples utilisent exclusivement des données fictives. Ne jamais déposer de secrets, de sauvegardes, d’identifiants clients ou d’extraits d’usine. Aucune licence de redistribution du projet n’est accordée dans ce cadrage.

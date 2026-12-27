@@ -1,0 +1,29 @@
+# Décisions d’architecture et de produit
+
+Ce registre v0.2 intègre les arbitrages du cadrage et de la revue. Les décisions actées définissent le résultat demandé. Les propositions donnent un point de départ aux prototypes. Modifier une décision en conservant sa trace et en indiquant celle qui la remplace.
+
+| ADR | Statut | Décision et conséquence | Preuve attendue |
+|---|---|---|---|
+| 0001 | Acté | Français pour la documentation, les commentaires et l’UI. Anglais pour le code. | Revue de contribution |
+| 0002 | Proposé | Monolithe modulaire Next.js et worker Node séparé pour isoler le coût du calcul. | UI disponible pendant optimisation |
+| 0003 | Proposé | pnpm workspaces et frontières de dépendances contrôlées. | CI sans cycles ni import d’infrastructure dans le domaine |
+| 0004 | Proposé | PostgreSQL, Drizzle et migrations SQL relues pour les contraintes temporelles. | Deux connexions réelles en concurrence |
+| 0005 | Acté / proposé | REST dès le MVP. Zod et OpenAPI proposés pour partager les contrats. | Génération et validation des exemples |
+| 0006 | Acté | Solveur dès le premier jalon. Heuristique de comparaison. Le choix du moteur est ouvert. | [Modèle et critères](../specs/aps.md), MES-002 et MES-009 |
+| 0007 | Acté | Simulations multiples, application partielle par OF entier, historique et explication. | Sélection recomposée et revalidée, aucun OF ignoré modifié |
+| 0008 | Proposé | UTC, secondes, quantité de référence et ratio explicite. | Tests DST, 80 %, 110 % et 300 % |
+| 0009 | Proposé | UUID interne et référence externe réutilisable après clôture. | Retrouver les deux historiques |
+| 0010 | Proposé | Permissions par rôle et portée, refus par défaut. | Tests de chaque frontière |
+| 0011 | Acté | Inspiration fonctionnelle OpenMES, développement indépendant. | Revue de provenance et licences |
+| 0012 | Acté | Docker sur site, un site initial puis déploiements séparés. | Installation et restauration répétables |
+| 0013 | Acté | Gantt libre, mouvement temporel strict, aucun redimensionnement. Composant à choisir. | Prototype sur données synthétiques, licence vérifiée |
+| 0014 | Acté | Comptes locaux, SSO dans un autre lot. | Accès local sans fournisseur tiers |
+| 0015 | Acté | Server-Sent Events, reprise et relecture autorisée. | Coupure et reconnexion de deux sessions |
+| 0016 | Proposé | Télémétrie sortante désactivée. | Vérification de configuration et du fonctionnement hors ligne réseau externe |
+| 0017 | Acté | Effectifs agrégés par plage, aucune gestion nominative ni compétence individuelle. | Trois machines et deux opérateurs |
+| 0018 | Acté | Trois zones de stabilité et priorités configurables et explicables. Seuils et pondérations à calibrer. | Cas aux bornes et comparaison de deux profils |
+| 0019 | Acté | Comparaison visuelle, indicateurs, générateur reproductible et historique dès le pilote. | Écarts reproductibles et version antérieure consultable |
+
+## Format pour la suite
+
+Créer un fichier numéroté dans ce dossier et l’indexer ici. Renseigner titre, date, statut, problème observable, options évaluées selon les mêmes critères, décision, conséquences, compatibilité, retour arrière, preuves mesurées et condition de révision. Pour les ADR 0006 et 0013, compléter l’arbitrage technique sans rouvrir l’exigence métier.

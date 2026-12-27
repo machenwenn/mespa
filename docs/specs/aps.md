@@ -1,0 +1,53 @@
+# APS · optimisation à capacité finie
+
+**Critère de livraison.** Le premier parcours de bout en bout doit exécuter un solveur, comparer son résultat à une référence, expliquer les décisions et faire vérifier le plan par un validateur indépendant. Une heuristique gloutonne ne suffit pas à accepter le jalon.
+
+## REQ-APS-001 et 002 · Entrées et contraintes
+
+Un calcul reçoit une photographie cohérente, versionnée et immuable. Inclure date de référence, fuseau, horizon, sections, OF, état d’avancement, délais, précédences, durées par phase, éligibilité, plages et exceptions, slots, effectifs partagés, changements de série, réservations externes, versions du plan, verrous, paramètres et hypothèses. Inclure les prédécesseurs hors section comme bornes fixes ou signaler leur date manquante. Refuser un cycle. Capturer l’empreinte sur une sérialisation canonique, les versions du moteur, du modèle et du profil, la graine et le budget.
+
+Contraintes dures communes au solveur, au Gantt et à l’engagement :
+
+- Opérations commencées épinglées à leur ressource et à leur progression. Respecter les placements verrouillés, le gel et le travail hors sélection. Un conflit entre contraintes doit être expliqué.
+- Fin du prédécesseur augmentée du délai minimal au plus égale au début du successeur. Contrôler aussi les délais maximaux configurés. Si une opération n’est pas placée, ses successeurs dépendants restent en attente.
+- Une affectation éligible par opération placée, fenêtres autorisées, durée utile conservée, aucun chevauchement par slot, besoins humains cumulés par phase et groupe. Vérifier les réglages des deux voisins après toute insertion.
+- Un placement finit dans l’horizon. Une échéance dépassée produit un retard mesuré, sauf engagement contractuel explicitement déclaré dur. Aucun raccourcissement artificiel pour faire rentrer le travail.
+
+## REQ-APS-003 · Priorités configurables et explicables
+
+| Rang initial | Règle | Interprétation |
+|---|---|---|
+| 1 | Opérations commencées | Immobiliser avant le calcul |
+| 2 | Verrous manuels | Immobiliser le placement conservé |
+| 3 | Urgence déclarée | Priorité métier avec motif, auteur et validité |
+| 4 | Risque de retard | Marge restante croissante, négative d’abord |
+| 5 | Échéance | Date de livraison la plus proche |
+| 6 | Ancienneté | OF le plus ancien en premier |
+
+Départage final stable par UUID. Proposition de marge initiale = échéance moins fin au plus tôt de la chaîne restante, selon calendriers et délais, avant contention avec les autres OF. Sans échéance, placer les critères de marge et de date en dernier dans leur classe. Conserver la date de création d’origine pour l’ancienneté. Afficher les valeurs et unités qui ont départagé deux OF.
+
+Les rangs 1 et 2 sont des protections. Un profil de section versionné permet de réordonner les critères métier 3 à 6, d’activer des critères et de paramétrer les pénalités. Autorisation dédiée, aperçu sur un cas connu et audit à chaque changement. Montrer les écarts entre ordre préféré et résultat optimisé avec la contrainte ou le compromis observé. Une urgence ne lève aucun verrou.
+
+## REQ-APS-004 et 005 · Modèle et reproductibilité
+
+**Candidat à évaluer en MES-002** · OR-Tools CP-SAT dans un processus Python isolé, piloté par le worker Node.js. Comparer à une alternative libre compatible avec le déploiement. La décision sur le produit solveur et le langage d’adaptation reste technique. Le solveur lui-même est obligatoire.
+
+1. Convertir en secondes relatives à une origine stable. Modéliser placement optionnel, intervalles alternatifs par slot, contraintes d’exclusion et capacité cumulative humaine variable. Une fermeture peut produire des segments sur une même machine selon la politique de pause. Éviter une variable par seconde et par machine.
+2. Construire une solution de référence déterministe par premier créneau faisable, fin la plus proche puis ressource stable. L’utiliser comme point de comparaison et, si possible, comme suggestion initiale.
+3. Pour l’objectif lexicographique à calibrer avec l’atelier, minimiser les OF incomplets par classe de priorité, puis le retard pondéré, les déplacements en zone limitée, le coût des changements de série et enfin la fin du dernier OF. Comparer sur une même sélection. Ne pas améliorer artificiellement le retard en laissant des OF sans date. Exposer les contributions, les poids et la priorité de chaque objectif. Les poids internes à un niveau ne doivent pas annuler un niveau supérieur.
+4. Retourner `OPTIMAL` uniquement avec preuve sur tous les objectifs, `FEASIBLE` pour une solution vérifiée sans preuve d’optimalité, `INFEASIBLE` pour une impossibilité démontrée du modèle et `UNKNOWN` si aucune conclusion. Un OF non placé dans une solution partielle ne prouve pas l’infaisabilité globale. Distinguer également refus d’entrée, échec et annulation. Sous limite de temps, afficher meilleure solution vérifiée, borne et écart si disponibles. Un résultat inconnu sans solution ne peut être engagé.
+5. Pour la recette, fixer versions, ordre des entrées, graine, nombre de threads et budget déterministe. Canoniser les ex æquo et comparer affectations, dates, segments, statuts et raisons. Mesurer séparément la limite de temps réel. En exploitation conserver le résultat exact et les paramètres, sans promettre une reproduction bit à bit sous interruption temporelle.
+
+## REQ-APS-006 à 008 · Scénarios et explications
+
+Plusieurs scénarios par périmètre et auteur. Séparer l’état du job, le statut solveur et le cycle `DRAFT → APPLIED | DISCARDED | STALE`. Aucun calcul ne modifie les engagements. Une variante référence son parent et liste ses hypothèses. La sélection puis l’application obéissent au [protocole transactionnel](planning.md).
+
+Pour chaque opération exposer la ressource, la première date admissible, le choix retenu, les facteurs déterminants, le détail des pénalités et les alternatives observées. Distinguer un conflit vérifié d’une préférence de l’objectif. Une cause non démontrée doit rester qualifiée d’hypothèse. Si nécessaire rejouer une variante contrôlée et signaler son budget.
+
+Associer des paramètres, des identifiants de contraintes et une clé de traduction aux codes stables `UNESTIMATED_OPERATION`, `NO_ELIGIBLE_RESOURCE`, `RESOURCE_CAPACITY`, `CALENDAR_CAPACITY`, `WORKFORCE_CAPACITY`, `WORKFORCE_UNKNOWN`, `PREDECESSOR_NOT_SCHEDULABLE`, `OUTSIDE_HORIZON`, `LOCK_CONFLICT`, `FROZEN_WINDOW`, `SETUP_CONFLICT`, `LATE`, `OBJECTIVE_TRADEOFF` et `TIME_LIMIT`. Une opération non placée doit toujours avoir une raison exploitable.
+
+## REQ-APS-009 · Comparaison visuelle
+
+Superposer les segments modifiés à la référence ou synchroniser deux Gantt. Filtrer par OF, machine et motif. Utiliser une légende textuelle pour créé, déplacé, inchangé et non placé. Afficher paramètres et différences d’entrées. Signaler des périmètres différents et désactiver les classements trompeurs.
+
+Comparer le nombre d’OF incomplets, les retards positifs cumulés et maximaux par OF terminé dans la simulation, les urgences en retard, la charge par capacité ouverte, les pics humains, le nombre et la durée des réglages, les opérations déplacées par horizon et la somme des décalages absolus. Compter une opération multisegment une seule fois. Indiquer « non calculable » si le dénominateur est nul. Afficher durée de calcul, état et écart d’optimalité séparément des indicateurs de production.

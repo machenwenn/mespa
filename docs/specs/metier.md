@@ -1,0 +1,47 @@
+# Données industrielles et calculs
+
+## REQ-OF-001 à 004 · Identité, références et libération
+
+UUID interne immuable par OF. Référence externe indépendante avec source, numéro, séquence éventuellement absente, date d’observation et intervalle de validité. Pour une même source et un même site, empêcher deux références actives identiques, y compris sans séquence. Réutiliser un numéro après clôture sans renommer les archives. Un import rejeté ne laisse aucune référence partielle.
+
+États du parcours manuel · `DRAFT → RELEASED → IN_PROGRESS → COMPLETED → CLOSED → ARCHIVED`. Une reprise externe peut entrer en `IMPORTED` avant libération. Annulation motivée avant clôture, avec contrôle d’avancement et historique, puis archivage. Les transitions illégales sont refusées. Clôture et corrections exigent droit et motif.
+
+La libération fige la révision article, la gamme et sa version, le graphe acyclique des opérations, quantités, unités, réglages, démarrages, temps bruts, référence de quantité, efficience brute et normalisée, besoins humains, ressources éligibles, délais et version de calcul. Une modification ultérieure du référentiel ne réécrit jamais cette version. Distinguer l’opération vivante, l’instantané de libération, les données d’entrée du calcul et les segments proposés ou engagés.
+
+## REQ-CALC-001 et 002 · Charge
+
+`charge = réglage + démarrage + (quantité / quantitéDeRéférence) × tempsBrut / efficience`
+
+Le temps brut est celui de la quantité de référence. Calcul décimal ou rationnel, durées finales en secondes entières. Pour le solveur, il est proposé d’arrondir la durée totale à la seconde supérieure une seule fois, puis répartir les secondes sans perte entre segments. Rejeter une quantité de référence ou une efficience non positive, les valeurs non finies et les unités ambiguës. Convertir les pourcentages déclarés à l’entrée. Un ratio 1,10 vaut 110 %. Ne jamais déduire une unité de l’ordre de grandeur.
+
+| Quantité / référence | Temps brut | Réglage + démarrage | Ratio | Charge attendue |
+|---|---:|---:|---:|---:|
+| 20 / 10 | 3 600 s | 1 800 + 0 s | 0,80 | 10 800 s |
+| 20 / 10 | 3 600 s | 1 800 + 0 s | 1,00 | 9 000 s |
+| 20 / 10 | 3 600 s | 1 800 + 0 s | 1,10 | 8 346 s |
+| 20 / 10 | 3 600 s | 1 800 + 0 s | 3,00 | 4 200 s |
+| 5 / 10 | 3 600 s | 600 + 120 s | 1,00 | 2 520 s |
+
+Le réglage dépend éventuellement du produit précédent. Une insertion doit encore laisser assez de temps pour le réglage du successeur. Ne pas facturer un second réglage après une simple fermeture. Une dérogation liée à la reprise doit être explicite.
+
+## REQ-RES-001, REQ-CAL-001 et REQ-CAP-001 · Ressources
+
+Un site contient des sections, chaque machine ou poste porte un code unique par site, des dates d’activité, des groupes d’éligibilité et une ou plusieurs unités de capacité. Représenter chaque unité planifiable par un slot. Un groupe d’alternatives n’ajoute aucune capacité aux machines qu’il contient.
+
+Une affectation datée sélectionne un calendrier, ses cycles et ses plages. Refuser les affectations contradictoires. Les exceptions datées priment sur le cycle. Soustraire l’union des fermetures et maintenances une seule fois. Capacité calendaire = somme des secondes ouvertes par slot. Si un facteur de disponibilité est activé, expliciter les plages indisponibles pour que le solveur et la vue de charge concordent. Ne pas réappliquer l’efficience de production ni déduire le facteur de l’OEE.
+
+Stockage `timestamptz`, échanges ISO 8601 avec décalage explicite, affichage local initial `Europe/Paris`. Résoudre chaque horaire dans le fuseau du site avant conversion en UTC. Rejeter une heure locale inexistante et exiger le décalage pour une heure ambiguë. Utiliser des bornes [début, fin[. Affecter une équipe de nuit à sa date locale de début.
+
+Une opération interruptible peut traverser le temps non ouvré via plusieurs segments, sans entrelacement sur son slot. Un segment est continu, de durée positive égale à la différence de ses bornes. La somme des durées égale la charge restante. Agréger la quantité au niveau de l’opération. Une opération non interruptible exige une fenêtre continue.
+
+## REQ-HUM-001 · Effectif agrégé
+
+Un groupe de personnel possède un effectif entier disponible par plage. Un même groupe peut couvrir plusieurs postes. Pour chaque intervalle entre deux changements, la somme des besoins simultanés du groupe ne peut dépasser l’effectif. Déclarer séparément les besoins de réglage, démarrage et marche, y compris zéro pour une phase autonome. Sur trois machines avec deux personnes, deux réglages simultanés sont possibles si chacun mobilise une personne. La marche autonome libère ensuite ces personnes.
+
+Aucune identité ni compétence individuelle. Zéro disponible bloque une demande positive. Sur le périmètre pilote, une donnée obligatoire manquante produit `WORKFORCE_UNKNOWN`. Pour une extension explicitement désactivée, afficher « non suivi » et conserver cette information dans le scénario.
+
+## REQ-PROG-001 · En-cours et sous-traitance
+
+Saisir quantités conformes, état, horodatage et reste à faire éventuel. Priorité au reste à faire validé puis à la quantité restante avec phases déjà réalisées déduites. À défaut, retrancher uniquement le travail effectivement consommé sur plages ouvertes, pauses exclues. Marquer l’estimation et son origine. Ne pas libérer automatiquement une machine encore déclarée occupée si le reste devient incertain.
+
+Pour la sous-traitance simplifiée, utiliser un délai fixe paramétrable entre deux opérations, valeur initiale proposée de 3 600 s écoulées. Afficher la barre distinctement sans imputer du temps machine ou humain interne. Garder séparés le délai entre tâches et une future opération externe consommant une ressource.

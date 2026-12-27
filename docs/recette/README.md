@@ -1,0 +1,38 @@
+# Recette v0.2
+
+Les contrôles Node vérifient les exemples de référence. Les tests d’intégration de MESPA restent à écrire. Aucun scénario du tableau n’est réputé accepté en production. Pour chaque essai conserver le commit, le matériel, le jeu et la graine, les paramètres, la commande, les observations, les écarts et la décision métier.
+
+## Cas métier et techniques
+
+| Cas | Situation et résultat attendu |
+|---|---|
+| OF-01 | Clore puis réutiliser un numéro source sans séquence. Deux historiques distincts. Refuser un doublon actif et une transition interdite. Réviser une gamme après libération sans modifier l’OF. |
+| CHG-01 | Rejouer le tableau de [calcul de charge](../specs/metier.md). Refuser ratio nul, négatif, absent ou unité ambiguë. Compter une quantité une seule fois après découpage. |
+| CAL-01 | Deux plages adjacentes, maintenance chevauchante, changement de cycle, jour férié, minuit et changements d’heure Europe/Paris. Vérifier durées UTC et capacité parallèle. Une pause permise traverse la fermeture, une tâche continue attend. |
+| PRO-01 | Deux heures de travail démarrées à 16 h. Fermeture de 17 h à 8 h. À 8 h il reste une heure. Contrôler aussi le délai externe d’une heure et le reste saisi. |
+| HUM-01 | Trois machines, deux personnes, trois travaux d’une heure à 6 h. Deux départs à 6 h et le troisième à 7 h. Tester groupe partagé, zéro, donnée absente et marche autonome. |
+| SEQ-01 | Prédécesseur impossible, délai minimal, insertion qui rallonge le réglage suivant, opération sans durée ou sans ressource. Rejet expliqué, sans date inventée. |
+| PRI-01 | Inverser les poids ou l’ordre de deux critères et justifier le résultat en français. Préserver en-cours et verrous. Date absente, risque, ancienneté et UUID testés. |
+| HOR-01 | Tester 24 h et 72 h à une seconde près, un segment à cheval et le passage dans le gel pendant une simulation. Bloquer les déplacements interdits. |
+| OPT-01 | [Cas discriminant](../../examples/solver.json). Tous les travaux sont obligatoires et disponibles à zéro, sans réglage. Une machine, horizon 7 200 s. Minimiser la somme des retards pondérés. La référence par priorité A puis B donne 5 400 s pondérées. B puis A donne zéro. Le solveur doit trouver et prouver le minimum sur ce cas. |
+| OPT-02 | Rejouer deux fois le même instantané à budget déterministe. Comparer toutes les sorties métier. Tester budget épuisé avec et sans solution, modèle impossible et solution volontairement invalide. |
+| OPT-03 | Une panne, une urgence et des heures supplémentaires en variantes indépendantes. Contrôler motifs, contraintes, objectifs et preuves de statut. Aucun effet engagé. |
+| GNT-01 | Déplacer deux segments avec un même delta. Tester les mêmes intervalles et écarts, refus d’un changement de durée, ressource ou quantité et refus intégral sur collision. Clavier et API directe. |
+| TX-01 | Deux sessions PostgreSQL disputent un slot vide. Une seule réservation réussit. Tester aussi deux slots autorisés mais un seul opérateur, double application, ajout d’une maintenance concurrente et répétition de clé. |
+| SEL-01 | B suppose que A libère son créneau. Appliquer B seul échoue sans mutation. Confirmer A et B ensemble si faisable. Vérifier que les OF ignorés conservent leurs segments. |
+| SIM-01 | Deux brouillons simultanés. Changer une donnée pertinente dans la même seconde. Rejeter le brouillon touché. Abandonner l’autre sans mutation. |
+| JOB-01 | Arrêter le worker avant puis après persistance. Reprendre le bail, refuser une écriture tardive et conserver un seul résultat. Tester l’annulation. |
+| HIS-01 | Relire chaque version après déplacement, verrou et application. Restaurer une version valide par un nouvel engagement. Refuser si une maintenance est apparue. |
+| SSE-01 | Deux utilisateurs, coupure, doublon, curseur expiré, retrait de droit et glissement en cours. Convergence des versions et absence d’information hors portée. |
+| SEC-01 | Tester authentification locale, MFA admin, refus par défaut et portées. Vérifier que le rôle applicatif ne peut modifier ni effacer le journal. |
+| CMP-01 | Comparer les indicateurs calculés à la main avec les écarts affichés, y compris OF multisegment, échéance absente et capacité nulle. |
+| GEN-01 | Même graine, même fichier. Vérifier les références, les quantités et les contraintes. Enrichir les profils avec saturation, pannes, urgences, changements de série et charge variable. |
+| PERF-01 | Mesurer les cibles ci-dessous, y compris profil saturé et exécutions concurrentes. |
+| OPS-01 | Restaurer une sauvegarde isolée, exercer le retour applicatif et mesurer les interruptions. |
+| PIL-01 | Rejouer les mêmes journées sur les deux outils. Recueillir l’avis des ordonnanceurs, les écarts de retards, la stabilité et les corrections manuelles. |
+
+## Données synthétiques et cibles provisoires
+
+`node scripts/generate.mjs 42 1000` écrit 1 000 opérations sur la sortie standard. Indiquer la graine entière non signée puis le nombre d’opérations. Les temps des exemples sont en secondes relatives à leur origine UTC. Les groupes sont partagés par les postes de la même cellule. Ce jeu de départ génère des demandes de production avec dépendances, horaires et indisponibilités. Il ne valide ni le modèle final ni la représentativité d’un atelier.
+
+Tester jusqu’à 5 000 OF, 20 000 opérations, 200 ressources, 500 OF dans une section, 5 000 segments visibles et 30 à 90 jours. Mesurer effectif simultané et matériel. Les objectifs p95 proposés couvrent la lecture API sous 500 ms, vue initiale sous 2 s, interaction locale sous 200 ms, mutation sous 1 s et simulation de 1 000 opérations sous 60 s. Préciser le nombre d’essais, la mise en chauffe, le taux de solutions réalisables, la borne et l’écart d’optimalité. Le délai ne garantit aucune preuve d’optimalité globale.

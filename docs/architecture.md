@@ -1,0 +1,58 @@
+# Architecture de référence
+
+Orientation proposée au démarrage · monolithe modulaire TypeScript, PostgreSQL, déploiement Docker Compose sur site. L’API et l’interface partagent les cas d’utilisation. Le worker isole les calculs longs. Consigner les résultats des prototypes avant de figer les dépendances.
+
+```mermaid
+flowchart LR
+  U[Ordonnanceur] --> W[Next.js et React]
+  W --> A[Cas métier]
+  A --> D[Domaine TypeScript]
+  A --> P[(PostgreSQL)]
+  P --> J[Worker Node.js]
+  J --> O[Solveur isolé]
+  J --> D
+  J --> P
+  P --> E[Événements validés]
+  E -->|SSE| W
+```
+
+## Arborescence à créer au fil des tâches
+
+| Dossier cible | Responsabilité | Limite |
+|---|---|---|
+| `apps/web` | Next.js App Router, React, adaptateurs REST, SSE et UI | Aucune décision de faisabilité ni requête SQL dans les pages |
+| `apps/worker` | File persistante, appels au solveur, validation et reprise | Aucun rendu web |
+| `packages/domain` | Calculs, calendriers, ressources, OF, contraintes et vérificateur de planning | Aucune dépendance d’infrastructure |
+| `packages/application` | Commandes, requêtes, autorisations, ports et transactions | Accès via interfaces publiques |
+| `packages/contracts` | Validation Zod, types, schémas JSON et OpenAPI versionnés | Pas d’entités ORM exposées |
+| `packages/persistence` | Drizzle, migrations SQL relues, projections et adaptateurs PostgreSQL | Propriétaire explicite par table |
+| `solver` | Adaptateur du solveur retenu, dépendances verrouillées et tests de modèle | Entrées et sorties sérialisées, aucun accès direct à la base |
+| `infra` | Compose, proxy TLS, migrations, sauvegardes et supervision | Aucun secret commité |
+
+Un module commence comme dossier. Introduire un paquet indépendant quand le contrat est stable. Identité, permissions et audit sont transverses. Organisation, ressources et calendriers fournissent les capacités. Articles et gammes alimentent les OF. Le module APS possède ses brouillons. Seul le module planning écrit les engagements. Aucune lecture des tables internes d’un autre module depuis le domaine.
+
+Le registre simple déclare nom stable, version, contrat, dépendances, permissions, routes, migrations et responsable. Une activation vérifie la compatibilité. Un module désactivé conserve ses données et ne traite plus de commandes ou d’événements. Livrer le code par le pipeline. Aucune installation d’archive depuis le navigateur.
+
+## Modèle relationnel minimal à traduire en migrations
+
+| Propriétaire | Entités et contraintes |
+|---|---|
+| Organisation et ressources | Site, Section, Resource, ResourceCapacitySlot, ResourceGroup, WorkforcePool, StaffingWindow. Un slot appartient à une seule ressource. |
+| Calendriers | Calendar, CalendarAssignment, Cycle, Shift, CalendarException. Affectations temporelles cohérentes et révisions datées. |
+| Gammes et OF | ProductRevision, ProcessPlan, OperationDefinition, WorkOrder, WorkOrderExternalRef, WorkOrderSnapshot, WorkOrderOperation, OperationSnapshot et ScheduleDependency. Figer les temps et révisions. |
+| APS | SchedulingProfile, InputSnapshot, ScheduleSimulation, SimulationSegment, Reason et Job. Paramètres et résultats immuables par exécution. |
+| Planning | PlanCommitment, PlanChange, ScheduledSegment, ManualLock. Conserver la projection active séparément des versions historiques. |
+| Plateforme | User, Role, Permission, Scope, AuditEvent, CommandReceipt, IntegrationOutboxMessage. Inbox à prévoir pour les flux entrants. |
+
+UUID internes, clés étrangères et contrôles SQL. Unités explicites, quantités décimales et durées en secondes. Unicité de (opération, index) sur les segments actifs. Vérifier la correspondance du couple ressource et slot. Interdire les chevauchements sur la projection active avec `btree_gist` et `EXCLUDE USING gist (capacity_slot_id WITH =, tstzrange(start_at, end_at, '[)') WITH &&)`. Exiger les colonnes non nulles et `end_at > start_at`. Les brouillons et archives n’occupent aucun slot. Protéger séparément la capacité agrégée du personnel.
+
+## Exécution du calcul
+
+1. Construire une photographie cohérente en transaction courte. Créer le job et son identifiant de corrélation. Fermer la transaction avant le solveur.
+2. Réserver le job avec `FOR UPDATE SKIP LOCKED`, bail, compteur d’essais et jeton de possession. Renouveler le bail et publier la progression. Borner CPU, mémoire, durée et volume des échanges. Aucune entrée utilisateur ne devient une commande shell.
+3. Valider le résultat avec un vérificateur indépendant et le schéma versionné. Persister sous condition que le bail soit encore valable. Un worker ancien ne doit pas écraser le résultat d’une reprise. Annuler proprement, borner les reprises et isoler les échecs définitifs.
+4. L’ordonnanceur applique via le [protocole de planning](specs/planning.md). Le solveur ne possède aucun accès aux engagements.
+
+## Technologies candidates
+
+pnpm workspaces, TypeScript strict, React Hook Form et Zod, TanStack Query pour les lectures, Tailwind et composants accessibles. Tests Vitest, Testcontainers, Playwright et k6 ou équivalent. File PostgreSQL initiale sans broker supplémentaire. Comparer les coûts d’exploitation avant toute séparation en services. Le domaine reste indépendant du choix du composant Gantt et du moteur d’optimisation.

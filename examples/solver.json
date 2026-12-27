@@ -1,0 +1,16 @@
+{
+  "caseId": "OPT-01",
+  "unit": "second",
+  "horizon": 7200,
+  "machineCount": 1,
+  "jobs": [
+    {"id": "A", "priority": 2, "duration": 5400, "due": 7200, "weight": 2},
+    {"id": "B", "priority": 1, "duration": 1800, "due": 1800, "weight": 1}
+  ],
+  "expected": {
+    "baselineOrder": ["A", "B"],
+    "baselineWeightedTardiness": 5400,
+    "optimalOrder": ["B", "A"],
+    "optimalWeightedTardiness": 0
+  }
+}
