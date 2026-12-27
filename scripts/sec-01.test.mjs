@@ -7,19 +7,19 @@ import { execFileSync } from 'node:child_process'
 
 import pg from 'pg'
 
-const URL = process.env.DATABASE_URL
-const actif = Boolean(URL)
+const URL_CONNEXION = process.env.DATABASE_URL
+const actif = Boolean(URL_CONNEXION)
 
 function migrer(commande) {
   execFileSync(process.execPath, ['scripts/migrate.mjs', commande], {
-    env: { ...process.env, DATABASE_URL: URL },
+    env: { ...process.env, DATABASE_URL: URL_CONNEXION },
     stdio: 'pipe',
   })
 }
 
 test('SEC-01 · socle PostgreSQL pour la sécurité', { skip: !actif && 'DATABASE_URL absent' }, async t => {
   migrer('up')
-  const client = new pg.Client({ connectionString: URL })
+  const client = new pg.Client({ connectionString: URL_CONNEXION })
   await client.connect()
   t.after(async () => {
     await client.end()
@@ -49,16 +49,25 @@ test('SEC-01 · socle PostgreSQL pour la sécurité', { skip: !actif && 'DATABAS
   })
 
   await t.test('le rôle applicatif distinct ne peut ni modifier ni effacer le journal', async () => {
-    const base = new URL(URL)
-    await client.query('DROP ROLE IF EXISTS mespa_app_test')
+    const base = new URL(URL_CONNEXION)
+    await client.query('DROP ROLE IF EXISTS mespa_app_test').catch(async () => {
+      await client.query('REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM mespa_app_test').catch(() => {})
+      await client.query(`REVOKE ALL ON DATABASE ${base.pathname.slice(1)} FROM mespa_app_test`).catch(() => {})
+      await client.query('DROP OWNED BY mespa_app_test').catch(() => {})
+      await client.query('DROP ROLE IF EXISTS mespa_app_test').catch(() => {})
+    })
     await client.query("CREATE ROLE mespa_app_test LOGIN PASSWORD 'mespa-app-test'")
     await client.query(`GRANT CONNECT ON DATABASE ${base.pathname.slice(1)} TO mespa_app_test`)
     await client.query('GRANT USAGE ON SCHEMA public TO mespa_app_test')
     await client.query('GRANT SELECT, INSERT ON audit_event TO mespa_app_test')
     await client.query('GRANT SELECT ON mespa_user, role, permission, role_permission, scope, user_role, module_registry TO mespa_app_test')
     t.after(async () => {
+      // Nettoyage défensif : révoquer les privilèges avant de supprimer le rôle.
+      await client.query('REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM mespa_app_test').catch(() => {})
+      await client.query(`REVOKE ALL ON DATABASE ${base.pathname.slice(1)} FROM mespa_app_test`).catch(() => {})
+      await client.query('REVOKE USAGE ON SCHEMA public FROM mespa_app_test').catch(() => {})
       await client.query('DROP OWNED BY mespa_app_test').catch(() => {})
-      await client.query('DROP ROLE IF EXISTS mespa_app_test')
+      await client.query('DROP ROLE IF EXISTS mespa_app_test').catch(() => {})
     })
 
     // Reconnexion directe avec le rôle applicatif.
