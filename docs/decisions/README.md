@@ -33,6 +33,7 @@ Ce registre v0.2 intègre les arbitrages du cadrage et de la revue. Les décisio
 | 0026 | Acté | Prévisualisation et engagement transactionnel (migration 0006) : jeton lié à la sélection d'OF, à la version du plan et à l'empreinte d'entrée ; application partielle par OF entier dans une seule transaction avec revalidation. | [ADR 0026](0026-preview-engagement.md) · SEL-01, TX-01 sur base réelle |
 | 0027 | Acté | API REST `/api/v1` (plan, move, versions, events SSE) adossée à la persistance ; page Gantt avec vue de charge ; exports des paquets vers `dist` pour Turbopack ; tests séquentiels sur base partagée. | [ADR 0027](0027-api-sse-gantt.md) · GNT-01, SSE-01 sur base réelle |
 | 0028 | Acté | Indicateurs de comparaison purs (CMP-01) ; routes de simulation complètes (créer, lire, preview, apply, discard) ; restauration par nouvel engagement validé ; comparaison de versions par écarts signés. | [ADR 0028](0028-comparaison-restauration.md) · CMP-01, HIS-01 |
+| 0029 | Acté | Script de mesure PERF-01 (p50/p95 domaine et API) ; runbook OPS-01 (sauvegarde, restauration isolée, retour applicatif, reprise worker, dégradation). | [ADR 0029](0029-perf-exploitation.md) · PERF-01, OPS-01 |
 
 ## Format pour la suite
 
