@@ -22,6 +22,10 @@ il n'importe aucune infrastructure (ni React, ni SQL, ni client solveur).
 - Aller-retour : entrée validée → empreinte canonique → sortie validée et re-sérialisée sans perte (test `simulation-roundtrip.test.ts`).
 - OpenAPI : toutes les routes du contrat déclarées et sécurisées, exemples validés par les schémas Zod (test `openapi.test.ts`).
 
+## Contrat de charge (MES-019)
+
+Les champs `quantityReferenceUnit`, `quantityConversions`, `derivedRunSeconds`, `progress` et `engine.chargeRule` sont additifs et facultifs à la lecture. Les anciennes photographies restent ainsi validables par `SimulationInput`. Une nouvelle exécution du worker exige `engine.chargeRule = CHG-02-rationnel-v1`, les unités nécessaires et un avancement horodaté lorsqu’un reste validé est fourni. Les tests `simulation-roundtrip.test.ts` couvrent le nouveau format et la lecture de l’ancien.
+
 ## Commandes
 
 ```sh

@@ -25,7 +25,7 @@ import {
   renouvelerBailJob,
 } from '@mespa/persistence'
 
-import { abandonnerSimulation, detecterChangementPertinent, soumettreSimulation } from '../src/jobs.js'
+import { abandonnerSimulation, detecterChangementPertinent, soumettreSimulation, traiterProchainJob } from '../src/jobs.js'
 
 const URL = process.env.DATABASE_URL
 const avecBase = describe.skipIf(!URL)
@@ -64,6 +64,7 @@ async function creerSectionTest(): Promise<string> {
 /** Photographie d'entrée minimale et valide pour les tests. */
 function entreeSimulation(sectionId: string, suffixe = '') {
   const ref = `2027-01-11T08:00:00+01:00`
+  const workOrderId = crypto.randomUUID()
   return {
     schemaVersion: 1,
     inputId: crypto.randomUUID(),
@@ -82,7 +83,7 @@ function entreeSimulation(sectionId: string, suffixe = '') {
     ],
     workOrders: [
       {
-        id: crypto.randomUUID(),
+        id: workOrderId,
         sectionId,
         state: 'RELEASED',
         quantity: 10,
@@ -93,10 +94,11 @@ function entreeSimulation(sectionId: string, suffixe = '') {
     operations: [
       {
         id: crypto.randomUUID(),
-        orderId: '00000000-0000-0000-0000-000000000000',
+        orderId: workOrderId,
         label: `Op ${suffixe}`,
         phaseDurations: { setup: 0, startup: 0, run: 3600 },
         quantityReference: 10,
+        quantityReferenceUnit: 'piece',
         rawTimeSeconds: 3600,
         efficiencyRatio: 1,
         interruptible: false,
@@ -126,7 +128,7 @@ function entreeSimulation(sectionId: string, suffixe = '') {
       objective: { levels: [{ name: 'weightedTardiness', weight: 1 }] },
       hypotheses: [],
     },
-    engine: { solver: 'cpsat', model: 'v1', profile: 'defaut' },
+    engine: { solver: 'cpsat', model: 'v1', profile: 'defaut', chargeRule: 'CHG-02-rationnel-v1' },
   }
 }
 
@@ -365,5 +367,46 @@ avecBase('SIM-01 · deux brouillons, changement pertinent et abandon', () => {
     expect(await abandonnerSimulation(pool, simulationId)).toBe(true)
     // Seconde abandon : refusé (plus en DRAFT).
     expect(await abandonnerSimulation(pool, simulationId)).toBe(false)
+  })
+})
+
+avecBase('CHG-02 · worker persistant et solveur réel', () => {
+  it('persiste un segment de 36 000 s pour 100 pièces à 3 600 s pour dix', async () => {
+    const sectionId = await creerSectionTest()
+    const entree = entreeSimulation(sectionId, 'CHG-02')
+    entree.horizonSeconds = 100_000
+    entree.workOrders[0]!.quantity = 100
+    const { simulationId, jobId } = await soumettreSimulation(pool, { sectionId, payload: entree })
+
+    const issue = await traiterProchainJob(pool, 'worker-chg-02', {
+      budgetSeconds: 5,
+      pythonPath: process.env.MESPA_PYTHON,
+    })
+    expect(issue).toEqual({ jobId, issue: 'succeeded' })
+
+    const resultat = await enTransaction(pool, client => lireResultatSimulation(client, simulationId))
+    const payload = resultat?.payload as { assignments: { jobId: string; start: number; end: number }[] }
+    expect(payload.assignments).toHaveLength(1)
+    expect(payload.assignments[0]!.end - payload.assignments[0]!.start).toBe(36_000)
+    const job = await enTransaction(pool, client => lireJob(client, jobId))
+    expect(job?.state).toBe('SUCCEEDED')
+  })
+
+  it('échoue avec un code stable et sans résultat quand la référence est nulle', async () => {
+    const sectionId = await creerSectionTest()
+    const entree = entreeSimulation(sectionId, 'CHG-02-INVALIDE')
+    entree.operations[0]!.quantityReference = 0
+    const { simulationId, jobId } = await soumettreSimulation(pool, { sectionId, payload: entree })
+
+    const issue = await traiterProchainJob(pool, 'worker-chg-02-invalide', {
+      pythonPath: process.env.MESPA_PYTHON,
+    })
+    expect(issue).toEqual({ jobId, issue: 'failed', detail: 'quantity-reference-not-positive' })
+
+    const job = await enTransaction(pool, client => lireJob(client, jobId))
+    expect(job?.state).toBe('FAILED')
+    expect(job?.lastError).toContain('quantity-reference-not-positive')
+    const resultat = await enTransaction(pool, client => lireResultatSimulation(client, simulationId))
+    expect(resultat).toBeUndefined()
   })
 })

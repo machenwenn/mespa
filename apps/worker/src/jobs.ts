@@ -5,6 +5,7 @@
 import type { Pool } from 'pg'
 
 import { fingerprint } from '@mespa/contracts'
+import { ErreurCharge } from '@mespa/domain'
 import {
   acquerirBailJob,
   annulerJob,
@@ -109,7 +110,17 @@ export async function traiterProchainJob(
       return { jobId: job.id, issue: 'failed', detail: 'entrée introuvable' }
     }
 
-    const cas = construireCasSolveur(entree.payload)
+    let cas: ReturnType<typeof construireCasSolveur>
+    try {
+      cas = construireCasSolveur(entree.payload)
+    } catch (erreur) {
+      clearInterval(minuteur)
+      if (erreur instanceof ErreurCharge) {
+        await marquerEchec(pool, job.id, workerId, leaseToken, `${erreur.code} : ${erreur.message}`)
+        return { jobId: job.id, issue: 'failed', detail: erreur.code }
+      }
+      throw erreur
+    }
     const sortie: SortieAdaptateur = bailPerdu
       ? { ok: false, statut: 'CANCELLED', detail: 'bail perdu avant calcul' }
       : await resoudre(cas, { pythonPath: options.pythonPath, budgetSeconds, threads: 1, seed: 0 })

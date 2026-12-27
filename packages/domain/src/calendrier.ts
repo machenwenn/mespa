@@ -165,7 +165,7 @@ export function capaciteCalendaireSecondes(fenetres: Window[]): number {
 /** Reste à faire consommé sur plages ouvertes entre deux instants, pauses exclues (PRO-01). */
 export function travailConsommeSurPlages(chargeTotaleSecondes: number, fenetres: Window[], depuisUtcMs: number, maintenantUtcMs: number): number {
   let consomme = 0
-  for (const f of fenetres) {
+  for (const f of fusionner(fenetres)) {
     const a = Math.max(f.startUtcMs, depuisUtcMs)
     const b = Math.min(f.endUtcMs, maintenantUtcMs)
     if (b > a) consomme += (b - a) / 1000

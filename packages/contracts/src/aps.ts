@@ -11,6 +11,7 @@ export const EngineVersion = z.object({
   solver: z.string().min(1),
   model: z.string().min(1),
   profile: z.string().min(1),
+  chargeRule: z.string().min(1).optional(),
 })
 
 export const Hypothesis = z.object({
@@ -81,6 +82,23 @@ export const PhaseDurations = z.object({
   run: DurationSeconds,
 })
 
+export const QuantityConversion = z.object({
+  fromUnit: z.string().min(1),
+  toUnit: z.string().min(1),
+  factor: z.number().positive(),
+})
+
+export const OperationProgress = z.object({
+  conformingQuantity: z.number().nonnegative().optional(),
+  completedPhases: z.array(z.enum(['setup', 'startup', 'run'])).optional(),
+  validatedRemainingSeconds: z.int().nonnegative().optional(),
+  validatedAt: IsoTimestamp.optional(),
+  occupied: z.boolean().optional(),
+  occupancyCertain: z.boolean().optional(),
+  workStartedAt: IsoTimestamp.optional(),
+  openWindows: z.array(z.object({ from: IsoTimestamp, to: IsoTimestamp })).optional(),
+})
+
 export const WorkforceNeed = z.object({
   poolId: Uuid,
   setup: z.int().nonnegative(),
@@ -94,8 +112,10 @@ export const OperationInput = z.object({
   label: z.string().min(1),
   phaseDurations: PhaseDurations,
   quantityReference: z.number().positive(),
+  quantityReferenceUnit: z.string().min(1).optional(),
   rawTimeSeconds: z.int().positive(),
   efficiencyRatio: z.number().positive(),
+  derivedRunSeconds: DurationSeconds.optional(),
   interruptible: z.boolean(),
   setupKey: z.string().min(1).optional(),
   earliestStart: IsoTimestamp,
@@ -107,6 +127,8 @@ export const OperationInput = z.object({
   workforceNeeds: z.array(WorkforceNeed),
   started: z.boolean().default(false),
   remainingSeconds: z.int().nonnegative().optional(),
+  remainingValidatedAt: IsoTimestamp.optional(),
+  progress: OperationProgress.optional(),
 })
 
 export const ResourceSlot = z.object({
@@ -214,6 +236,7 @@ export const SimulationInput = z.object({
   sections: z.array(SectionInput).min(1),
   workOrders: z.array(WorkOrderInput),
   operations: z.array(OperationInput),
+  quantityConversions: z.array(QuantityConversion).optional(),
   resources: z.array(ResourceInput),
   calendars: z.array(CalendarInput),
   workforcePools: z.array(WorkforcePoolInput),

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-import { resoudre, verifierAssignations, variante } from '../src/index.js'
+import { chargerCas, resoudre, verifierAssignations, variante } from '../src/index.js'
 import type { CasSolveur } from '../src/index.js'
 
 const CAS_OPT01 = JSON.parse(readFileSync(fileURLToPath(new URL('../../../examples/solver.json', import.meta.url)), 'utf8')) as CasSolveur
@@ -84,6 +84,28 @@ describe('OPT-02 · reproductibilité et statuts', () => {
       ],
     })
     expect(violations.some(v => v.code === 'RESOURCE_CAPACITY')).toBe(true)
+  })
+})
+
+describe('CHG-02 · durées transmises à l’adaptateur', () => {
+  const cas = (duration: number): CasSolveur => ({
+    caseId: 'CHG-02',
+    unit: 'second',
+    horizon: 100_000,
+    machineCount: 1,
+    jobs: [{ id: 'OP-1', duration }],
+  })
+
+  it('conserve 36 000 s et les preuves de charge dans le cas validé', () => {
+    const entree = { ...cas(36_000), expected: { chargeRuleVersion: 'CHG-02-rationnel-v1' } }
+    expect(chargerCas(entree).jobs[0]?.duration).toBe(36_000)
+    expect(chargerCas(entree).expected).toEqual(entree.expected)
+  })
+
+  it('refuse zéro et les durées non entières ou non finies sans les remplacer', () => {
+    expect(() => chargerCas(cas(0))).toThrow('travail invalide')
+    expect(() => chargerCas(cas(1.5))).toThrow('travail invalide')
+    expect(() => chargerCas(cas(Number.NaN))).toThrow('travail invalide')
   })
 })
 
