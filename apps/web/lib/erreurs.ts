@@ -3,7 +3,7 @@
 
 import { NextResponse } from 'next/server'
 
-import { ErreurCommandePlanning } from '@mespa/persistence'
+import { ErreurCommandePlanning, ErreurGamme } from '@mespa/persistence'
 
 const TITRES: Record<string, string> = {
   NOT_FOUND: 'Ressource introuvable',
@@ -55,6 +55,9 @@ export function erreurVersProblem(erreur: unknown, correlationId: string): NextR
     return problemDetail(erreur.code, erreur.message, correlationId, {
       violations: erreur.violations,
     })
+  }
+  if (erreur instanceof ErreurGamme) {
+    return problemDetail('CONFLICT', erreur.message, correlationId, { diagnostics: erreur.diagnostics })
   }
   const message = erreur instanceof Error ? erreur.message : 'erreur interne'
   return problemDetail('INTERNAL', message, correlationId)

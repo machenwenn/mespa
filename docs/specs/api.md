@@ -17,6 +17,8 @@ Contrat cible. Les schémas et routes du lot 1 sont à aligner sur [MES-020](../
 | POST `/versions/{id}/restore-preview` | `planning.restore` | Créer une proposition de restauration soumise à validation |
 | GET `/sections/{id}/events` | `planning.read` et filtrage par événement | Flux SSE authentifié |
 
+La projection de plan expose aussi `operations`, `unplaced`, `diagnostics` et `totalRemainingSeconds`. Les opérations sont lues depuis les instantanés figés, jamais reconstituées depuis le corps client. `includeCompleted=true` rend l'historique des OF terminés consultable avec le même droit de lecture. Un segment historique non résolu porte `orderId: null` et reste inventorié dans `legacy_operation_inventory`.
+
 ## Contrats à raccorder au lot 2
 
 - Création de simulation · le client transmet `sectionId`, horizon, sélection, référence de profil et variantes autorisées. Le serveur fixe la photographie et renvoie 202. Aucun `payload` libre.

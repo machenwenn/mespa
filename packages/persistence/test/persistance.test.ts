@@ -4,13 +4,14 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Pool } from 'pg'
 
-import { capaciteCalendaireSecondes, fenetresOuvertes, soustraireExceptions, type Cycle } from '@mespa/domain'
+import { capaciteCalendaireSecondes, fenetresOuvertes, soustraireExceptions, type Cycle, type EtapeGamme } from '@mespa/domain'
 import { creerPool, enTransaction } from '../src/db.js'
 import {
   creerCalendrier, creerPoolEffectif, creerRessource, creerSection, creerSite,
   declarerEffectif, lireEffectifs, lireExceptionsCalendrier,
 } from '../src/referentiels.js'
 import { creerOF, libererOF, projectionOF, saisirAvancement, transitionOF } from '../src/of.js'
+import { creerGammePubliee } from '../src/gammes.js'
 
 const URL = process.env.DATABASE_URL
 const avecBase = describe.skipIf(!URL)
@@ -32,13 +33,60 @@ async function creerSiteSection() {
   return enTransaction(pool, async client => {
     const site = await creerSite(client, `site-${crypto.randomUUID().slice(0, 8)}`, 'Europe/Paris')
     const sectionId = await creerSection(client, site.id, 'ATELIER-1', 'Atelier pilote')
-    return { site, sectionId }
+    const { slotId } = await creerRessource(client, sectionId, 'M-LIBERATION', 'Slot de libération')
+    return { site, sectionId, slotId }
+  })
+}
+
+async function libererSimple(
+  monde: { site: { id: string }; sectionId: string; slotId: string },
+  ofId: string,
+  quantity: number,
+  unit: string,
+  codes: string[],
+  revision = 'G',
+  version = 1,
+) {
+  const gamme = await creerGammePubliee(pool, {
+    siteId: monde.site.id,
+    articleCode: `ARTICLE-${crypto.randomUUID()}`,
+    unit,
+    revisionCode: revision,
+    revisionVersion: version,
+    routingCode: 'GAMME-SIMPLE',
+    routingVersion: version,
+    steps: codes.map((code, index): EtapeGamme => ({
+      code,
+      position: index + 1,
+      quantityReference: 1,
+      quantityUnit: unit,
+      rawTimeSeconds: 3600,
+      rawTimeUnit: 'second',
+      setupSeconds: 0,
+      startupSeconds: 0,
+      efficiencyRatio: 1,
+      efficiencyUnit: 'ratio',
+      interruptible: false,
+      pauseRule: 'AUCUNE',
+      slotIds: [monde.slotId],
+      workforce: [],
+      predecessors: index === 0 ? [] : [{ code: codes[index - 1]!, delaySeconds: 0, delayUnit: 'second' }],
+    })),
+  })
+  return libererOF(pool, ofId, {
+    routingId: gamme.routingId,
+    gammeRevision: revision,
+    gammeVersion: version,
+    quantite: quantity,
+    unite: unit,
+    versionCalcul: '1',
   })
 }
 
 avecBase('OF-01 · création, libération, clôture et réutilisation de référence', () => {
   it('libère un OF en figeant sa gamme, refuse les transitions illégales et le doublon actif, réutilise le numéro après clôture', async () => {
-    const { sectionId } = await creerSiteSection()
+    const monde = await creerSiteSection()
+    const { sectionId } = monde
     const ref = { source: 'ERP-FICTIF', number: `OF-${crypto.randomUUID().slice(0, 8)}`, observedAt: new Date('2027-01-10T15:00:00+01:00') }
 
     const of1 = await creerOF(pool, sectionId, { quantity: 20, unit: 'piece', ref })
@@ -48,10 +96,7 @@ avecBase('OF-01 · création, libération, clôture et réutilisation de référ
     await expect(transitionOF(pool, of1.id, 'COMPLETED')).rejects.toThrow(/transition interdite/)
 
     // Libération : instantané figé.
-    await libererOF(pool, of1.id, {
-      gammeRevision: 'G-1', gammeVersion: 3, grapheOperations: ['op-1', 'op-2'],
-      quantite: 20, unite: 'piece', versionCalcul: '1',
-    })
+    await libererSimple(monde, of1.id, 20, 'piece', ['op-1', 'op-2'], 'G-1', 3)
     await transitionOF(pool, of1.id, 'IN_PROGRESS')
     await transitionOF(pool, of1.id, 'COMPLETED')
     await transitionOF(pool, of1.id, 'CLOSED')
@@ -65,7 +110,7 @@ avecBase('OF-01 · création, libération, clôture et réutilisation de référ
 
     // Doublon actif refusé : un second OF avec la même référence active échoue.
     const of2 = await creerOF(pool, sectionId, { quantity: 5, unit: 'piece', ref })
-    await expect(libererOF(pool, of2.id, { gammeRevision: 'G-1', gammeVersion: 3, grapheOperations: ['op-1'], quantite: 5, unite: 'piece', versionCalcul: '1' })).resolves.toBeUndefined()
+    await expect(libererSimple(monde, of2.id, 5, 'piece', ['op-1'], 'G-1', 3)).resolves.toMatchObject({ rejoue: false })
     // La référence de of2 est active : créer un troisième OF avec la même référence doit échouer.
     await expect(
       creerOF(pool, sectionId, { quantity: 1, unit: 'piece', ref }),
@@ -85,9 +130,9 @@ avecBase('OF-01 · création, libération, clôture et réutilisation de référ
 
 avecBase('PRO-01 · avancement persisté et reste à faire', () => {
   it('enregistre un avancement avec motif et relit le reste à faire', async () => {
-    const { sectionId } = await creerSiteSection()
-    const of = await creerOF(pool, sectionId, { quantity: 10, unit: 'piece' })
-    await libererOF(pool, of.id, { gammeRevision: 'G', gammeVersion: 1, grapheOperations: ['op-1'], quantite: 10, unite: 'piece', versionCalcul: '1' })
+    const monde = await creerSiteSection()
+    const of = await creerOF(pool, monde.sectionId, { quantity: 10, unit: 'piece' })
+    await libererSimple(monde, of.id, 10, 'piece', ['op-1'])
     await transitionOF(pool, of.id, 'IN_PROGRESS')
 
     // Deux heures démarrées à 16 h, fermeture 17 h–8 h : à 8 h il reste une heure.
