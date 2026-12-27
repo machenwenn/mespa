@@ -1,0 +1,4 @@
+# Prototype de solveur MES-002 — versions épinglées pour la reproductibilité.
+# Licences : OR-Tools Apache-2.0, PuLP BSD-3-Clause (CBC embarqué EPL-2.0 via Cbc).
+ortools==9.15.6755
+pulp==3.3.0

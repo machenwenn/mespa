@@ -1,0 +1,46 @@
+{
+  "caseId": "HUM-01",
+  "solver": {
+    "name": "pulp-cbc",
+    "version": "3.3.0"
+  },
+  "status": "OPTIMAL",
+  "parameters": {
+    "seed": 0,
+    "threads": 1,
+    "timeLimitSec": 30.0,
+    "bucketSec": 60
+  },
+  "assignments": [
+    {
+      "jobId": "T2",
+      "machine": "M1",
+      "start": 0,
+      "end": 3600
+    },
+    {
+      "jobId": "T3",
+      "machine": "M2",
+      "start": 0,
+      "end": 3600
+    },
+    {
+      "jobId": "T1",
+      "machine": "M1",
+      "start": 3600,
+      "end": 7200
+    }
+  ],
+  "unplaced": [],
+  "indicators": {
+    "weightedTardiness": 0,
+    "makespan": 7200,
+    "placedJobs": 3,
+    "unplacedJobs": 0
+  },
+  "timing": {
+    "wallTimeSec": 1.869812,
+    "solveTimeSec": 1.86859
+  },
+  "verified": true
+}
