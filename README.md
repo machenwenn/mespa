@@ -2,19 +2,37 @@
 
 MESPA est un projet de logiciel de pilotage de production (MES). Le premier jalon aide un ordonnanceur à construire, comparer et engager des plannings à capacité finie sur une section d’atelier. Le solveur d’optimisation APS fait partie du premier jalon.
 
-**État du dépôt — cadrage v0.2.** Ce socle fournit les règles métier, les décisions techniques, un plan de développement et des exemples vérifiables. L’application, la base de production et le solveur restent à développer.
+**État du dépôt — cadrage v0.2, socle MES-001 en place.** Ce dépôt fournit les règles métier, les décisions techniques, un plan de développement, des exemples vérifiables et un socle technique exécutable (workspace pnpm, `apps/web`, `apps/worker`, `infra`, CI). La base de production complète et le solveur restent à développer.
 
 ## Démarrer en cinq minutes
 
 1. Lire [AGENTS.md](AGENTS.md) et le [périmètre du pilote](docs/produit.md).
-2. Avec Node.js 24, depuis la racine, exécuter les commandes ci-dessous. Aucune installation de paquet ni connexion réseau n’est nécessaire.
-3. Prendre une tâche disponible dans le [plan de développement](docs/plan.md). Les trois points de départ sont MES-001 (socle), MES-002 (contrat et solveur) et MES-003 (Gantt libre).
+2. Avec Node.js 24 (≥ 22 accepté), installer les dépendances depuis la racine : `pnpm install --frozen-lockfile`. Les contrôles de cadrage restent exécutables sans aucune installation :
 
 ```sh
 node scripts/check.mjs
 node --test scripts/recette.test.mjs
 node scripts/generate.mjs 42 1000 > /tmp/mespa-1000.json
 ```
+
+## Commandes de développement
+
+| Commande | Effet |
+|---|---|
+| `pnpm install --frozen-lockfile` | Installation reproductible depuis le lockfile pnpm |
+| `pnpm lint` | ESLint (config plate racine) sur tout le dépôt |
+| `pnpm typecheck` | TypeScript strict de chaque paquet (`pnpm -r typecheck`) |
+| `pnpm test` | Tests unitaires Vitest de `apps/*` puis recette `node --test` |
+| `pnpm build` | Build de `apps/web` (Next.js) et de `apps/worker` (tsc) |
+| `pnpm dev` | Démarre web et worker en mode développement |
+| `pnpm --filter @mespa/web start` | Sert la page minimale et `GET /api/health` |
+| `pnpm --filter @mespa/worker start` | Démarre le worker (sonde PostgreSQL et battement) |
+| `docker compose -f infra/docker-compose.yml up -d` | PostgreSQL local (voir [infra/docker-compose.yml](infra/docker-compose.yml)) |
+| `pnpm db:migrate` / `pnpm db:rollback` / `pnpm db:status` | Migrations réversibles de `infra/migrations` via `scripts/migrate.mjs` |
+
+La configuration locale se déclare dans `infra/.env` à partir de [infra/.env.example](infra/.env.example) (valeurs fictives uniquement). Télémétrie désactivée par `NEXT_TELEMETRY_DISABLED=1`.
+
+3. Prendre une tâche disponible dans le [plan de développement](docs/plan.md). Les points de départ restants sont MES-002 (contrat et solveur) et MES-003 (Gantt libre).
 
 ## Guide de lecture
 

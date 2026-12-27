@@ -18,6 +18,21 @@ Documentation, libellés, explications et commentaires en français. Identifiant
 - Séparer simulation, engagement et historique. Toute commande critique contrôle les droits, la version et les invariants côté serveur. Les notifications SSE ne valident aucune écriture.
 - Données synthétiques uniquement. Aucune télémétrie sortante par défaut. Ne pas publier de secrets ni de captures internes. Ne pas lancer un déploiement, une migration destructive ou un test sur une base d’usine dans une tâche de développement.
 
+## Commandes de développement
+
+Depuis la racine, avec Node.js 24 (≥ 22 accepté) et pnpm (via `corepack enable`) :
+
+```sh
+pnpm install --frozen-lockfile   # installation reproductible verrouillée
+pnpm lint                         # ESLint sur tout le dépôt
+pnpm typecheck                    # TypeScript strict par paquet
+pnpm test                         # tests unitaires Vitest + recette node --test
+pnpm build                        # build de apps/web (Next.js) et apps/worker (tsc)
+pnpm db:migrate                   # applique les migrations de infra/migrations
+pnpm db:rollback                  # annule la dernière migration (réversible)
+docker compose -f infra/docker-compose.yml up -d   # PostgreSQL local
+```
+
 ## Vérifier et livrer
 
 ```sh
