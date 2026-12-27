@@ -25,6 +25,8 @@ Ce registre v0.2 intègre les arbitrages du cadrage et de la revue. Les décisio
 | 0019 | Acté | Comparaison visuelle, indicateurs, générateur reproductible et historique dès le pilote. | Écarts reproductibles et version antérieure consultable |
 | 0020 | Acté | Socle MES-001 : pnpm verrouillé, Next.js, worker Node + pg, PostgreSQL Compose épinglé par digest, migrations SQL réversibles, CI épinglée. | [ADR 0020](0020-socle.md) · installation vierge et build CI |
 
+| 0021 | Acté | Comptes locaux Argon2id (hash-wasm MIT), TOTP RFC 6238, refus par défaut par portée, audit PostgreSQL en ajout seul, registre minimal. | [ADR 0021](0021-securite.md) · SEC-01 sur PostgreSQL réel |
+
 ## Format pour la suite
 
 Créer un fichier numéroté dans ce dossier et l’indexer ici. Renseigner titre, date, statut, problème observable, options évaluées selon les mêmes critères, décision, conséquences, compatibilité, retour arrière, preuves mesurées et condition de révision. Pour les ADR 0006 et 0013, compléter l’arbitrage technique sans rouvrir l’exigence métier.
