@@ -1,0 +1,6 @@
+// Persistance MESPA (MES-010) : adaptateurs PostgreSQL des référentiels et des OF.
+// Propriétaire explicite par table ; le domaine ne lit jamais ces tables directement.
+
+export * from './db.js'
+export * from './referentiels.js'
+export * from './of.js'
