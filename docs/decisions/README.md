@@ -34,6 +34,7 @@ Ce registre v0.2 intègre les arbitrages du cadrage et de la revue. Les décisio
 | 0027 | Acté | API REST `/api/v1` (plan, move, versions, events SSE) adossée à la persistance ; page Gantt avec vue de charge ; exports des paquets vers `dist` pour Turbopack ; tests séquentiels sur base partagée. | [ADR 0027](0027-api-sse-gantt.md) · GNT-01, SSE-01 sur base réelle |
 | 0028 | Acté | Indicateurs de comparaison purs (CMP-01) ; routes de simulation complètes (créer, lire, preview, apply, discard) ; restauration par nouvel engagement validé ; comparaison de versions par écarts signés. | [ADR 0028](0028-comparaison-restauration.md) · CMP-01, HIS-01 |
 | 0029 | Acté | Script de mesure PERF-01 (p50/p95 domaine et API) ; runbook OPS-01 (sauvegarde, restauration isolée, retour applicatif, reprise worker, dégradation). | [ADR 0029](0029-perf-exploitation.md) · PERF-01, OPS-01 |
+| 0030 | Acté | Protocole de pilote en parallèle (PIL-01) : prérequis, déroulement des journées communes, grille de recueil, modèle de bilan avec décision humaine documentée. | [ADR 0030](0030-pilote-bilan.md) · PIL-01 |
 
 ## Format pour la suite
 

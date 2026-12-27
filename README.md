@@ -2,7 +2,7 @@
 
 MESPA est un projet de logiciel de pilotage de production (MES). Le premier jalon aide un ordonnanceur à construire, comparer et engager des plannings à capacité finie sur une section d’atelier. Le solveur d’optimisation APS fait partie du premier jalon.
 
-**État du dépôt — jalon pilote : MES-001 à MES-016 livrés.** Le socle technique, le domaine métier, la persistance PostgreSQL, le worker persistant, l'engagement transactionnel de simulations, l'API REST `/api/v1`, le flux SSE, la page Gantt, les indicateurs de comparaison, la restauration et les outils de mesure de performance sont en place. Restent : le pilote en parallèle (MES-017) et la décision humaine d'utilisation réelle.
+**État du dépôt — jalon pilote complet : MES-001 à MES-017 livrés.** Le socle technique, le domaine métier, la persistance PostgreSQL, le worker persistant, l'engagement transactionnel de simulations, l'API REST `/api/v1`, le flux SSE, la page Gantt, les indicateurs de comparaison, la restauration, les outils de mesure de performance et le protocole de pilote sont en place. Prochaine étape : l'exercice du pilote en parallèle sur site et la décision humaine d'utilisation réelle (docs/exploitation/pilote-protocole.md).
 
 ## Démarrer en cinq minutes
 
@@ -33,7 +33,7 @@ node scripts/generate.mjs 42 1000 > /tmp/mespa-1000.json
 
 La configuration locale se déclare dans `infra/.env` à partir de [infra/.env.example](infra/.env.example) (valeurs fictives uniquement). Télémétrie désactivée par `NEXT_TELEMETRY_DISABLED=1`.
 
-3. Prendre une tâche disponible dans le [plan de développement](docs/plan.md). Point de départ restant : MES-017 (pilote en parallèle et bilan). Les tâches MES-001 à MES-016 sont livrées (voir [registre des décisions](docs/decisions/README.md), ADR 0020 à 0029).
+3. Consulter le [plan de développement](docs/plan.md). Les tâches MES-001 à MES-017 sont livrées (voir [registre des décisions](docs/decisions/README.md), ADR 0020 à 0030). Prochaine étape : l'exercice du pilote en parallèle sur site selon [le protocole PIL-01](docs/exploitation/pilote-protocole.md).
 
 ## Guide de lecture
 
