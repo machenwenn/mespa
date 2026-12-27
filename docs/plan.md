@@ -1,16 +1,51 @@
-# Plan de développement par tâches
+# Plan de développement · intégration industrielle
 
-Ce plan remplace l’ordre des tickets du cadrage initial. Ces identifiants sont locaux au dépôt. Aucune issue GitHub n’est requise pour commencer. Une dépendance est satisfaite quand le livrable correspondant existe et que sa preuve est vérifiée. Les prototypes MES-002 et MES-003 peuvent commencer sur les exemples, indépendamment du socle.
+**État de départ** · Les contributions MES-001 à MES-017 ont été fusionnées dans [da0dcf7](https://github.com/machenwenn/mespa/commit/da0dcf7191649fa94f798ce91af711a5c8d70b15). Le lot 2 reste à réaliser. Le protocole du pilote est disponible. La recette intégrée, le pilote sur site et la décision d’utilisation restent à établir.
 
-## Trois missions prêtes à lancer
+## Lot 2 · missions actives
 
-**MES-001 · Socle de développement** — Prendre en charge la racine technique, `apps/web`, `apps/worker`, `infra` et la CI. Créer le workspace pnpm verrouillé, TypeScript strict, page minimale, worker démarrable, PostgreSQL Compose et une migration réversible en développement. Documenter les commandes install, lint, typecheck, test et build dans le README et AGENTS. Vérifier depuis un environnement vierge. Conserver les contrôles initiaux. Ne pas décider du moteur ni du composant Gantt dans cette tâche.
+Commencer par [les règles communes et le message de lancement](missions/README.md). Ouvrir la fiche de la mission attribuée et son [cas de recette](recette/lot-2.md). Les lignes du tableau sont des identifiants de travail du dépôt. La colonne des dépendances correspond aux livrables du lot 2 à intégrer sur la branche de départ. Le tiret désigne une mission lançable dès la base auditée.
 
-**MES-002 · Prototype d’optimisation** — Travailler dans `solver/prototype` et `docs/decisions/0006-solveur.md`. Lire [APS](specs/aps.md), [recette](recette/README.md) et [cas discriminant](../examples/solver.json). Comparer au moins deux options libres sur licence, installation sur site, contraintes cumulatives, temps et reproductibilité. Exécuter un candidat et la référence gloutonne sur OPT-01 puis un cas à deux opérateurs. Rendre un exemple de sortie structuré, les commandes reproductibles, les mesures et la recommandation. Ne pas modifier le manifeste racine. Aucune dépendance à la base.
+| Mission | Dépend de | Fiche de réalisation | Preuve de sortie |
+|---|---|---|---|
+| MES-018 | — | [Opérations réelles et gammes figées](missions/MES-018.md) | GAM-02 · Un OF de quatre opérations restitue quatre identités et 39 600 s de travail. |
+| MES-019 | — | [Charge unique et reste à faire](missions/MES-019.md) | CHG-02 · 100 pièces à 3 600 s pour dix donnent 36 000 s de marche jusque dans le worker. |
+| MES-020 | MES-018, MES-019 | [Photographie APS construite par le serveur](missions/MES-020.md) | SNP-02 · La même révision produit les mêmes entrées métier. Aucun corps client ne remplace la gamme. |
+| MES-021 | MES-020 | [Contraintes machines et précédences CP-SAT](missions/MES-021.md) | OPT-04 · Le solveur respecte les créneaux, alternatives, dépendances et réglages voisins. |
+| MES-022 | MES-021 | [Personnel par phase et par plage](missions/MES-022.md) | HUM-02 · Les plafonds 8, 5 et 2 restent locaux à chaque plage et à chaque groupe. |
+| MES-023 | MES-022 | [Priorités, stabilité et objectifs explicables](missions/MES-023.md) | PRI-02 · Les urgences respectent les protections et chaque compromis est quantifiable. |
+| MES-024 | MES-023 | [Vérification indépendante des solutions](missions/MES-024.md) | VER-02 · Le contrôleur bloque tout plan qui enfreint une contrainte de la photographie d’origine. |
+| MES-025 | MES-024 | [Engagement depuis le résultat persisté](missions/MES-025.md) | ENG-02 · La sélection exacte est revalidée en base et engagée une seule fois. |
+| MES-026 | MES-018, MES-019 | [Administration, accès local et saisie d’atelier](missions/MES-026.md) | ADM-02 · Un administrateur configure un atelier et libère un OF sans SQL manuel. |
+| MES-027 | MES-020, MES-026 | [Gantt interactif, déplacements et SSE](missions/MES-027.md) | GNT-02 · Deux sessions convergent après une translation stricte, un conflit et une reconnexion. |
+| MES-028 | MES-025, MES-027 | [Scénarios, explications et restauration](missions/MES-028.md) | CMP-02 · L’ordonnanceur compare, confirme une sélection et prépare une restauration depuis le navigateur. |
+| MES-029 | MES-028 | [Parcours industriel automatisé](missions/MES-029.md) | E2E-02 · Deux navigateurs traversent le système réel, y compris calcul, conflit et redémarrage. |
+| MES-030 | MES-029 | [Mesure de charge et reprise en environnement isolé](missions/MES-030.md) | PERF-02 · Mesurer le trajet complet de 1 000 opérations et vérifier une restauration isolée. |
+| MES-031 | MES-030 | [Recette préalable au pilote en parallèle](missions/MES-031.md) | REC-02 · Un dossier de preuves permet de décider si l’essai sur site peut commencer. |
 
-**MES-003 · Gantt libre** — Travailler dans `prototypes/gantt` et `docs/decisions/0013-gantt.md`. Comparer deux bibliothèques libres ou une bibliothèque libre et une vue virtualisée interne. Vérifier les licences des fonctionnalités réellement nécessaires. Prototyper le clavier, deux segments, le déplacement strict et la comparaison visuelle. Mesurer le rendu de 5 000 segments sur du matériel documenté. Ne pas coupler la faisabilité au navigateur.
+## Ordonnancement des agents
 
-## Ordre et responsabilités
+```mermaid
+flowchart LR
+  A[018 Gammes] --> C[020 Entrées]
+  B[019 Charge] --> C
+  A --> J[026 Administration]
+  B --> J
+  C --> D[021 Machines] --> E[022 Effectifs] --> F[023 Priorités] --> G[024 Vérification] --> H[025 Engagement]
+  C --> K[027 Gantt]
+  J --> K
+  H --> L[028 Scénarios]
+  K --> L
+  L --> M[029 Parcours] --> N[030 Charge et reprise] --> O[031 Recette]
+```
+
+- **Départ** · MES-018 et MES-019 sur deux branches. Geler ensemble le format des durées et des identifiants. Vérifier GAM-02 et CHG-02 après intégration commune.
+- **Deux parcours parallèles** · MES-020 puis MES-021 à 025 portent la chaîne APS. MES-026 peut avancer en parallèle de MES-020. MES-027 démarre après ces deux contrats. Ne pas modifier en parallèle le même schéma partagé sans coordonner les versions.
+- **Convergence** · MES-028 assemble l’interface et l’engagement. MES-029 démontre le parcours complet. MES-030 mesure puis MES-031 statue sur les preuves. Une décision humaine distincte est requise pour le site.
+
+## Lot 1 · historique des objectifs
+
+Les lignes suivantes servent de traçabilité. Les critères décrivent l’objectif de départ et ne constituent pas une attestation d’exécution. Les prototypes MES-002 et MES-003 restent des références. Les chemins incomplets des missions MES-009 à MES-015 sont repris ci-dessus. MES-016 fournit les premiers outils de mesure, MES-017 un protocole.
 
 | ID | Dépend de | Livrable et fichiers principaux | Preuve de sortie |
 |---|---|---|---|
@@ -31,10 +66,3 @@ Ce plan remplace l’ordre des tickets du cadrage initial. Ces identifiants sont
 | MES-015 | MES-013, MES-014 | Comparaison, explications, restauration et parcours complet | CMP-01, HIS-01 et démonstration du README |
 | MES-016 | MES-007, MES-015 | Charge, validation du modèle, reprise et déploiement de test | PERF-01 et OPS-01 |
 | MES-017 | MES-016 | Pilote en parallèle et bilan | PIL-01 et décision humaine documentée |
-
-## Coordination et jalons
-
-- Au démarrage, limiter les changements aux dossiers de chaque mission. Confier le contrat commun à MES-004. Une modification ultérieure du contrat livre aussi ses consommateurs et migrations.
-- À la revue des prototypes, choisir la technologie du solveur et du Gantt à partir des mesures. Si un candidat échoue, traiter la cause ou tester l’alternative. Maintenir le solveur dans le jalon.
-- Après MES-009, démontrer l’optimisation et la vérification hors interface. Après MES-015, démontrer les deux sessions. Après MES-017, décider de l’utilisation réelle. L’administration avancée et les connecteurs attendent ces preuves.
-- Chaque livraison mentionne le commit de départ, les exigences couvertes, le test avant et après, les limites et la reprise. Ne pas partager d’état mutable entre branches. Les durées seront recalibrées sur les premiers résultats.

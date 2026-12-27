@@ -2,9 +2,17 @@
 
 MESPA est un projet de logiciel de pilotage de production (MES). Le premier jalon aide un ordonnanceur à construire, comparer et engager des plannings à capacité finie sur une section d’atelier. Le solveur d’optimisation APS fait partie du premier jalon.
 
-**État du dépôt — jalon pilote complet : MES-001 à MES-017 livrés.** Le socle technique, le domaine métier, la persistance PostgreSQL, le worker persistant, l'engagement transactionnel de simulations, l'API REST `/api/v1`, le flux SSE, la page Gantt, les indicateurs de comparaison, la restauration, les outils de mesure de performance et le protocole de pilote sont en place. Prochaine étape : l'exercice du pilote en parallèle sur site et la décision humaine d'utilisation réelle (docs/exploitation/pilote-protocole.md).
+**État du dépôt — composants du lot 1 fusionnés, intégration industrielle en cours de préparation.** Les contributions MES-001 à MES-017 couvrent le socle, le domaine, la persistance, CP-SAT, les routes web et les premières vues. La chaîne complète depuis les opérations de gamme jusqu’au planning engagé reste à démontrer. Le pilote sur site n’est pas validé.
 
-## Démarrer en cinq minutes
+## Démarrer le lot 2
+
+- [Plan de développement et dépendances](docs/plan.md) · [Consignes de lancement des agents](docs/missions/README.md)
+- Deux missions disponibles dès le départ, [MES-018 · Gammes et opérations réelles](docs/missions/MES-018.md) et [MES-019 · Charge et reste à faire](docs/missions/MES-019.md).
+- [Recette commune](docs/recette/lot-2.md) · [Modèle de preuve](docs/recette/preuve.md) · [Décision d’intégration](docs/decisions/0031-integration.md)
+
+La projection web contient encore des opérations de substitution. Le calcul du worker et son modèle de capacités doivent être raccordés aux contraintes originales. Les écrans, la concurrence intersessions et les performances de bout en bout sont à éprouver sur données synthétiques avant toute utilisation pour prendre des décisions d’atelier.
+
+## Vérifier le dépôt
 
 1. Lire [AGENTS.md](AGENTS.md) et le [périmètre du pilote](docs/produit.md).
 2. Avec Node.js 24 (≥ 22 accepté), installer les dépendances depuis la racine : `pnpm install --frozen-lockfile`. Les contrôles de cadrage restent exécutables sans aucune installation :
@@ -22,18 +30,18 @@ node scripts/generate.mjs 42 1000 > /tmp/mespa-1000.json
 | `pnpm install --frozen-lockfile` | Installation reproductible depuis le lockfile pnpm |
 | `pnpm lint` | ESLint (config plate racine) sur tout le dépôt |
 | `pnpm typecheck` | TypeScript strict de chaque paquet (`pnpm -r typecheck`) |
-| `pnpm test` | Tests unitaires Vitest de `apps/*` puis recette `node --test` |
+| `pnpm test` | Compilation des paquets partagés, suites du workspace et cas Node |
 | `pnpm build` | Build de `apps/web` (Next.js) et de `apps/worker` (tsc) |
 | `pnpm dev` | Démarre web et worker en mode développement |
 | `pnpm --filter @mespa/web start` | Sert la page minimale et `GET /api/health` |
-| `pnpm --filter @mespa/worker start` | Démarre le worker (sonde PostgreSQL et battement) |
+| `pnpm --filter @mespa/worker start` | Démarre le worker, sa sonde et le traitement des jobs de simulation |
 | `docker compose -f infra/docker-compose.yml up -d` | PostgreSQL local (voir [infra/docker-compose.yml](infra/docker-compose.yml)) |
 | `pnpm db:migrate` / `pnpm db:rollback` / `pnpm db:status` | Migrations réversibles de `infra/migrations` via `scripts/migrate.mjs` |
 | `cd solver/prototype && .venv/Scripts/python -m unittest discover -s tests` | Tests du prototype de solveur MES-002 (OPT-01, HUM-01) |
 
 La configuration locale se déclare dans `infra/.env` à partir de [infra/.env.example](infra/.env.example) (valeurs fictives uniquement). Télémétrie désactivée par `NEXT_TELEMETRY_DISABLED=1`.
 
-3. Consulter le [plan de développement](docs/plan.md). Les tâches MES-001 à MES-017 sont livrées (voir [registre des décisions](docs/decisions/README.md), ADR 0020 à 0030). Prochaine étape : l'exercice du pilote en parallèle sur site selon [le protocole PIL-01](docs/exploitation/pilote-protocole.md).
+Pour les essais d’intégration, suivre [la préparation des contrôles](AGENTS.md). Les mesures et le protocole de pilote constituent des outils de travail. [MES-031](docs/missions/MES-031.md) prépare la revue humaine préalable au pilote.
 
 ## Guide de lecture
 

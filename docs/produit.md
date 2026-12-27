@@ -11,6 +11,10 @@
 | Superviseur | Déclarer une indisponibilité, corriger l’avancement avec motif et consulter les écarts sur son périmètre. |
 | Lecteur | Consulter le planning autorisé, ses explications et son historique. |
 
+## État de validation
+
+La tranche ci-dessous décrit la cible. [Le lot 2](plan.md) doit démontrer son intégration sur données synthétiques. Le [bilan préalable](missions/MES-031.md) et la décision sur site sont deux étapes distinctes.
+
 ## Tranche pilote
 
 1. Créer une section, des machines et groupes d’alternatives, un calendrier avec exception, un effectif partagé et une gamme révisée. Créer ou charger des OF fictifs et les libérer.

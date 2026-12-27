@@ -1,6 +1,26 @@
-# Recette v0.2
+# Catalogue de recette
 
-Les contrôles Node vérifient les exemples de référence. Les tests d’intégration de MESPA restent à écrire. Aucun scénario du tableau n’est réputé accepté en production. Pour chaque essai conserver le commit, le matériel, le jeu et la graine, les paramètres, la commande, les observations, les écarts et la décision métier.
+Les contrôles Node, les tests de paquets et les essais PostgreSQL apportent des preuves complémentaires. Pour le lot 2, lire [les jeux et le protocole](lot-2.md), puis compléter [la preuve de livraison](preuve.md). Les tableaux définissent les résultats à démontrer et ne constituent pas une recette signée.
+
+## Intégration industrielle
+
+| Cas | Observation attendue |
+|---|---|
+| GAM-02 | [MES-018](../missions/MES-018.md) · Un OF de quatre opérations restitue quatre identités et 39 600 s de travail. |
+| CHG-02 | [MES-019](../missions/MES-019.md) · 100 pièces à 3 600 s pour dix donnent 36 000 s de marche jusque dans le worker. |
+| SNP-02 | [MES-020](../missions/MES-020.md) · La même révision produit les mêmes entrées métier. Aucun corps client ne remplace la gamme. |
+| OPT-04 | [MES-021](../missions/MES-021.md) · Le solveur respecte les créneaux, alternatives, dépendances et réglages voisins. |
+| HUM-02 | [MES-022](../missions/MES-022.md) · Les plafonds 8, 5 et 2 restent locaux à chaque plage et à chaque groupe. |
+| PRI-02 | [MES-023](../missions/MES-023.md) · Les urgences respectent les protections et chaque compromis est quantifiable. |
+| VER-02 | [MES-024](../missions/MES-024.md) · Le contrôleur bloque tout plan qui enfreint une contrainte de la photographie d’origine. |
+| ENG-02 | [MES-025](../missions/MES-025.md) · La sélection exacte est revalidée en base et engagée une seule fois. |
+| ADM-02 | [MES-026](../missions/MES-026.md) · Un administrateur configure un atelier et libère un OF sans SQL manuel. |
+| GNT-02 | [MES-027](../missions/MES-027.md) · Deux sessions convergent après une translation stricte, un conflit et une reconnexion. |
+| CMP-02 | [MES-028](../missions/MES-028.md) · L’ordonnanceur compare, confirme une sélection et prépare une restauration depuis le navigateur. |
+| E2E-02 | [MES-029](../missions/MES-029.md) · Deux navigateurs traversent le système réel, y compris calcul, conflit et redémarrage. |
+| PERF-02 | [MES-030](../missions/MES-030.md) · Mesurer le trajet complet de 1 000 opérations et vérifier une restauration isolée. |
+| REC-02 | [MES-031](../missions/MES-031.md) · Un dossier de preuves permet de décider si l’essai sur site peut commencer. |
+| OPS-02 | [MES-030](../missions/MES-030.md) · Reprise sur instance distincte et mesures de perte et de délai. |
 
 ## Cas métier et techniques
 

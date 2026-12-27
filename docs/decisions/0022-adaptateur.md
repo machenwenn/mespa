@@ -1,8 +1,10 @@
-# 0022 · Adaptateur du solveur en production (MES-009)
+# 0022 · Adaptateur du solveur du premier jalon (MES-009)
 
 - **Date** : 2026-12-27
 - **Statut** : Acté pour le premier jalon
 - **Lié à** : [plan](../plan.md) MES-009, [spécification APS](../specs/aps.md) REQ-APS-004 à 008, ADR 0006, cas OPT-01/02/03
+
+> Portée de la preuve · Cette décision couvre le modèle du lot 1. La validation sur données industrielles complètes relève de [MES-024](../missions/MES-024.md).
 
 ## Problème observable
 

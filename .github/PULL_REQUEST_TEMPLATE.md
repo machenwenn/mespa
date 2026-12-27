@@ -1,12 +1,24 @@
-## Tâche MES et résultat observable
+## Mission et périmètre
 
-## Règles métier et contrats touchés
+Identifiant, fiche, dépendances effectivement intégrées, version de départ et résultat pour l’utilisateur.
 
-## Tests exécutés et résultats observés
+## Preuves
 
-- [ ] Cas de recette liés et régression couverte
-- [ ] Droits, concurrence et reprise vérifiés si concernés
-- [ ] Documentation, décisions et migration mises à jour si concernées
-- [ ] Aucune donnée interne, secret ou dépendance de licence non vérifiée
+Suivre `docs/recette/preuve.md`. Préciser le profil, la graine, les commandes, les résultats avant/après, les suites ignorées et les liens vers les exécutions. Pour les seuls changements documentaires, indiquer les contrôles de cohérence.
 
-## Limites, procédure de retour arrière et prochaine tâche
+| Cas | Résultat attendu | Résultat observé | Preuve |
+|---|---|---|---|
+| | | | |
+
+## Revue
+
+- [ ] Le consommateur réel a été exercé pour chaque contrat changé.
+- [ ] Les cas de refus et la non-mutation sont couverts quand ils s’appliquent.
+- [ ] Droits, version, idempotence, concurrence et reprise ont été examinés.
+- [ ] Les jeux synthétiques utilisent les mêmes règles que le parcours applicatif.
+- [ ] Les documents, contrats, migrations et consommateurs sont cohérents.
+- [ ] Les pièces jointes ne contiennent ni données internes ni secrets.
+
+## Écarts et suite
+
+Indiquer les critères hors périmètre, la procédure de retour arrière, les risques et les conditions qui restent à remplir pour débloquer la prochaine mission.

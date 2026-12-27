@@ -28,13 +28,29 @@ for (const file of docs) {
 }
 const rows = read('docs/plan.md').split('\n').filter(line => /^\| MES-\d{3} \|/.test(line))
 const tasks = new Set()
-const cases = new Set([...read('docs/recette/README.md').matchAll(/^\| ([A-Z]+-\d{2}) \|/gm)].map(m => m[1]))
-assert.ok(rows.length >= 17 && cases.size >= 20)
+const cases = new Set([...read('docs/recette/README.md').matchAll(/^\| ([A-Z][A-Z0-9]*-\d{2}) \|/gm)].map(m => m[1]))
+assert.ok(rows.length >= 31 && cases.size >= 39)
 for (const row of rows) {
-  const [, id, deps, , proof] = row.split('|').map(v => v.trim())
+  const [, id, deps, title, proof] = row.split('|').map(v => v.trim())
   assert.ok(!tasks.has(id), id)
   for (const dep of deps.split(', ')) assert.ok(dep === '—' || tasks.has(dep), id + ' → ' + dep)
-  for (const code of proof.match(/[A-Z]+-\d{2}\b/g) ?? []) assert.ok(cases.has(code), code)
+  for (const code of proof.match(/\b[A-Z][A-Z0-9]*-\d{2}\b/g) ?? []) assert.ok(cases.has(code), code)
+  // Une mission du lot 2 doit être navigable depuis le plan et liée à sa recette.
+  const number = Number(id.slice(4))
+  if (number >= 18 && number <= 31) {
+    const file = 'missions/' + id + '.md'
+    assert.ok(title.includes('](' + file + ')'), id + ' : fiche absente du plan')
+    const mission = read('docs/' + file)
+    assert.ok(mission.startsWith('# ' + id + ' '), id + ' : titre incohérent')
+    const code = proof.split(' ')[0]
+    assert.ok(cases.has(code) && mission.includes(code), id + ' : recette manquante')
+    const matrix = read('docs/recette/lot-2.md').split('\n')
+    assert.ok(matrix.some(line => line.startsWith('| ' + code + ' |') && line.includes('../' + file)), id + ' : matrice incohérente')
+    for (const dep of deps.split(', ')) {
+      if (dep !== '—') assert.ok(mission.includes('](' + dep + '.md)'), id + ' : prérequis manquant ' + dep)
+    }
+  }
   tasks.add(id)
 }
+for (let n = 1; n <= 31; n++) assert.ok(tasks.has('MES-' + String(n).padStart(3, '0')), 'Mission absente : ' + n)
 console.log(docs.length, 'documents,', links, 'liens locaux,', tasks.size, 'tâches et', cases.size, 'cas vérifiés.')

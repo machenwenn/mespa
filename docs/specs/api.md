@@ -1,6 +1,6 @@
 # Contrat REST et flux SSE
 
-Contrat de départ à formaliser en schémas validés et OpenAPI dans MES-004. Toutes les routes utilisent le préfixe `/api/v1` et les portées site, section et ressource. UUID, timestamps ISO avec décalage, durées entières en secondes. Ne jamais faire confiance au périmètre envoyé par le client.
+Contrat cible. Les schémas et routes du lot 1 sont à aligner sur [MES-020](../missions/MES-020.md) et [MES-025](../missions/MES-025.md). Toutes les routes utilisent le préfixe `/api/v1` et les portées site, section et ressource. UUID, timestamps ISO avec décalage, durées entières en secondes. Ne jamais faire confiance au périmètre envoyé par le client.
 
 | Méthode et chemin | Droit minimal | Effet attendu |
 |---|---|---|
@@ -16,6 +16,13 @@ Contrat de départ à formaliser en schémas validés et OpenAPI dans MES-004. T
 | GET `/sections/{id}/versions` | `planning.history` | Versions et différences autorisées |
 | POST `/versions/{id}/restore-preview` | `planning.restore` | Créer une proposition de restauration soumise à validation |
 | GET `/sections/{id}/events` | `planning.read` et filtrage par événement | Flux SSE authentifié |
+
+## Contrats à raccorder au lot 2
+
+- Création de simulation · le client transmet `sectionId`, horizon, sélection, référence de profil et variantes autorisées. Le serveur fixe la photographie et renvoie 202. Aucun `payload` libre.
+- Prévisualisation · seuls les `workOrderIds` sont choisis par le client. Le serveur retrouve les segments dans le résultat vérifié, recompose le plan et lie la réponse à un jeton. Refuser toute propriété `segmentsProposes`.
+- Application · contrôler l’empreinte métier par relecture des données pertinentes dans la transaction et non par comparaison avec la seule valeur enregistrée. Un succès publie l’identifiant de la version engagée.
+- Restauration · la route existante `POST /versions/{id}/restore` doit devenir une confirmation liée à une prévisualisation. Documenter la transition du client, refuser les commandes anciennes sans prévisualisation et couvrir l’absence de mutation lors du refus.
 
 ## Exemple de commande de déplacement
 

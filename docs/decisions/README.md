@@ -1,22 +1,22 @@
 # Décisions d’architecture et de produit
 
-Ce registre v0.2 intègre les arbitrages du cadrage et de la revue. Les décisions actées définissent le résultat demandé. Les propositions donnent un point de départ aux prototypes. Modifier une décision en conservant sa trace et en indiquant celle qui la remplace.
+Ce registre intègre les arbitrages du cadrage et de la revue. Les décisions actées définissent le résultat demandé. Les propositions donnent un point de départ aux prototypes. Modifier une décision en conservant sa trace et en indiquant celle qui la remplace.
 
 | ADR | Statut | Décision et conséquence | Preuve attendue |
 |---|---|---|---|
 | 0001 | Acté | Français pour la documentation, les commentaires et l’UI. Anglais pour le code. | Revue de contribution |
 | 0002 | Proposé | Monolithe modulaire Next.js et worker Node séparé pour isoler le coût du calcul. | UI disponible pendant optimisation |
 | 0003 | Proposé | pnpm workspaces et frontières de dépendances contrôlées. | CI sans cycles ni import d’infrastructure dans le domaine |
-| 0004 | Proposé | PostgreSQL, Drizzle et migrations SQL relues pour les contraintes temporelles. | Deux connexions réelles en concurrence |
-| 0005 | Acté / proposé | REST dès le MVP. Zod et OpenAPI proposés pour partager les contrats. | Génération et validation des exemples |
-| 0006 | Acté | Solveur dès le premier jalon. Heuristique de comparaison. Le choix du moteur est ouvert. | [Modèle et critères](../specs/aps.md), [ADR 0006](0006-solveur.md), MES-002 et MES-009 |
+| 0004 | Proposé | PostgreSQL et migrations SQL relues. Accès actuel par `pg`, voir ADR 0023. | Deux connexions réelles en concurrence |
+| 0005 | Acté / proposé | REST dès le MVP. Zod et OpenAPI retenus pour partager les contrats. | Génération et validation des exemples |
+| 0006 | Acté | Solveur dès le premier jalon. Heuristique de comparaison. CP-SAT via l’adaptateur de l’ADR 0022, intégration complète à éprouver. | [Modèle et critères](../specs/aps.md), [ADR 0006](0006-solveur.md), MES-002 et MES-009 |
 | 0007 | Acté | Simulations multiples, application partielle par OF entier, historique et explication. | Sélection recomposée et revalidée, aucun OF ignoré modifié |
 | 0008 | Proposé | UTC, secondes, quantité de référence et ratio explicite. | Tests DST, 80 %, 110 % et 300 % |
 | 0009 | Proposé | UUID interne et référence externe réutilisable après clôture. | Retrouver les deux historiques |
 | 0010 | Proposé | Permissions par rôle et portée, refus par défaut. | Tests de chaque frontière |
 | 0011 | Acté | Inspiration fonctionnelle OpenMES, développement indépendant. | Revue de provenance et licences |
 | 0012 | Acté | Docker sur site, un site initial puis déploiements séparés. | Installation et restauration répétables |
-| 0013 | Acté | Gantt libre, mouvement temporel strict, aucun redimensionnement. Vue virtualisée interne prototypée ; dhtmlx Gantt Community (MIT) en repli. | [ADR 0013](0013-gantt.md) · prototype GNT-01 et mesure 5 000 segments |
+| 0013 | Acté | Gantt libre, mouvement temporel strict, aucun redimensionnement. Vue virtualisée interne prototypée ; licence à revérifier avant tout recours à une bibliothèque externe. | [ADR 0013](0013-gantt.md) · prototype GNT-01 et mesure 5 000 segments |
 | 0014 | Acté | Comptes locaux, SSO dans un autre lot. | Accès local sans fournisseur tiers |
 | 0015 | Acté | Server-Sent Events, reprise et relecture autorisée. | Coupure et reconnexion de deux sessions |
 | 0016 | Proposé | Télémétrie sortante désactivée. | Vérification de configuration et du fonctionnement hors ligne réseau externe |
@@ -24,7 +24,6 @@ Ce registre v0.2 intègre les arbitrages du cadrage et de la revue. Les décisio
 | 0018 | Acté | Trois zones de stabilité et priorités configurables et explicables. Seuils et pondérations à calibrer. | Cas aux bornes et comparaison de deux profils |
 | 0019 | Acté | Comparaison visuelle, indicateurs, générateur reproductible et historique dès le pilote. | Écarts reproductibles et version antérieure consultable |
 | 0020 | Acté | Socle MES-001 : pnpm verrouillé, Next.js, worker Node + pg, PostgreSQL Compose épinglé par digest, migrations SQL réversibles, CI épinglée. | [ADR 0020](0020-socle.md) · installation vierge et build CI |
-
 | 0021 | Acté | Comptes locaux Argon2id (hash-wasm MIT), TOTP RFC 6238, refus par défaut par portée, audit PostgreSQL en ajout seul, registre minimal. | [ADR 0021](0021-securite.md) · SEC-01 sur PostgreSQL réel |
 | 0022 | Acté | Adaptateur Node → processus Python isolé CP-SAT, vérification indépendante côté domaine, variantes de scénarios sans mutation. | [ADR 0022](0022-adaptateur.md) · OPT-01/02/03, HUM-01 via l’adaptateur |
 | 0023 | Acté | Référentiels et OF sur PostgreSQL (migration 0003), instantané de libération figé, références actives uniques par site, avancement avec motif. | [ADR 0023](0023-persistence.md) · OF-01, PRO-01, CAL-01 sur base réelle |
@@ -35,7 +34,8 @@ Ce registre v0.2 intègre les arbitrages du cadrage et de la revue. Les décisio
 | 0028 | Acté | Indicateurs de comparaison purs (CMP-01) ; routes de simulation complètes (créer, lire, preview, apply, discard) ; restauration par nouvel engagement validé ; comparaison de versions par écarts signés. | [ADR 0028](0028-comparaison-restauration.md) · CMP-01, HIS-01 |
 | 0029 | Acté | Script de mesure PERF-01 (p50/p95 domaine et API) ; runbook OPS-01 (sauvegarde, restauration isolée, retour applicatif, reprise worker, dégradation). | [ADR 0029](0029-perf-exploitation.md) · PERF-01, OPS-01 |
 | 0030 | Acté | Protocole de pilote en parallèle (PIL-01) : prérequis, déroulement des journées communes, grille de recueil, modèle de bilan avec décision humaine documentée. | [ADR 0030](0030-pilote-bilan.md) · PIL-01 |
+| 0031 | Retenu pour le lot 2 | Raccorder le modèle industriel et distinguer livraison des composants, recette intégrée et autorisation de pilote. | [ADR 0031](0031-integration.md) · MES-018 à MES-031 |
 
 ## Format pour la suite
 
-Créer un fichier numéroté dans ce dossier et l’indexer ici. Renseigner titre, date, statut, problème observable, options évaluées selon les mêmes critères, décision, conséquences, compatibilité, retour arrière, preuves mesurées et condition de révision. Pour les ADR 0006 et 0013, compléter l’arbitrage technique sans rouvrir l’exigence métier.
+Créer un fichier numéroté dans ce dossier et l’indexer ici. Renseigner titre, date, statut, problème observable, options évaluées selon les mêmes critères, décision, conséquences, compatibilité, retour arrière, preuves mesurées et condition de révision. Pour les ADR 0006 et 0013, conserver les résultats de prototype séparément des mesures intégrées.

@@ -1,6 +1,6 @@
 # Architecture de référence
 
-Orientation proposée au démarrage · monolithe modulaire TypeScript, PostgreSQL, déploiement Docker Compose sur site. L’API et l’interface partagent les cas d’utilisation. Le worker isole les calculs longs. Consigner les résultats des prototypes avant de figer les dépendances.
+Le socle comprend une application Next.js, des paquets TypeScript, PostgreSQL, un worker Node et un adaptateur CP-SAT isolé en Python. Le diagramme décrit le parcours cible. Les [missions du lot 2](plan.md) précisent les raccordements et les preuves encore nécessaires.
 
 ```mermaid
 flowchart LR
@@ -16,7 +16,7 @@ flowchart LR
   E -->|SSE| W
 ```
 
-## Arborescence à créer au fil des tâches
+## Responsabilités des dossiers
 
 | Dossier cible | Responsabilité | Limite |
 |---|---|---|
@@ -25,7 +25,7 @@ flowchart LR
 | `packages/domain` | Calculs, calendriers, ressources, OF, contraintes et vérificateur de planning | Aucune dépendance d’infrastructure |
 | `packages/application` | Commandes, requêtes, autorisations, ports et transactions | Accès via interfaces publiques |
 | `packages/contracts` | Validation Zod, types, schémas JSON et OpenAPI versionnés | Pas d’entités ORM exposées |
-| `packages/persistence` | Drizzle, migrations SQL relues, projections et adaptateurs PostgreSQL | Propriétaire explicite par table |
+| `packages/persistence` | Client `pg`, migrations SQL relues, projections et adaptateurs PostgreSQL | Propriétaire explicite par table |
 | `solver` | Adaptateur du solveur retenu, dépendances verrouillées et tests de modèle | Entrées et sorties sérialisées, aucun accès direct à la base |
 | `infra` | Compose, proxy TLS, migrations, sauvegardes et supervision | Aucun secret commité |
 
@@ -52,6 +52,10 @@ UUID internes, clés étrangères et contrôles SQL. Unités explicites, quantit
 2. Réserver le job avec `FOR UPDATE SKIP LOCKED`, bail, compteur d’essais et jeton de possession. Renouveler le bail et publier la progression. Borner CPU, mémoire, durée et volume des échanges. Aucune entrée utilisateur ne devient une commande shell.
 3. Valider le résultat avec un vérificateur indépendant et le schéma versionné. Persister sous condition que le bail soit encore valable. Un worker ancien ne doit pas écraser le résultat d’une reprise. Annuler proprement, borner les reprises et isoler les échecs définitifs.
 4. L’ordonnanceur applique via le [protocole de planning](specs/planning.md). Le solveur ne possède aucun accès aux engagements.
+
+## Contrats de passage du lot 2
+
+Un instantané de libération fige les opérations. La photographie de simulation assemble ces opérations avec les capacités et engagements du moment. Le modèle du solveur en est une projection vérifiable. Le résultat ne devient applicable qu’après contrôle sur la photographie initiale et nouvelle validation dans la transaction d’engagement. Seule la version validée déclenche le rafraîchissement du plan actif. Voir [ADR 0031](decisions/0031-integration.md).
 
 ## Technologies candidates
 

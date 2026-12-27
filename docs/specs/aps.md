@@ -30,7 +30,7 @@ Les rangs 1 et 2 sont des protections. Un profil de section versionné permet de
 
 ## REQ-APS-004 et 005 · Modèle et reproductibilité
 
-**Candidat à évaluer en MES-002** · OR-Tools CP-SAT dans un processus Python isolé, piloté par le worker Node.js. Comparer à une alternative libre compatible avec le déploiement. La décision sur le produit solveur et le langage d’adaptation reste technique. Le solveur lui-même est obligatoire.
+**Moteur retenu** · OR-Tools CP-SAT dans un processus Python isolé, piloté par le worker Node.js. Le prototype et l’adaptateur du lot 1 constituent la base. [MES-021](../missions/MES-021.md), [MES-022](../missions/MES-022.md) et [MES-023](../missions/MES-023.md) complètent le modèle. [MES-024](../missions/MES-024.md) vérifie la sortie contre les entrées industrielles d’origine.
 
 1. Convertir en secondes relatives à une origine stable. Modéliser placement optionnel, intervalles alternatifs par slot, contraintes d’exclusion et capacité cumulative humaine variable. Une fermeture peut produire des segments sur une même machine selon la politique de pause. Éviter une variable par seconde et par machine.
 2. Construire une solution de référence déterministe par premier créneau faisable, fin la plus proche puis ressource stable. L’utiliser comme point de comparaison et, si possible, comme suggestion initiale.
