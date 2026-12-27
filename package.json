@@ -10,11 +10,11 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "pnpm -r --if-present typecheck",
-    "test": "pnpm -r --if-present test && node --test scripts/recette.test.mjs",
+    "test": "pnpm -r --if-present test && node --test scripts/recette.test.mjs scripts/gen-01.test.mjs",
     "build": "pnpm -r --if-present build",
     "dev": "pnpm -r --parallel --if-present dev",
     "check": "node scripts/check.mjs",
-    "recette": "node --test scripts/recette.test.mjs",
+    "recette": "node --test scripts/recette.test.mjs scripts/gen-01.test.mjs",
     "db:migrate": "node scripts/migrate.mjs up",
     "db:rollback": "node scripts/migrate.mjs down",
     "db:status": "node scripts/migrate.mjs status",
