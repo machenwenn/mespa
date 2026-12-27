@@ -11,6 +11,9 @@ Chaque calcul reçoit une horloge et des données explicites.
 | `src/effectifs.ts` | effectifs agrégés par plage, vérification cumulative par intervalle | HUM-01 (modèle) |
 | `src/of.ts` | états de l'OF, références externes, libération, graphe acyclique | OF-01 |
 | `src/avancement.ts` | reste à faire (reste validé > quantité restante > travail consommé), sous-traitance 3 600 s | PRO-01 |
+| `src/plan.ts` + `src/verificateur.ts` | modèle de plan et vérificateur indépendant (codes stables REQ-APS-007) | MES-008 : HUM-01, SEQ-01, rejets |
+| `src/reference.ts` + `src/priorites.ts` | référence déterministe « premier créneau faisable » et priorités configurables | MES-008 : HUM-01, PRI-01 |
+| `src/zones.ts` | zones de stabilité [0,24 h[ / [24 h,72 h[ / libre et translation stricte | MES-008 : HOR-01, GNT-01 |
 
 ## Commandes
 
