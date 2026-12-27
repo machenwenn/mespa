@@ -1,7 +1,9 @@
 // OPT-01/02/03 via l'adaptateur : le solveur CP-SAT tourne dans son processus Python
 // isolé (venv du prototype localement, python3 + requirements.txt en CI).
 
+import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
@@ -12,7 +14,15 @@ import type { CasSolveur } from '../src/index.js'
 const CAS_OPT01 = JSON.parse(readFileSync(fileURLToPath(new URL('../../../examples/solver.json', import.meta.url)), 'utf8')) as CasSolveur
 const CAS_HUM01 = JSON.parse(readFileSync(fileURLToPath(new URL('../../prototype/cases/hum-01.json', import.meta.url)), 'utf8')) as CasSolveur
 
-describe('OPT-01 · cas discriminant, minimum prouvé', () => {
+// Les tests d'exécution du solveur sont ignorés si aucun interpréteur Python avec
+// ortools n'est disponible (job CI principal) ; le job dédié « solveur » les exécute.
+const python = process.env.MESPA_PYTHON ?? (process.platform === 'win32'
+  ? join(fileURLToPath(new URL('../../prototype/.venv/Scripts/python.exe', import.meta.url)))
+  : join(fileURLToPath(new URL('../../prototype/.venv/bin/python', import.meta.url))))
+const solveurDispo = spawnSync(python, ['-c', 'import ortools'], { stdio: 'ignore' }).status === 0
+const avecSolveur = describe.skipIf(!solveurDispo)
+
+avecSolveur('OPT-01 · cas discriminant, minimum prouvé', () => {
   it('trouve et prouve l’ordre [B, A] à retard pondéré nul', async () => {
     const sortie = await resoudre(CAS_OPT01, { budgetSeconds: 30, seed: 0, threads: 1 })
     expect(sortie.ok).toBe(true)
@@ -26,7 +36,7 @@ describe('OPT-01 · cas discriminant, minimum prouvé', () => {
   }, 60_000)
 })
 
-describe('HUM-01 · trois travaux, deux personnes', () => {
+avecSolveur('HUM-01 · trois travaux, deux personnes', () => {
   it('place deux travaux à 0 et le troisième à 3600', async () => {
     const sortie = await resoudre(CAS_HUM01, { budgetSeconds: 30 })
     expect(sortie.ok).toBe(true)
@@ -39,7 +49,7 @@ describe('HUM-01 · trois travaux, deux personnes', () => {
 })
 
 describe('OPT-02 · reproductibilité et statuts', () => {
-  it('deux exécutions identiques donnent la même sortie métier', async () => {
+  it.skipIf(!solveurDispo)('deux exécutions identiques donnent la même sortie métier', async () => {
     const opts = { budgetSeconds: 30, seed: 42, threads: 1 }
     const a = await resoudre(CAS_OPT01, opts)
     const b = await resoudre(CAS_OPT01, opts)
@@ -51,13 +61,13 @@ describe('OPT-02 · reproductibilité et statuts', () => {
     }
   }, 120_000)
 
-  it('un budget infime ne produit pas de preuve d’optimalité', async () => {
+  it.skipIf(!solveurDispo)('un budget infime ne produit pas de preuve d’optimalité', async () => {
     const sortie = await resoudre(CAS_HUM01, { budgetSeconds: 0.001, seed: 1 })
     expect(sortie.ok).toBe(true)
     if (sortie.ok) expect(sortie.resultat.status).not.toBe('OPTIMAL')
   }, 60_000)
 
-  it('un modèle impossible est refusé en entrée (durée hors horizon)', async () => {
+  it.skipIf(!solveurDispo)('un modèle impossible est refusé en entrée (durée hors horizon)', async () => {
     const cas: CasSolveur = { caseId: 'IMP', unit: 'second', horizon: 100, machineCount: 1, jobs: [{ id: 'X', duration: 5000 }] }
     const sortie = await resoudre(cas, { budgetSeconds: 5 })
     expect(sortie.ok).toBe(false)
@@ -77,7 +87,7 @@ describe('OPT-02 · reproductibilité et statuts', () => {
   })
 })
 
-describe('OPT-03 · variantes indépendantes, aucun effet engagé', () => {
+avecSolveur('OPT-03 · variantes indépendantes, aucun effet engagé', () => {
   it('panne, urgence et heures supplémentaires produisent des variantes distinctes sans modifier le parent', () => {
     const avant = JSON.stringify(CAS_OPT01)
     const panne = variante(CAS_OPT01, [{ kind: 'breakdown', label: 'Panne M1', detail: 'M1 indisponible 2 h' }])
