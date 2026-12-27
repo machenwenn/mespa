@@ -11,12 +11,18 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@mespa/application": "workspace:*",
+    "@mespa/contracts": "workspace:*",
+    "@mespa/domain": "workspace:*",
+    "@mespa/persistence": "workspace:*",
     "next": "16.5.3",
+    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "22.15.30",
+    "@types/pg": "8.15.6",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "typescript": "5.9.3",
