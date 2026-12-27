@@ -1,0 +1,40 @@
+{
+  "caseId": "OPT-01",
+  "solver": {
+    "name": "greedy-reference",
+    "version": "0.1.0"
+  },
+  "status": "FEASIBLE",
+  "parameters": {
+    "order": [
+      "A",
+      "B"
+    ]
+  },
+  "assignments": [
+    {
+      "jobId": "A",
+      "machine": "M1",
+      "start": 0,
+      "end": 5400
+    },
+    {
+      "jobId": "B",
+      "machine": "M1",
+      "start": 5400,
+      "end": 7200
+    }
+  ],
+  "unplaced": [],
+  "indicators": {
+    "weightedTardiness": 5400,
+    "makespan": 7200,
+    "placedJobs": 2,
+    "unplacedJobs": 0
+  },
+  "timing": {
+    "wallTimeSec": 5.6e-05,
+    "solveTimeSec": 5.7e-05
+  },
+  "verified": true
+}

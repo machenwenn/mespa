@@ -1,0 +1,16 @@
+{
+  "caseId": "HUM-01",
+  "unit": "second",
+  "horizon": 21600,
+  "machineCount": 3,
+  "workforce": {"pool": "equipe-atelier", "capacity": 2},
+  "jobs": [
+    {"id": "T1", "duration": 3600, "release": 0, "due": 21600, "weight": 1, "workers": 1},
+    {"id": "T2", "duration": 3600, "release": 0, "due": 21600, "weight": 1, "workers": 1},
+    {"id": "T3", "duration": 3600, "release": 0, "due": 21600, "weight": 1, "workers": 1}
+  ],
+  "expected": {
+    "starts": {"T1": 0, "T2": 0, "T3": 3600},
+    "note": "Trois machines, deux personnes, trois travaux d'une heure disponibles à 6 h : deux départs à 6 h, le troisième à 7 h."
+  }
+}

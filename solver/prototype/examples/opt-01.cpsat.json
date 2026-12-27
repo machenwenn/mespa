@@ -1,0 +1,40 @@
+{
+  "caseId": "OPT-01",
+  "solver": {
+    "name": "ortools-cpsat",
+    "version": "9.15.6755"
+  },
+  "status": "OPTIMAL",
+  "parameters": {
+    "seed": 0,
+    "threads": 1,
+    "timeLimitSec": 30.0,
+    "hinted": true
+  },
+  "assignments": [
+    {
+      "jobId": "B",
+      "machine": "M1",
+      "start": 0,
+      "end": 1800
+    },
+    {
+      "jobId": "A",
+      "machine": "M1",
+      "start": 1800,
+      "end": 7200
+    }
+  ],
+  "unplaced": [],
+  "indicators": {
+    "weightedTardiness": 0,
+    "makespan": 7200,
+    "placedJobs": 2,
+    "unplacedJobs": 0
+  },
+  "timing": {
+    "wallTimeSec": 0.011053,
+    "solveTimeSec": 0.010927
+  },
+  "verified": true
+}

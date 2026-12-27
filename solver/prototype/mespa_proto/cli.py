@@ -1,0 +1,66 @@
+"""Ligne de commande du prototype de solveur MES-002.
+
+Lit un cas JSON, exécute le solveur demandé, vérifie le résultat avec le
+vérificateur indépendant puis écrit la sortie structurée sur stdout ou dans
+un fichier.
+
+Exemples :
+    python -m mespa_proto.cli --case ../../examples/solver.json --solver cpsat
+    python -m mespa_proto.cli --case cases/hum-01.json --solver greedy
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import cpsat, greedy, pulp_cbc
+from .model import Problem
+from .validate import validate
+
+SOLVERS = {
+    "cpsat": cpsat.solve,
+    "pulp": pulp_cbc.solve,
+    "greedy": lambda problem, time_limit_sec, threads, seed: greedy.solve(problem, time_limit_sec),
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="mespa_proto", description="Prototype de solveur APS (MES-002)")
+    parser.add_argument("--case", required=True, help="chemin du cas JSON")
+    parser.add_argument("--solver", choices=sorted(SOLVERS), default="cpsat")
+    parser.add_argument("--time-limit", type=float, default=30.0, help="budget en secondes")
+    parser.add_argument("--threads", type=int, default=1, help="fils de recherche (1 = déterministe)")
+    parser.add_argument("--seed", type=int, default=0, help="graine")
+    parser.add_argument("--output", help="fichier de sortie JSON (stdout sinon)")
+    args = parser.parse_args(argv)
+
+    problem = Problem.from_dict(json.loads(Path(args.case).read_text(encoding="utf-8")))
+    if args.solver == "cpsat":
+        # Suggestion initiale : la référence gloutonne (REQ-APS-004).
+        hint = greedy.solve(problem).assignments
+        solution = cpsat.solve(problem, args.time_limit, args.threads, args.seed, hint=hint)
+    else:
+        solution = SOLVERS[args.solver](problem, args.time_limit, args.threads, args.seed)
+
+    errors = validate(problem, solution.assignments)
+    if solution.status in ("OPTIMAL", "FEASIBLE") and errors:
+        print("échec de la vérification indépendante :", file=sys.stderr)
+        for error in errors:
+            print(" -", error, file=sys.stderr)
+        return 2
+
+    payload = solution.to_dict()
+    payload["verified"] = not errors
+    text = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+    if args.output:
+        Path(args.output).write_text(text, encoding="utf-8")
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

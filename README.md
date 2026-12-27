@@ -2,7 +2,7 @@
 
 MESPA est un projet de logiciel de pilotage de production (MES). Le premier jalon aide un ordonnanceur à construire, comparer et engager des plannings à capacité finie sur une section d’atelier. Le solveur d’optimisation APS fait partie du premier jalon.
 
-**État du dépôt — cadrage v0.2, socle MES-001 en place.** Ce dépôt fournit les règles métier, les décisions techniques, un plan de développement, des exemples vérifiables et un socle technique exécutable (workspace pnpm, `apps/web`, `apps/worker`, `infra`, CI). La base de production complète et le solveur restent à développer.
+**État du dépôt — cadrage v0.2, socle MES-001 en place, prototypes MES-002 et MES-003 livrés.** Ce dépôt fournit les règles métier, les décisions techniques, un plan de développement, des exemples vérifiables, un socle technique exécutable (workspace pnpm, `apps/web`, `apps/worker`, `infra`, CI), un prototype de solveur APS dans `solver/prototype` (voir [ADR 0006](docs/decisions/0006-solveur.md)) et un prototype Gantt dans `prototypes/gantt` (voir [ADR 0013](docs/decisions/0013-gantt.md)). La base de production complète et l'intégration du solveur au worker restent à développer.
 
 ## Démarrer en cinq minutes
 
@@ -29,10 +29,11 @@ node scripts/generate.mjs 42 1000 > /tmp/mespa-1000.json
 | `pnpm --filter @mespa/worker start` | Démarre le worker (sonde PostgreSQL et battement) |
 | `docker compose -f infra/docker-compose.yml up -d` | PostgreSQL local (voir [infra/docker-compose.yml](infra/docker-compose.yml)) |
 | `pnpm db:migrate` / `pnpm db:rollback` / `pnpm db:status` | Migrations réversibles de `infra/migrations` via `scripts/migrate.mjs` |
+| `cd solver/prototype && .venv/Scripts/python -m unittest discover -s tests` | Tests du prototype de solveur MES-002 (OPT-01, HUM-01) |
 
 La configuration locale se déclare dans `infra/.env` à partir de [infra/.env.example](infra/.env.example) (valeurs fictives uniquement). Télémétrie désactivée par `NEXT_TELEMETRY_DISABLED=1`.
 
-3. Prendre une tâche disponible dans le [plan de développement](docs/plan.md). Point de départ restant : MES-002 (contrat et solveur). Le prototype Gantt de MES-003 est livré dans [prototypes/gantt](prototypes/gantt/README.md).
+3. Prendre une tâche disponible dans le [plan de développement](docs/plan.md). Point de départ restant : MES-004 (contrat commun). Les prototypes de MES-002 (solveur, [`solver/prototype`](solver/prototype/README.md)) et MES-003 (Gantt, [prototypes/gantt](prototypes/gantt/README.md)) sont livrés.
 
 ## Guide de lecture
 

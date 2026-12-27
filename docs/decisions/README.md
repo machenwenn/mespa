@@ -9,7 +9,7 @@ Ce registre v0.2 intègre les arbitrages du cadrage et de la revue. Les décisio
 | 0003 | Proposé | pnpm workspaces et frontières de dépendances contrôlées. | CI sans cycles ni import d’infrastructure dans le domaine |
 | 0004 | Proposé | PostgreSQL, Drizzle et migrations SQL relues pour les contraintes temporelles. | Deux connexions réelles en concurrence |
 | 0005 | Acté / proposé | REST dès le MVP. Zod et OpenAPI proposés pour partager les contrats. | Génération et validation des exemples |
-| 0006 | Acté | Solveur dès le premier jalon. Heuristique de comparaison. Le choix du moteur est ouvert. | [Modèle et critères](../specs/aps.md), MES-002 et MES-009 |
+| 0006 | Acté | Solveur dès le premier jalon. Heuristique de comparaison. Le choix du moteur est ouvert. | [Modèle et critères](../specs/aps.md), [ADR 0006](0006-solveur.md), MES-002 et MES-009 |
 | 0007 | Acté | Simulations multiples, application partielle par OF entier, historique et explication. | Sélection recomposée et revalidée, aucun OF ignoré modifié |
 | 0008 | Proposé | UTC, secondes, quantité de référence et ratio explicite. | Tests DST, 80 %, 110 % et 300 % |
 | 0009 | Proposé | UUID interne et référence externe réutilisable après clôture. | Retrouver les deux historiques |
