@@ -26,6 +26,7 @@ Ce registre v0.2 intègre les arbitrages du cadrage et de la revue. Les décisio
 | 0020 | Acté | Socle MES-001 : pnpm verrouillé, Next.js, worker Node + pg, PostgreSQL Compose épinglé par digest, migrations SQL réversibles, CI épinglée. | [ADR 0020](0020-socle.md) · installation vierge et build CI |
 
 | 0021 | Acté | Comptes locaux Argon2id (hash-wasm MIT), TOTP RFC 6238, refus par défaut par portée, audit PostgreSQL en ajout seul, registre minimal. | [ADR 0021](0021-securite.md) · SEC-01 sur PostgreSQL réel |
+| 0022 | Acté | Adaptateur Node → processus Python isolé CP-SAT, vérification indépendante côté domaine, variantes de scénarios sans mutation. | [ADR 0022](0022-adaptateur.md) · OPT-01/02/03, HUM-01 via l’adaptateur |
 
 ## Format pour la suite
 
