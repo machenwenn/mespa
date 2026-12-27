@@ -212,9 +212,24 @@ importers:
 
   apps/web:
     dependencies:
+      '@mespa/application':
+        specifier: workspace:*
+        version: link:../../packages/application
+      '@mespa/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@mespa/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
+      '@mespa/persistence':
+        specifier: workspace:*
+        version: link:../../packages/persistence
       next:
         specifier: 16.5.3
         version: 16.5.3(@types/node@22.15.30)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -225,6 +240,9 @@ importers:
       '@types/node':
         specifier: 22.15.30
         version: 22.15.30
+      '@types/pg':
+        specifier: 8.15.6
+        version: 8.15.6
       '@types/react':
         specifier: 19.3.4
         version: 19.3.4

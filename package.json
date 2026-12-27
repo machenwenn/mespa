@@ -10,7 +10,7 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "pnpm -r --if-present typecheck",
-    "test": "pnpm -r --if-present test && node --test scripts/recette.test.mjs scripts/gen-01.test.mjs",
+    "test": "pnpm -r --filter './packages/**' --if-present build && pnpm -r --workspace-concurrency=1 --if-present test && node --test scripts/recette.test.mjs scripts/gen-01.test.mjs",
     "build": "pnpm -r --if-present build",
     "dev": "pnpm -r --parallel --if-present dev",
     "check": "node scripts/check.mjs",
