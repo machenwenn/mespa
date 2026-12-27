@@ -16,7 +16,7 @@ Ce registre v0.2 intègre les arbitrages du cadrage et de la revue. Les décisio
 | 0010 | Proposé | Permissions par rôle et portée, refus par défaut. | Tests de chaque frontière |
 | 0011 | Acté | Inspiration fonctionnelle OpenMES, développement indépendant. | Revue de provenance et licences |
 | 0012 | Acté | Docker sur site, un site initial puis déploiements séparés. | Installation et restauration répétables |
-| 0013 | Acté | Gantt libre, mouvement temporel strict, aucun redimensionnement. Composant à choisir. | Prototype sur données synthétiques, licence vérifiée |
+| 0013 | Acté | Gantt libre, mouvement temporel strict, aucun redimensionnement. Vue virtualisée interne prototypée ; dhtmlx Gantt Community (MIT) en repli. | [ADR 0013](0013-gantt.md) · prototype GNT-01 et mesure 5 000 segments |
 | 0014 | Acté | Comptes locaux, SSO dans un autre lot. | Accès local sans fournisseur tiers |
 | 0015 | Acté | Server-Sent Events, reprise et relecture autorisée. | Coupure et reconnexion de deux sessions |
 | 0016 | Proposé | Télémétrie sortante désactivée. | Vérification de configuration et du fonctionnement hors ligne réseau externe |

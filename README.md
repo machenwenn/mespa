@@ -32,7 +32,7 @@ node scripts/generate.mjs 42 1000 > /tmp/mespa-1000.json
 
 La configuration locale se déclare dans `infra/.env` à partir de [infra/.env.example](infra/.env.example) (valeurs fictives uniquement). Télémétrie désactivée par `NEXT_TELEMETRY_DISABLED=1`.
 
-3. Prendre une tâche disponible dans le [plan de développement](docs/plan.md). Les points de départ restants sont MES-002 (contrat et solveur) et MES-003 (Gantt libre).
+3. Prendre une tâche disponible dans le [plan de développement](docs/plan.md). Point de départ restant : MES-002 (contrat et solveur). Le prototype Gantt de MES-003 est livré dans [prototypes/gantt](prototypes/gantt/README.md).
 
 ## Guide de lecture
 

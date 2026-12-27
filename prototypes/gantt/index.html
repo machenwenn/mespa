@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MESPA · prototype Gantt (MES-003)</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; }
+    body { margin: 2rem; max-width: 60rem; }
+    h1 { font-size: 1.4rem; }
+    h2 { font-size: 1.1rem; margin-bottom: 0.25rem; }
+    :focus-visible { outline: 3px solid #1a56db; outline-offset: 2px; }
+    .panneau { border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.75rem; margin: 0.75rem 0; }
+    .operations button { margin-right: 0.5rem; padding: 0.4rem 0.8rem; }
+    .operations button[aria-checked="true"] { background: #1a56db; color: #fff; }
+    svg { display: block; width: 100%; height: 120px; background: #f8fafc; }
+    .seg { fill: #93c5fd; stroke: #1d4ed8; }
+    .seg.op-selectionnee { fill: #bfdbfe; }
+    .proposition { fill: none; stroke: #d97706; stroke-dasharray: 5 3; stroke-width: 2; }
+    .fermeture { fill: #e5e7eb; stroke: #9ca3af; stroke-dasharray: 2 2; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 0.75rem; border-radius: 6px; overflow-x: auto; }
+    label { display: inline-block; margin-right: 1rem; }
+    input { width: 6rem; }
+    .aide { color: #475569; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Prototype Gantt libre — MES-003</h1>
+    <p class="aide">
+      Déplacement strict au clavier : flèches gauche/droite (± 1 h, ± 24 h avec Majuscule)
+      pour proposer, <kbd>Entrée</kbd> pour appliquer, <kbd>Échap</kbd> pour annuler.
+      Aucune poignée de redimensionnement : seule la translation temporelle est permise.
+    </p>
+
+    <div class="panneau">
+      <h2>Opération déplacée</h2>
+      <div class="operations" role="radiogroup" aria-label="Opération à déplacer" tabindex="0">
+        <button type="button" role="radio" aria-checked="true" data-op="OP-1">OP-1 (2 segments)</button>
+        <button type="button" role="radio" aria-checked="false" data-op="OP-2">OP-2 (1 segment)</button>
+      </div>
+    </div>
+
+    <div class="panneau">
+      <h2>Avant</h2>
+      <svg id="avant" role="img" aria-label="Planning avant déplacement"></svg>
+    </div>
+    <div class="panneau">
+      <h2>Après (proposition / résultat)</h2>
+      <svg id="apres" role="img" aria-label="Planning après déplacement"></svg>
+    </div>
+
+    <div class="panneau">
+      <h2>API directe — POST /operations/{id}/move</h2>
+      <label>Opération <input id="api-op" value="OP-1"></label>
+      <label>Nouvel instant de début (heure) <input id="api-debut" type="number" value="9" step="1"></label>
+      <button id="api-envoyer" type="button">Exécuter la commande</button>
+      <pre id="api-resultat" aria-live="polite">{}</pre>
+    </div>
+  </main>
+  <script type="module" src="./dist/ui.js"></script>
+</body>
+</html>
