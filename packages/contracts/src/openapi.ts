@@ -1,0 +1,196 @@
+// Document OpenAPI 3.1 du contrat REST `/api/v1` (docs/specs/api.md).
+// Les schémas de corps sont maintenus à la main ici et validés contre les schémas Zod
+// par les tests : toute divergence fait échouer la suite contracts.
+
+export const API_VERSION = 'v1'
+
+export interface OpenApiDocument {
+  openapi: string
+  info: { title: string; version: string; description: string }
+  paths: Record<string, unknown>
+  components: { schemas: Record<string, unknown>; securitySchemes?: Record<string, unknown> }
+}
+
+const problemRef = '#/components/schemas/ProblemDetails'
+const security = [{ sessionCookie: [] }]
+
+function jsonRef(name: string): { content: Record<string, { schema: unknown }> } {
+  return { content: { 'application/json': { schema: { $ref: `#/components/schemas/${name}` } } } }
+}
+
+function problemResponses(...status: string[]): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  for (const s of status) out[s] = { description: 'Erreur métier', ...{ content: { 'application/problem+json': { schema: { $ref: problemRef } } } } }
+  return out
+}
+
+export function buildOpenApi(): OpenApiDocument {
+  return {
+    openapi: '3.1.0',
+    info: {
+      title: 'MESPA API',
+      version: '0.1.0',
+      description:
+        'Contrat REST du premier jalon MESPA. UUID, horodatages ISO 8601 avec décalage, durées entières en secondes. Le périmètre envoyé par le client n’est jamais pris pour acquis.',
+    },
+    paths: {
+      '/api/v1/work-orders': {
+        post: {
+          summary: 'Créer un ordre de fabrication',
+          security,
+          requestBody: jsonRef('CreateWorkOrder'),
+          responses: { 201: { description: 'OF créé' }, ...problemResponses('401', '403', '422', '409') },
+        },
+      },
+      '/api/v1/work-orders/{id}/release': {
+        post: {
+          summary: 'Libérer un OF et figer sa gamme',
+          security,
+          requestBody: jsonRef('ReleaseWorkOrder'),
+          responses: { 200: { description: 'OF libéré' }, ...problemResponses('401', '403', '404', '409', '412', '422') },
+        },
+      },
+      '/api/v1/sections/{id}/plan': {
+        get: {
+          summary: 'Projection fenêtrée du plan avec ETag et curseur',
+          security,
+          parameters: [
+            { name: 'from', in: 'query', schema: { type: 'string', format: 'date-time' } },
+            { name: 'to', in: 'query', schema: { type: 'string', format: 'date-time' } },
+            { name: 'cursor', in: 'query', schema: { type: 'string' } },
+          ],
+          responses: { 200: { description: 'Projection', ...jsonRef('PlanProjection') }, ...problemResponses('401', '403', '404') },
+        },
+      },
+      '/api/v1/operations/{id}/move': {
+        post: {
+          summary: 'Translation temporelle stricte de l’opération entière',
+          security,
+          parameters: [
+            { name: 'If-Match', in: 'header', required: true, schema: { type: 'string' } },
+            { name: 'Idempotency-Key', in: 'header', required: true, schema: { type: 'string', format: 'uuid' } },
+          ],
+          requestBody: jsonRef('MoveOperation'),
+          responses: { 200: { description: 'Déplacement appliqué', ...jsonRef('MoveResult') }, ...problemResponses('401', '403', '404', '409', '412', '422') },
+        },
+      },
+      '/api/v1/operations/{id}/locks': {
+        post: {
+          summary: 'Poser un verrou sur une opération',
+          security,
+          requestBody: jsonRef('CreateLock'),
+          responses: { 201: { description: 'Verrou posé' }, ...problemResponses('401', '403', '404', '409', '422') },
+        },
+      },
+      '/api/v1/locks/{id}': {
+        delete: {
+          summary: 'Retirer un verrou selon la portée et le motif',
+          security,
+          responses: { 204: { description: 'Verrou retiré' }, ...problemResponses('401', '403', '404') },
+        },
+      },
+      '/api/v1/simulations': {
+        post: {
+          summary: 'Lancer une simulation (202 + URL de suivi)',
+          security,
+          requestBody: jsonRef('CreateSimulation'),
+          responses: { 202: { description: 'Simulation acceptée', ...jsonRef('SimulationAccepted') }, ...problemResponses('401', '403', '422') },
+        },
+      },
+      '/api/v1/simulations/{id}': {
+        get: {
+          summary: 'Résultat, indicateurs, statuts et explications d’une simulation',
+          security,
+          responses: { 200: { description: 'Simulation', ...jsonRef('SimulationView') }, ...problemResponses('401', '403', '404') },
+        },
+      },
+      '/api/v1/simulations/{id}/preview': {
+        post: {
+          summary: 'Recomposer le plan pour les OF sélectionnés',
+          security,
+          requestBody: jsonRef('SimulationPreview'),
+          responses: { 200: { description: 'Résumé et jeton liés aux versions' }, ...problemResponses('401', '403', '409', '422') },
+        },
+      },
+      '/api/v1/simulations/{id}/apply': {
+        post: {
+          summary: 'Confirmer exactement la sélection prévisualisée',
+          security,
+          requestBody: jsonRef('SimulationApply'),
+          responses: { 200: { description: 'Application confirmée' }, ...problemResponses('401', '403', '409', '412', '422') },
+        },
+      },
+      '/api/v1/simulations/{id}/discard': {
+        post: {
+          summary: 'Abandonner une simulation (audit)',
+          security,
+          responses: { 204: { description: 'Simulation abandonnée' }, ...problemResponses('401', '403', '404') },
+        },
+      },
+      '/api/v1/sections/{id}/versions': {
+        get: {
+          summary: 'Versions du plan et différences autorisées',
+          security,
+          responses: { 200: { description: 'Historique', content: { 'application/json': { schema: { type: 'array', items: { $ref: '#/components/schemas/VersionSummary' } } } } }, ...problemResponses('401', '403', '404') },
+        },
+      },
+      '/api/v1/versions/{id}/restore-preview': {
+        post: {
+          summary: 'Créer une proposition de restauration soumise à validation',
+          security,
+          requestBody: jsonRef('RestorePreview'),
+          responses: { 202: { description: 'Proposition créée' }, ...problemResponses('401', '403', '404', '409', '422') },
+        },
+      },
+      '/api/v1/sections/{id}/events': {
+        get: {
+          summary: 'Flux SSE authentifié (plan.committed, lock.changed, simulation.stale, job.progress, job.finished)',
+          security,
+          parameters: [{ name: 'Last-Event-ID', in: 'header', schema: { type: 'string' } }],
+          responses: { 200: { description: 'Flux text/event-stream' }, ...problemResponses('401', '403') },
+        },
+      },
+      '/api/v1/jobs/{id}': {
+        get: {
+          summary: 'Progression et état d’un job de calcul',
+          security,
+          responses: { 200: { description: 'Job', ...jsonRef('JobView') }, ...problemResponses('401', '403', '404') },
+        },
+      },
+    },
+    components: {
+      schemas: {
+        ProblemDetails: {
+          type: 'object',
+          required: ['type', 'title', 'status', 'detail', 'correlationId'],
+          properties: {
+            type: { type: 'string' },
+            title: { type: 'string' },
+            status: { type: 'integer' },
+            detail: { type: 'string' },
+            instance: { type: 'string' },
+            correlationId: { type: 'string', format: 'uuid' },
+            params: { type: 'object', additionalProperties: true },
+          },
+        },
+        CreateWorkOrder: { type: 'object' },
+        ReleaseWorkOrder: { type: 'object' },
+        MoveOperation: { type: 'object' },
+        CreateLock: { type: 'object' },
+        CreateSimulation: { type: 'object' },
+        SimulationPreview: { type: 'object' },
+        SimulationApply: { type: 'object' },
+        RestorePreview: { type: 'object' },
+        SimulationAccepted: { type: 'object' },
+        SimulationView: { type: 'object' },
+        JobView: { type: 'object' },
+        MoveResult: { type: 'object' },
+        PlanProjection: { type: 'object' },
+        VersionSummary: { type: 'object' },
+      },
+      securitySchemes: {
+        sessionCookie: { type: 'apiKey', in: 'cookie', name: 'mespa_session' },
+      },
+    },
+  }
+}
