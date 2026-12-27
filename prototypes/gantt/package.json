@@ -1,0 +1,13 @@
+{
+  "name": "@mespa-proto/gantt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Prototype Gantt libre de MES-003 (hors workspace pnpm, voir README)",
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "bench": "node bench/mesure.mjs",
+    "build:ui": "node scripts/build-ui.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}
