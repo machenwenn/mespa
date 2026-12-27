@@ -109,7 +109,7 @@ export function fenetresOuvertes(
       if (!resDebut.ok || !resFin.ok) {
         throw new Error(`horaire local ${resDebut.ok ? shift.endLocal : shift.startLocal} inexistant ou ambigu dans ${tz} le ${annee}-${mois}-${jourLocal}`)
       }
-      let start = resDebut.utcMs
+      const start = resDebut.utcMs
       let end = resFin.utcMs
       if (end <= start) end += dayMs // quart de nuit traversant minuit
       const a = Math.max(start, fromUtcMs)
