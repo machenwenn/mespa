@@ -176,3 +176,112 @@ export function previsualiserRestauration(
   if (violations.length > 0) return { ok: false, violations }
   return { ok: true, segments: segmentsCibles }
 }
+
+// ---------------------------------------------------------------------------
+// Sélection et application partielle (MES-013, REQ-GANTT-005, cas SEL-01).
+// ---------------------------------------------------------------------------
+
+export interface ModificationOperation {
+  operationId: string
+  orderId: string
+  before: PlanSegment[]
+  after: PlanSegment[]
+}
+
+export interface ExclusionSelection {
+  workOrderId: string
+  reason: string
+}
+
+export interface ResultatRecomposition {
+  ok: boolean
+  segments: PlanSegment[]
+  violations: Violation[]
+  modifications: ModificationOperation[]
+  exclusions: ExclusionSelection[]
+}
+
+/**
+ * Recompose le plan pour une sélection d'OF entiers (REQ-GANTT-005, cas SEL-01).
+ *
+ * Les opérations des OF sélectionnés sont remplacées par les segments proposés
+ * par la simulation ; les opérations des OF écartés conservent leurs engagements
+ * actuels. Le plan recomposé est revalidé dans son ensemble : prédécesseurs,
+ * successeurs, délais, réglages voisins, personnel partagé, machines, plages,
+ * verrous et gel.
+ *
+ * Si B suppose que A libère son créneau, appliquer B seul échoue : le prédécesseur
+ * ou la ressource reste occupée par A. Confirmer A et B ensemble réussit si le
+ * plan recomposé est faisable. Les OF ignorés conservent leurs segments.
+ */
+export function recomposerPlanSelection(
+  contexte: ContextePlanification,
+  segmentsActifs: PlanSegment[],
+  segmentsProposes: PlanSegment[],
+  workOrderIds: string[],
+): ResultatRecomposition {
+  const selection = new Set(workOrderIds)
+  const operationsParOF = new Map<string, PlanOperation[]>()
+  for (const op of contexte.operations) {
+    const liste = operationsParOF.get(op.orderId) ?? []
+    liste.push(op)
+    operationsParOF.set(op.orderId, liste)
+  }
+
+  // OF sélectionnés inconnus du contexte : exclus avec raison.
+  const exclusions: ExclusionSelection[] = []
+  for (const ofId of workOrderIds) {
+    if (!operationsParOF.has(ofId)) {
+      exclusions.push({ workOrderId: ofId, reason: 'OF inconnu du périmètre de la section' })
+    }
+  }
+
+  const idsOperationsSelectionnees = new Set(
+    contexte.operations.filter(o => selection.has(o.orderId)).map(o => o.id),
+  )
+
+  // Segments conservés : ceux des OF non sélectionnés (engagements inchangés).
+  const conserves = segmentsActifs.filter(s => !idsOperationsSelectionnees.has(s.operationId))
+
+  // Segments proposés pour les opérations des OF sélectionnés uniquement.
+  const proposesRetenus = segmentsProposes.filter(s => idsOperationsSelectionnees.has(s.operationId))
+
+  // Opérations sélectionnées sans proposition : exclues avec raison exploitable.
+  const operationsSansProposition = contexte.operations.filter(
+    o => selection.has(o.orderId) && !proposesRetenus.some(s => s.operationId === o.id) && !o.started,
+  )
+  for (const op of operationsSansProposition) {
+    const ofId = op.orderId
+    if (!exclusions.some(e => e.workOrderId === ofId)) {
+      exclusions.push({
+        workOrderId: ofId,
+        reason: `opération ${op.id} non placée par la simulation : aucun segment proposé`,
+      })
+    }
+  }
+
+  const recompose = [...conserves, ...proposesRetenus]
+
+  // Revalidation complète du plan recomposé.
+  const verification = verifierPlan(construireInput(contexte, recompose))
+  const violations = violationsDuDelta(verification.violations, segmentsActifs, recompose)
+
+  // Modifications : opérations dont les segments changent.
+  const modifications: ModificationOperation[] = []
+  for (const op of contexte.operations) {
+    if (!selection.has(op.orderId)) continue
+    const avant = segmentsActifs.filter(s => s.operationId === op.id)
+    const apres = recompose.filter(s => s.operationId === op.id)
+    if (!segmentsIdentiques(avant, apres)) {
+      modifications.push({ operationId: op.id, orderId: op.orderId, before: avant, after: apres })
+    }
+  }
+
+  return {
+    ok: violations.length === 0,
+    segments: recompose,
+    violations,
+    modifications,
+    exclusions,
+  }
+}

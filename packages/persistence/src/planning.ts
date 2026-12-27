@@ -73,7 +73,7 @@ interface CommandeBase {
   motif: string
 }
 
-interface TraceRefus {
+export interface TraceRefus {
   acteurId: string
   action: string
   entity: string
@@ -86,7 +86,7 @@ interface TraceRefus {
 // Conversions temps : secondes relatives à l'origine stable du contexte.
 // ---------------------------------------------------------------------------
 
-function relatif(origineUtcMs: number, date: Date): number {
+export function relatif(origineUtcMs: number, date: Date): number {
   const ms = date.getTime() - origineUtcMs
   if (ms % 1000 !== 0) {
     throw new ErreurCommandePlanning('INVALID_CONTENT', 'instants à la seconde entière exigés')
@@ -94,11 +94,11 @@ function relatif(origineUtcMs: number, date: Date): number {
   return ms / 1000
 }
 
-function absolu(origineUtcMs: number, secondes: number): Date {
+export function absolu(origineUtcMs: number, secondes: number): Date {
   return new Date(origineUtcMs + secondes * 1000)
 }
 
-function versDto(origineUtcMs: number, s: PlanSegment): SegmentCommande {
+export function versDto(origineUtcMs: number, s: PlanSegment): SegmentCommande {
   return {
     operationId: s.operationId,
     slotId: s.slotId,
@@ -112,7 +112,7 @@ function versDto(origineUtcMs: number, s: PlanSegment): SegmentCommande {
 // ---------------------------------------------------------------------------
 
 /** Droits par rôle et portée, refus par défaut (ADR 0010) : la portée demandée est la section. */
-async function controlerDroit(client: PoolClient, acteurId: string, permission: string, sectionId: string): Promise<void> {
+export async function controlerDroit(client: PoolClient, acteurId: string, permission: string, sectionId: string): Promise<void> {
   const section = await client.query<{ site_id: string }>('SELECT site_id FROM section WHERE id = $1', [sectionId])
   const ligne = section.rows[0]
   if (!ligne) throw new ErreurCommandePlanning('NOT_FOUND', `section ${sectionId} introuvable`)
@@ -154,7 +154,7 @@ async function controlerDroit(client: PoolClient, acteurId: string, permission: 
  * dernière version. Tous les chemins d'écriture du planning prennent ces verrous
  * (REQ-GANTT-005), y compris les changements de calendrier et de personnel.
  */
-async function verrouillerSection(client: PoolClient, sectionId: string): Promise<{ id: string; version: number } | null> {
+export async function verrouillerSection(client: PoolClient, sectionId: string): Promise<{ id: string; version: number } | null> {
   const section = await client.query('SELECT id FROM section WHERE id = $1 FOR UPDATE', [sectionId])
   if (!section.rows[0]) throw new ErreurCommandePlanning('NOT_FOUND', `section ${sectionId} introuvable`)
   const r = await client.query<{ id: string; version: number }>(
@@ -165,7 +165,7 @@ async function verrouillerSection(client: PoolClient, sectionId: string): Promis
 }
 
 /** Reçu d'idempotence : rejeu identique restitué, même clé avec contenu différent refusée. */
-async function verifierRecu(
+export async function verifierRecu(
   client: PoolClient,
   acteurId: string,
   cle: string,
@@ -184,7 +184,7 @@ async function verifierRecu(
   return existant.result
 }
 
-async function enregistrerRecu(
+export async function enregistrerRecu(
   client: PoolClient,
   acteurId: string,
   cle: string,
@@ -199,7 +199,7 @@ async function enregistrerRecu(
   )
 }
 
-async function appendAudit(client: PoolClient, event: AuditEventInput): Promise<void> {
+export async function appendAudit(client: PoolClient, event: AuditEventInput): Promise<void> {
   const valide = createAuditEvent(event)
   await client.query(
     `INSERT INTO audit_event (actor_id, action, entity, entity_id, scope, correlation_id, result, motive, payload)
@@ -219,7 +219,7 @@ async function appendAudit(client: PoolClient, event: AuditEventInput): Promise<
 }
 
 /** Outbox transactionnelle (REQ-SSE-001) : émise dans la même transaction que l'écriture. */
-async function appendOutbox(client: PoolClient, sectionId: string, typeEvenement: string, payload: unknown): Promise<void> {
+export async function appendOutbox(client: PoolClient, sectionId: string, typeEvenement: string, payload: unknown): Promise<void> {
   await client.query(
     'INSERT INTO outbox_message (section_id, event_type, schema_version, payload) VALUES ($1, $2, $3, $4)',
     [sectionId, typeEvenement, 1, JSON.stringify(payload)],
@@ -227,7 +227,7 @@ async function appendOutbox(client: PoolClient, sectionId: string, typeEvenement
 }
 
 /** Traduit les erreurs PostgreSQL de concurrence en erreurs de commande stables. */
-function traduireErreurPg(erreur: unknown): unknown {
+export function traduireErreurPg(erreur: unknown): unknown {
   if (erreur instanceof ErreurCommandePlanning) return erreur
   const code = (erreur as { code?: string } | null)?.code
   if (code === '23P01') {
@@ -246,7 +246,7 @@ function traduireErreurPg(erreur: unknown): unknown {
 }
 
 /** Trace du refus hors de la transaction annulée (REQ-GANTT-005) ; ne masque jamais l'erreur d'origine. */
-async function tracerRefus(pool: Pool, trace: TraceRefus, erreur: unknown): Promise<void> {
+export async function tracerRefus(pool: Pool, trace: TraceRefus, erreur: unknown): Promise<void> {
   const result = erreur instanceof ErreurCommandePlanning ? 'refused' : 'error'
   const motive = erreur instanceof Error ? erreur.message : 'erreur inconnue'
   try {
@@ -282,7 +282,7 @@ async function executerCommande<T>(pool: Pool, trace: TraceRefus, fn: (client: P
 // Lectures de l'état engagé.
 // ---------------------------------------------------------------------------
 
-async function lireSegmentsActifs(client: PoolClient, sectionId: string, origineUtcMs: number): Promise<PlanSegment[]> {
+export async function lireSegmentsActifs(client: PoolClient, sectionId: string, origineUtcMs: number): Promise<PlanSegment[]> {
   const r = await client.query<{ operation_id: string; slot_id: string; start_at: Date; end_at: Date }>(
     `SELECT operation_id, slot_id, start_at, end_at
      FROM plan_segment_active WHERE section_id = $1 ORDER BY start_at`,
@@ -310,7 +310,7 @@ async function lireSegmentsVersion(client: PoolClient, versionId: string, origin
   }))
 }
 
-async function lireVerrousActifs(client: PoolClient, sectionId: string, origineUtcMs: number): Promise<VerrouManuel[]> {
+export async function lireVerrousActifs(client: PoolClient, sectionId: string, origineUtcMs: number): Promise<VerrouManuel[]> {
   const r = await client.query<{
     id: string
     operation_id: string
@@ -342,7 +342,7 @@ async function lireVerrousActifs(client: PoolClient, sectionId: string, origineU
   }))
 }
 
-interface ExceptionLue {
+export interface ExceptionLue {
   slotId: string
   id: string
   kind: 'closure' | 'maintenance'
@@ -355,7 +355,7 @@ interface ExceptionLue {
  * transaction : les exceptions priment sur le cycle (REQ-CAL-001) et un changement
  * de calendrier concurrent ayant pris le même verrou de section est visible ici.
  */
-async function lireExceptionsChevauchantes(
+export async function lireExceptionsChevauchantes(
   client: PoolClient,
   slotIds: string[],
   debutUtcMs: number,
@@ -383,7 +383,7 @@ async function lireExceptionsChevauchantes(
 }
 
 /** Contexte domaine net : fenêtres ouvertes moins les exceptions, verrous mappés sur les opérations. */
-function preparerContexte(
+export function preparerContexte(
   contexte: ContextePlanification,
   exceptions: ExceptionLue[],
   verrous: VerrouManuel[],

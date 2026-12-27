@@ -41,6 +41,9 @@ beforeAll(async () => {
 beforeEach(async () => {
   if (!URL) return
   // Isolation des tests : purge des jobs et simulations résiduels des exécutions précédentes.
+  // Ordre respecting les clés étrangères (preview et applied_order référencent simulation).
+  await pool.query('DELETE FROM simulation_applied_order')
+  await pool.query('DELETE FROM simulation_preview')
   await pool.query('DELETE FROM simulation_result')
   await pool.query('DELETE FROM job')
   await pool.query('DELETE FROM simulation')
