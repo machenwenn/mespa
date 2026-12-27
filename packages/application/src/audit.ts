@@ -36,6 +36,7 @@ export const AUDIT_ACTIONS = [
   'role.revoked',
   'work-order.created',
   'work-order.released',
+  'plan.committed',
   'plan.moved',
   'lock.added',
   'lock.removed',

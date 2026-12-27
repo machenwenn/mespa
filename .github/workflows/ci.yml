@@ -109,7 +109,7 @@ jobs:
           MESPA_PYTHON: python3
 
   persistence:
-    name: OF-01/PRO-01/CAL-01 sur PostgreSQL reel (MES-010)
+    name: OF-01/PRO-01/CAL-01/GNT-01/TX-01/HIS-01 sur PostgreSQL reel (MES-010/011)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
