@@ -1,6 +1,7 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+  - 'solver/*'
 
 # esbuild (via vitest) a besoin de son script postinstall pour placer son binaire.
 allowBuilds:
