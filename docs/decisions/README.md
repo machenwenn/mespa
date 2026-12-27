@@ -23,6 +23,7 @@ Ce registre v0.2 intègre les arbitrages du cadrage et de la revue. Les décisio
 | 0017 | Acté | Effectifs agrégés par plage, aucune gestion nominative ni compétence individuelle. | Trois machines et deux opérateurs |
 | 0018 | Acté | Trois zones de stabilité et priorités configurables et explicables. Seuils et pondérations à calibrer. | Cas aux bornes et comparaison de deux profils |
 | 0019 | Acté | Comparaison visuelle, indicateurs, générateur reproductible et historique dès le pilote. | Écarts reproductibles et version antérieure consultable |
+| 0020 | Acté | Socle MES-001 : pnpm verrouillé, Next.js, worker Node + pg, PostgreSQL Compose épinglé par digest, migrations SQL réversibles, CI épinglée. | [ADR 0020](0020-socle.md) · installation vierge et build CI |
 
 ## Format pour la suite
 

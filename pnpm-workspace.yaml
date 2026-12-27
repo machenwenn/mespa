@@ -1,0 +1,7 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# esbuild (via vitest) a besoin de son script postinstall pour placer son binaire.
+allowBuilds:
+  esbuild: true
