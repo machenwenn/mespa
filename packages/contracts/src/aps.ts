@@ -23,8 +23,13 @@ export const Hypothesis = z.strictObject({
   workOrderId: Uuid.optional(),
   startAt: IsoTimestamp.optional(),
   endAt: IsoTimestamp.optional(),
-  weight: z.number().positive().max(100).optional(),
+  weight: z.int().positive().max(100).optional(),
   validUntil: IsoTimestamp.optional(),
+})
+
+export const ObjectiveLevel = z.strictObject({
+  name: z.enum(['incompleteOrders', 'weightedTardiness', 'limitedMoves', 'setupCost', 'makespan']),
+  weight: z.int().positive().max(1000),
 })
 
 /** Paramètres et hypothèses d'un scénario ; une variante référence son parent. */
@@ -32,13 +37,9 @@ export const SimulationParameters = z.strictObject({
   seed: z.int().nonnegative().max(2_147_483_647),
   threads: z.int().min(1).max(64),
   timeBudgetSeconds: z.int().positive().max(3600),
+  deterministicTimeBudget: z.number().positive().max(3600).optional(),
   objective: z.strictObject({
-    levels: z.array(
-      z.strictObject({
-        name: z.enum(['incompleteOrders', 'weightedTardiness', 'limitedMoves', 'setupCost', 'makespan']),
-        weight: z.number().positive(),
-      }),
-    ),
+    levels: z.array(ObjectiveLevel).max(5),
   }),
   hypotheses: z.array(Hypothesis).default([]),
   parentSimulationId: Uuid.optional(),
@@ -48,7 +49,8 @@ export const SimulationParameters = z.strictObject({
 export const PriorityCriterion = z.strictObject({
   rank: z.int().min(1).max(6),
   code: z.enum(['started', 'locked', 'urgency', 'latenessRisk', 'dueDate', 'seniority']),
-  weight: z.number().nonnegative().default(0),
+  weight: z.int().nonnegative().max(100).default(0),
+  enabled: z.boolean().optional(),
 })
 
 export const SectionInput = z.strictObject({
@@ -62,6 +64,72 @@ export const SectionInput = z.strictObject({
     limitedUntilSeconds: z.int().nonnegative(),
   }).optional(),
 })
+
+export const OBJECTIVE_LEVEL_NAMES = ['incompleteOrders', 'weightedTardiness', 'limitedMoves', 'setupCost', 'makespan'] as const
+export const BUSINESS_CRITERION_CODES = ['urgency', 'latenessRisk', 'dueDate', 'seniority'] as const
+export const DEFAULT_PRIORITY_CRITERIA = [
+  { rank: 1, code: 'started', weight: 0, enabled: true },
+  { rank: 2, code: 'locked', weight: 0, enabled: true },
+  { rank: 3, code: 'urgency', weight: 10, enabled: true },
+  { rank: 4, code: 'latenessRisk', weight: 5, enabled: true },
+  { rank: 5, code: 'dueDate', weight: 2, enabled: true },
+  { rank: 6, code: 'seniority', weight: 1, enabled: true },
+] as const
+export const DEFAULT_OBJECTIVE_LEVELS = [
+  { name: 'incompleteOrders', weight: 1 },
+  { name: 'weightedTardiness', weight: 1 },
+  { name: 'limitedMoves', weight: 1 },
+  { name: 'setupCost', weight: 1 },
+  { name: 'makespan', weight: 1 },
+] as const
+
+export const SchedulingProfileDefinition = z.strictObject({
+  code: z.string().trim().min(1).max(100),
+  priorities: z.array(PriorityCriterion.extend({ enabled: z.boolean() })).length(6),
+  objective: z.strictObject({ levels: z.array(ObjectiveLevel).length(5) }),
+  zones: z.strictObject({
+    frozenUntilSeconds: z.int().nonnegative().max(90 * 24 * 3600),
+    limitedUntilSeconds: z.int().positive().max(90 * 24 * 3600),
+  }),
+}).superRefine((profile, context) => {
+  const ranks = profile.priorities.map(criterion => criterion.rank)
+  const codes = profile.priorities.map(criterion => criterion.code)
+  if (new Set(ranks).size !== ranks.length || [...ranks].sort((a, b) => a - b).some((rank, index) => rank !== index + 1)) {
+    context.addIssue({ code: 'custom', message: 'les rangs 1 à 6 doivent être uniques et complets', path: ['priorities'] })
+  }
+  if (new Set(codes).size !== codes.length) {
+    context.addIssue({ code: 'custom', message: 'les critères doivent être uniques', path: ['priorities'] })
+  }
+  const byRank = new Map(profile.priorities.map(criterion => [criterion.rank, criterion]))
+  if (byRank.get(1)?.code !== 'started' || byRank.get(1)?.enabled !== true || byRank.get(1)?.weight !== 0) {
+    context.addIssue({ code: 'custom', message: 'le rang 1 doit protéger les encours', path: ['priorities', 0] })
+  }
+  if (byRank.get(2)?.code !== 'locked' || byRank.get(2)?.enabled !== true || byRank.get(2)?.weight !== 0) {
+    context.addIssue({ code: 'custom', message: 'le rang 2 doit protéger les verrous', path: ['priorities', 1] })
+  }
+  const businessCodes = profile.priorities.filter(criterion => criterion.rank >= 3).map(criterion => criterion.code).sort()
+  if (JSON.stringify(businessCodes) !== JSON.stringify([...BUSINESS_CRITERION_CODES].sort())) {
+    context.addIssue({ code: 'custom', message: 'les rangs 3 à 6 doivent contenir les quatre critères métier', path: ['priorities'] })
+  }
+  const names = profile.objective.levels.map(level => level.name)
+  if (JSON.stringify(names) !== JSON.stringify(OBJECTIVE_LEVEL_NAMES)) {
+    context.addIssue({ code: 'custom', message: 'les cinq objectifs doivent rester uniques et dans leur ordre lexicographique', path: ['objective', 'levels'] })
+  }
+  if (profile.zones.limitedUntilSeconds <= profile.zones.frozenUntilSeconds) {
+    context.addIssue({ code: 'custom', message: 'la borne limitée doit être strictement supérieure à la borne de gel', path: ['zones', 'limitedUntilSeconds'] })
+  }
+})
+
+export type SchedulingProfileDefinition = z.infer<typeof SchedulingProfileDefinition>
+
+export function initialSchedulingProfile(code: string): SchedulingProfileDefinition {
+  return SchedulingProfileDefinition.parse({
+    code,
+    priorities: DEFAULT_PRIORITY_CRITERIA.map(criterion => ({ ...criterion })),
+    objective: { levels: DEFAULT_OBJECTIVE_LEVELS.map(level => ({ ...level })) },
+    zones: { frozenUntilSeconds: 24 * 3600, limitedUntilSeconds: 72 * 3600 },
+  })
+}
 
 /** Référence externe d'un OF : source, numéro, séquence facultative (REQ-OF-001). */
 export const ExternalRef = z.strictObject({
@@ -356,6 +424,10 @@ export const SimulationInput = z.strictObject({
 })
 
 export type SimulationInput = z.infer<typeof SimulationInput>
+export type OrderExplanation = z.infer<typeof OrderExplanation>
+export type PriorityCriterionExplanation = z.infer<typeof PriorityCriterionExplanation>
+export type StabilityExplanation = z.infer<typeof StabilityExplanation>
+export type ObjectiveContribution = z.infer<typeof ObjectiveContribution>
 
 /** Segment proposé par une simulation ; un seul slot par segment, sans chevauchement. */
 export const ProposedSegment = z.strictObject({
@@ -392,8 +464,76 @@ export const Indicators = z.strictObject({
 /** Contribution de chaque niveau de l'objectif lexicographique. */
 export const ObjectiveContribution = z.strictObject({
   name: z.string().min(1),
-  weight: z.number().positive(),
-  value: z.number(),
+  weight: z.int().positive().max(1000),
+  value: z.number().nullable(),
+  referenceValue: z.number().optional(),
+  class: z.string().min(1).optional(),
+  level: z.int().positive().optional(),
+  pass: z.int().positive().optional(),
+  status: SolverStatus.optional(),
+  bound: z.number().optional(),
+  optimalityGap: z.number().nonnegative().optional(),
+})
+
+export const PriorityCriterionExplanation = z.strictObject({
+  code: z.enum(['started', 'locked', 'urgency', 'latenessRisk', 'dueDate', 'seniority']),
+  rank: z.int().min(1).max(6),
+  enabled: z.boolean(),
+  weight: z.int().nonnegative().max(100),
+  rawValue: z.number().nullable(),
+  unit: z.enum(['seconds', 'boolean', 'score']),
+  normalizedValue: z.number().nonnegative(),
+  coefficient: z.int().nonnegative(),
+  contribution: z.number().nonnegative(),
+  active: z.boolean(),
+  missing: z.boolean(),
+})
+
+export const OrderExplanation = z.strictObject({
+  orderId: Uuid,
+  profileId: Uuid.nullable(),
+  profileVersion: z.int().positive().nullable(),
+  score: z.int().nonnegative().max(1_000_000),
+  weight: z.int().positive().max(1_000_000),
+  startingRank: z.int().positive(),
+  optimizedRank: z.int().positive().optional(),
+  priorityClass: z.string().min(1),
+  priorityClassRank: z.int().nonnegative(),
+  criteria: z.array(PriorityCriterionExplanation),
+  urgency: z.strictObject({
+    declared: z.boolean(),
+    active: z.boolean(),
+    expired: z.boolean(),
+    weight: z.number().positive().max(100),
+  }),
+  placed: z.boolean().optional(),
+  firstStart: z.int().optional(),
+  realEnd: z.int().optional(),
+  referenceStart: z.int().optional(),
+  referenceEnd: z.int().optional(),
+  referenceGapSeconds: z.int().optional(),
+  tardinessSeconds: z.int().nonnegative().optional(),
+  activeConstraint: Reason.optional(),
+  causeType: z.enum(['verified', 'hypothesis']).optional(),
+})
+
+export const StabilityExplanation = z.strictObject({
+  operationId: Uuid,
+  orderId: Uuid,
+  zone: z.enum(['gelee', 'limitee', 'libre']),
+  changed: z.boolean(),
+  slotChanged: z.boolean(),
+  shiftSeconds: z.int().nonnegative(),
+  operationPenalty: z.int().nonnegative(),
+  slotPenalty: z.int().nonnegative(),
+  shiftPenalty: z.int().nonnegative(),
+  totalPenalty: z.int().nonnegative(),
+  referenceSlotId: Uuid.optional(),
+  proposedSlotId: Uuid.optional(),
+  referenceStart: z.int().optional(),
+  referenceEnd: z.int().optional(),
+  proposedStart: z.int().optional(),
+  proposedEnd: z.int().optional(),
 })
 
 export const WorkforceIntervalExplanation = z.strictObject({
@@ -426,6 +566,9 @@ export const SimulationOutput = z.strictObject({
   workforce: z.array(WorkforceGroupExplanation).optional(),
   indicators: Indicators,
   objective: z.array(ObjectiveContribution),
+  levelReached: z.int().nonnegative().optional(),
+  orderExplanations: z.array(OrderExplanation).optional(),
+  stability: z.array(StabilityExplanation).optional(),
   bound: z.number().optional(),
   optimalityGap: z.number().optional(),
   engine: EngineVersion,

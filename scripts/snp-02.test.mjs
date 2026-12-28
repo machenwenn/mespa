@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import test from 'node:test'
 
+import { DEFAULT_OBJECTIVE_LEVELS, DEFAULT_PRIORITY_CRITERIA } from '../packages/contracts/dist/index.js'
 import {
   creerGammePubliee,
   creerOF,
@@ -44,8 +45,8 @@ async function creerMonde(pool) {
     const profile = await client.query(
       `INSERT INTO scheduling_profile (
          section_id, code, version, priorities, objective, frozen_until_seconds, limited_until_seconds
-       ) VALUES ($1, 'PROFIL-E2E', 1, '[]', $2, 0, 0) RETURNING id`,
-      [sectionId, JSON.stringify({ levels: [{ name: 'weightedTardiness', weight: 1 }] })],
+       ) VALUES ($1, 'PROFIL-E2E', 1, $2, $3, 0, 1) RETURNING id`,
+      [sectionId, JSON.stringify(DEFAULT_PRIORITY_CRITERIA), JSON.stringify({ levels: DEFAULT_OBJECTIVE_LEVELS })],
     )
     const calendar = await client.query(
       'INSERT INTO calendar (site_id, label) VALUES ($1, $2) RETURNING id',

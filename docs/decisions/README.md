@@ -40,6 +40,7 @@ Ce registre intègre les arbitrages du cadrage et de la revue. Les décisions ac
 | 0034 | Acté pour MES-020, preuve partielle complétée sur le périmètre temporel par 0035 | Construire la photographie v2 sur PostgreSQL sous autorité serveur, séparer les empreintes et revalider les scénarios dans la transaction. | [ADR 0034](0034-photographie-aps.md) · [SNP-02](../recette/MES-020-preuve.md) |
 | 0035 | Acté pour MES-021, preuve technique en revue | Transporter les contraintes industrielles dans un format CP-SAT versionné : slots, fenêtres, précédences, réservations et réglages ; engagement interdit avant MES-022 à 024. | [ADR 0035](0035-contraintes-cpsat.md) · [OPT-04](../recette/MES-021-preuve.md) |
 | 0036 | Acté pour MES-022, preuve technique en revue | Modéliser les effectifs anonymes par phase, groupe et plage avec cumuls locaux, explications et phases persistées ; engagement toujours interdit avant MES-023 et MES-024. | [ADR 0036](0036-personnel-phases.md) · [HUM-02](../recette/MES-022-preuve.md) |
+| 0037 | Acté pour MES-023, preuve technique locale en revue | Profils immuables et publication conditionnelle, protections et zones persistées, scores explicables et passes CP-SAT lexicographiques vérifiées par Python et Node ; engagement industriel toujours interdit. | [ADR 0037](0037-priorites-stabilite.md) · [PRI-02](../recette/MES-023-preuve.md) |
 
 ## Format pour la suite
 

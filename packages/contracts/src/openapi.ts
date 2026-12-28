@@ -128,6 +128,28 @@ export function buildOpenApi(): OpenApiDocument {
           responses: { 204: { description: 'Simulation abandonnée' }, ...problemResponses('401', '403', '404') },
         },
       },
+      '/api/v1/sections/{id}/profiles': {
+        get: {
+          summary: 'Lister les versions immuables des profils de la section',
+          security,
+          responses: { 200: { description: 'Profils autorisés', ...jsonRef('ProfileListResponse') }, ...problemResponses('401', '403', '404') },
+        },
+        post: {
+          summary: 'Publier une nouvelle version conditionnelle de profil',
+          security,
+          parameters: [{ name: 'Idempotency-Key', in: 'header', required: true, schema: { type: 'string', format: 'uuid' } }],
+          requestBody: jsonRef('PublishProfile'),
+          responses: { 201: { description: 'Profil publié', ...jsonRef('PublishProfileResponse') }, ...problemResponses('401', '403', '404', '409', '412', '422', '428') },
+        },
+      },
+      '/api/v1/sections/{id}/profiles/preview': {
+        post: {
+          summary: 'Comparer le classement de deux OF avec un profil persisté ou candidat',
+          security,
+          requestBody: jsonRef('PreviewProfile'),
+          responses: { 200: { description: 'Aperçu chiffré sans mutation', ...jsonRef('ProfilePreviewResponse') }, ...problemResponses('401', '403', '404', '422') },
+        },
+      },
       '/api/v1/sections/{id}/versions': {
         get: {
           summary: 'Versions du plan et différences autorisées',
@@ -197,6 +219,7 @@ export function buildOpenApi(): OpenApiDocument {
                 seed: { type: 'integer', minimum: 0, maximum: 2_147_483_647 },
                 threads: { type: 'integer', minimum: 1, maximum: 64, default: 1 },
                 timeBudgetSeconds: { type: 'integer', minimum: 1, maximum: 3600 },
+                deterministicTimeBudget: { type: 'number', exclusiveMinimum: 0, maximum: 3600 },
               },
             },
             hypotheses: {
@@ -236,7 +259,7 @@ export function buildOpenApi(): OpenApiDocument {
             label: { type: 'string', minLength: 1, maxLength: 200 },
             detail: { type: 'string', minLength: 1, maxLength: 1000 },
             workOrderId: { type: 'string', format: 'uuid' },
-            weight: { type: 'number', exclusiveMinimum: 0, maximum: 100 },
+            weight: { type: 'integer', exclusiveMinimum: 0, maximum: 100 },
             validUntil: { type: 'string', format: 'date-time' },
           },
         },
@@ -252,6 +275,77 @@ export function buildOpenApi(): OpenApiDocument {
             startAt: { type: 'string', format: 'date-time' },
             endAt: { type: 'string', format: 'date-time' },
           },
+        },
+        PublishProfile: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['schemaVersion', 'baseProfileId', 'reason', 'profile'],
+          properties: {
+            schemaVersion: { const: 1 },
+            baseProfileId: { type: 'string', format: 'uuid' },
+            reason: { type: 'string', minLength: 1, maxLength: 1000 },
+            profile: { $ref: '#/components/schemas/SchedulingProfileDefinition' },
+          },
+        },
+        SchedulingProfileDefinition: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['code', 'priorities', 'objective', 'zones'],
+          properties: {
+            code: { type: 'string', minLength: 1, maxLength: 100 },
+            priorities: { type: 'array', minItems: 6, maxItems: 6, uniqueItems: true, items: { type: 'object' } },
+            objective: { type: 'object' },
+            zones: { type: 'object' },
+          },
+        },
+        PreviewProfile: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['schemaVersion', 'workOrderIds'],
+          properties: {
+            schemaVersion: { const: 1 },
+            profileId: { type: 'string', format: 'uuid' },
+            profile: { $ref: '#/components/schemas/SchedulingProfileDefinition' },
+            workOrderIds: { type: 'array', minItems: 2, maxItems: 2, uniqueItems: true, items: { type: 'string', format: 'uuid' } },
+            referenceDate: { type: 'string', format: 'date-time' },
+            horizonSeconds: { type: 'integer', minimum: 60, maximum: 90 * 24 * 3600 },
+          },
+        },
+        SchedulingProfileView: { type: 'object' },
+        ProfilePreviewView: { type: 'object' },
+        ProfileListResponse: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['schemaVersion', 'sectionId', 'profiles', 'correlationId'],
+          properties: {
+            schemaVersion: { const: 1 },
+            sectionId: { type: 'string', format: 'uuid' },
+            profiles: { type: 'array', items: { $ref: '#/components/schemas/SchedulingProfileView' } },
+            correlationId: { type: 'string', format: 'uuid' },
+          },
+        },
+        PublishProfileResponse: {
+          allOf: [
+            { $ref: '#/components/schemas/SchedulingProfileView' },
+            {
+              type: 'object',
+              required: ['correlationId', 'rejoue'],
+              properties: {
+                correlationId: { type: 'string', format: 'uuid' },
+                rejoue: { type: 'boolean' },
+              },
+            },
+          ],
+        },
+        ProfilePreviewResponse: {
+          allOf: [
+            { $ref: '#/components/schemas/ProfilePreviewView' },
+            {
+              type: 'object',
+              required: ['correlationId'],
+              properties: { correlationId: { type: 'string', format: 'uuid' } },
+            },
+          ],
         },
         SimulationPreview: {
           type: 'object',

@@ -157,11 +157,12 @@ def _static_reason(problem: IndustrialProblem, operation: IndustrialOperation) -
             "detail": "aucune fenêtre ouverte sur les slots éligibles",
             "params": {"orderId": operation.order_id, "slotIds": ",".join(operation.eligible_slot_ids)},
         }
-    if operation.release + operation.duration_seconds > problem.horizon:
+    release = max(operation.release, operation.zones[0] if operation.zones and not _is_fixed(operation) else operation.release)
+    if release + operation.duration_seconds > problem.horizon:
         return {
             "code": "OUTSIDE_HORIZON",
-            "detail": "la charge ne tient pas dans l'horizon depuis la borne avancée",
-            "params": {"orderId": operation.order_id, "release": operation.release, "duration": operation.duration_seconds},
+            "detail": "la charge ne tient pas dans l'horizon depuis la borne avancée ou le gel",
+            "params": {"orderId": operation.order_id, "release": release, "duration": operation.duration_seconds},
         }
     return None
 
@@ -199,6 +200,60 @@ def _unplaced_reasons(problem: IndustrialProblem, operation: IndustrialOperation
     if status == "FEASIBLE" and all(reason["code"] != "TIME_LIMIT" for reason in reasons):
         reasons.append({"code": "TIME_LIMIT", "detail": "solution interrompue sans preuve d'optimalité", "params": {"orderId": operation.order_id}})
     return reasons
+
+
+def _zone(start: int, end: int, zones: tuple[int, int] | None) -> str:
+    if zones is None:
+        return "libre"
+    frozen, limited = zones
+    if end > 0 and start < frozen:
+        return "gelee"
+    if end > frozen and start < limited:
+        return "limitee"
+    return "libre"
+
+
+def _zone_deplacement(operation: IndustrialOperation, proposed: list[tuple[int, int]]) -> str:
+    zones = [_zone(segment.start, segment.end, operation.zones) for segment in operation.reference_segments]
+    zones.extend(_zone(start, end, operation.zones) for start, end in proposed)
+    if "gelee" in zones:
+        return "gelee"
+    if "limitee" in zones:
+        return "limitee"
+    return "libre"
+
+
+def _fixed_segments(operation: IndustrialOperation) -> tuple[FixedSegment, ...]:
+    if operation.fixed_segments:
+        return operation.fixed_segments
+    if operation.fixed_required and operation.reference_segments:
+        return operation.reference_segments
+    if any(_zone(segment.start, segment.end, operation.zones) == "gelee" for segment in operation.reference_segments):
+        return operation.reference_segments
+    return ()
+
+
+def _is_fixed(operation: IndustrialOperation) -> bool:
+    return operation.fixed_required or bool(_fixed_segments(operation))
+
+
+def _objective_passes(problem: IndustrialProblem) -> list[dict]:
+    raw = problem.parameters.get("objective", {})
+    levels = raw.get("levels", []) if isinstance(raw, dict) else []
+    if not levels:
+        levels = [{"name": name, "weight": 1} for name in ("incompleteOrders", "weightedTardiness", "limitedMoves", "setupCost", "makespan")]
+    names = set()
+    result = []
+    for level in levels:
+        name = level.get("name")
+        weight = level.get("weight")
+        if name not in ("incompleteOrders", "weightedTardiness", "limitedMoves", "setupCost", "makespan") or name in names:
+            raise ValueError(f"objectif inconnu ou dupliqué : {name}")
+        if isinstance(weight, bool) or not isinstance(weight, int) or weight <= 0 or weight > 1000:
+            raise ValueError(f"poids entier borné requis pour {name}")
+        names.add(name)
+        result.append({"name": name, "weight": weight})
+    return result
 
 
 def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int = 1, seed: int = 0) -> IndustrialSolution:
@@ -277,18 +332,19 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
             continue
         if operation.phases.unallocated and operation.setup_key is not None:
             raise ValueError(f"répartition du reste inconnue incompatible avec le réglage séquentiel de {operation.id}")
-        fixed = operation.fixed_required or bool(operation.fixed_segments)
-        if fixed:
-            if not operation.fixed_segments:
+        fixed_segments = _fixed_segments(operation)
+        if _is_fixed(operation):
+            if not fixed_segments:
                 raise ValueError(f"placement fixe absent pour {operation.id}")
-            fixed_slots = {segment.slot_id for segment in operation.fixed_segments}
+            fixed_slots = {segment.slot_id for segment in fixed_segments}
             if len(fixed_slots) != 1:
                 raise ValueError(f"opération fixe multislot interdite pour {operation.id}")
-            if sum(segment.end - segment.start for segment in operation.fixed_segments) < operation.duration_seconds:
+            if sum(segment.end - segment.start for segment in fixed_segments) < operation.duration_seconds:
                 raise ValueError(f"segments fixes plus courts que la charge de {operation.id}")
 
     for operation in problem.operations:
-        fixed = not operation.invalid_reason and (operation.fixed_required or bool(operation.fixed_segments))
+        fixed_segments = _fixed_segments(operation)
+        fixed = not operation.invalid_reason and _is_fixed(operation)
         maximum_setup = _max_setup(problem, operation)
         setup = model.NewIntVar(0, maximum_setup, f"setup_{operation.id}")
         duration = model.NewIntVar(operation.production_seconds, maximum_setup + operation.production_seconds, f"duration_{operation.id}")
@@ -300,30 +356,34 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
 
         if fixed:
             presence = _constant_bool(model, True, f"placed_{operation.id}")
-            fixed_slot = operation.fixed_segments[0].slot_id
-            first = min(segment.start for segment in operation.fixed_segments)
-            last = max(segment.end for segment in operation.fixed_segments)
+            fixed_slot = fixed_segments[0].slot_id
+            first = min(segment.start for segment in fixed_segments)
+            last = max(segment.end for segment in fixed_segments)
             start = model.NewIntVar(first, first, f"start_{operation.id}")
             end = model.NewIntVar(last, last, f"end_{operation.id}")
-            model.Add(duration <= sum(segment.end - segment.start for segment in operation.fixed_segments))
+            model.Add(duration <= sum(segment.end - segment.start for segment in fixed_segments))
             presences[operation.id] = {fixed_slot: presence}
             work_intervals[operation.id] = []
             node = Node(operation.id, presence, start, end, operation.setup_key, setup, operation=operation)
             nodes_by_slot[fixed_slot].append(node)
             envelopes_by_slot[fixed_slot].append(model.NewIntervalVar(start, last - first, end, f"envelope_{operation.id}"))
-            totals = fixed_phase_totals(operation.fixed_segments, operation.id)
+            totals = fixed_phase_totals(fixed_segments, operation.id)
             if totals is not None:
                 model.Add(setup == totals.setup)
                 for phase in ("startup", "run", "unallocated"):
                     if getattr(totals, phase) != getattr(operation.phases, phase):
                         raise ValueError(f"total de phase {phase} incohérent pour {operation.id}")
-                register_fixed_demands(operation.fixed_segments, operation.workforce_needs, operation.id)
+                register_fixed_demands(fixed_segments, operation.workforce_needs, operation.id)
         else:
             presence = model.NewBoolVar(f"placed_{operation.id}")
-            start = model.NewIntVar(operation.release, problem.horizon, f"start_{operation.id}")
+            raw_release = max(operation.release, operation.zones[0] if operation.zones else operation.release)
+            release = min(problem.horizon, raw_release)
+            start = model.NewIntVar(release, problem.horizon, f"start_{operation.id}")
             end = model.NewIntVar(0, problem.horizon, f"end_{operation.id}")
-            model.Add(start == operation.release).OnlyEnforceIf(presence.Not())
-            model.Add(end == operation.release).OnlyEnforceIf(presence.Not())
+            model.Add(start == release).OnlyEnforceIf(presence.Not())
+            model.Add(end == release).OnlyEnforceIf(presence.Not())
+            if raw_release + operation.production_seconds > problem.horizon:
+                model.Add(presence == 0)
             model.Add(end >= start + duration).OnlyEnforceIf(presence)
             model.Add(setup == 0).OnlyEnforceIf(presence.Not())
             if not problem.allow_partial and not operation.invalid_reason:
@@ -537,42 +597,163 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
                     model.Add(other.setup_var == expected).OnlyEnforceIf(arc)
         model.AddCircuit(arcs)
 
-    order_ids = sorted({operation.order_id for operation in problem.operations})
+    order_operations: dict[str, list[IndustrialOperation]] = {}
+    for operation in problem.operations:
+        order_operations.setdefault(operation.order_id, []).append(operation)
+    order_info = {}
+    for order_id, operations in order_operations.items():
+        first = operations[0]
+        for other in operations[1:]:
+            if other.due != first.due or other.weight != first.weight or other.priority_class != first.priority_class:
+                raise ValueError(f"critères incohérents entre opérations de l'OF {order_id}")
+        order_info[order_id] = {
+            "due": first.due,
+            "weight": first.weight,
+            "class": first.priority_class,
+            "class_rank": first.priority_class_rank,
+        }
+    raw_order_map = {order["id"]: order for order in problem.orders}
+    for order_id, raw in raw_order_map.items():
+        if order_id in order_info and (
+            raw["weight"] != order_info[order_id]["weight"]
+            or raw["priorityClass"] != order_info[order_id]["class"]
+        ):
+            raise ValueError(f"explications incohérentes avec les opérations de {order_id}")
+
     incomplete = {}
-    for order_id in order_ids:
+    order_ends = {}
+    order_lates = {}
+    for order_id, operations in order_operations.items():
         variable = model.NewBoolVar(f"incomplete_{order_id}")
         incomplete[order_id] = variable
-        for operation in problem.operations:
-            if operation.order_id == order_id:
-                model.Add(variable >= 1 - placed[operation.id])
+        order_end = model.NewIntVar(0, problem.horizon, f"order_end_{order_id}")
+        order_ends[order_id] = order_end
+        for operation in operations:
+            model.Add(variable >= 1 - placed[operation.id])
+            model.Add(order_end >= effective_ends[operation.id]).OnlyEnforceIf(placed[operation.id])
+            model.Add(order_end == problem.horizon).OnlyEnforceIf(placed[operation.id].Not())
+        due = order_info[order_id]["due"]
+        if due is not None:
+            late = model.NewIntVar(0, max(0, problem.horizon - due), f"late_{order_id}")
+            model.Add(late >= order_end - due)
+            order_lates[order_id] = late
 
-    tardiness_terms = []
-    maximum_tardiness = 0
+    limited_model = {}
     for operation in problem.operations:
-        if operation.due is None:
+        if not operation.reference_segments or _is_fixed(operation):
             continue
-        late = model.NewIntVar(0, problem.horizon, f"late_{operation.id}")
-        model.Add(late >= effective_ends[operation.id] - operation.due)
-        weight = int(operation.weight)
-        tardiness_terms.append(weight * late)
-        maximum_tardiness += weight * problem.horizon
+        references = operation.reference_segments
+        reference_start = min(segment.start for segment in references)
+        reference_end = max(segment.end for segment in references)
+        reference_slot = sorted(segment.slot_id for segment in references)[0]
+        on_reference = presences[operation.id].get(reference_slot)
+        if on_reference is None:
+            on_reference = _constant_bool(model, False, f"no_reference_{operation.id}")
+        slot_changed = model.NewBoolVar(f"slot_changed_{operation.id}")
+        model.Add(slot_changed == 1 - on_reference)
+        same_start = model.NewBoolVar(f"same_start_{operation.id}")
+        model.Add(starts[operation.id] == reference_start).OnlyEnforceIf(same_start)
+        model.Add(starts[operation.id] != reference_start).OnlyEnforceIf(same_start.Not())
+        same_end = model.NewBoolVar(f"same_end_{operation.id}")
+        model.Add(ends[operation.id] == reference_end).OnlyEnforceIf(same_end)
+        model.Add(ends[operation.id] != reference_end).OnlyEnforceIf(same_end.Not())
+        changed = model.NewBoolVar(f"changed_{operation.id}")
+        model.Add(changed == 1).OnlyEnforceIf(placed[operation.id].Not())
+        model.Add(changed == 1).OnlyEnforceIf(slot_changed)
+        model.Add(changed == 1).OnlyEnforceIf(same_start.Not())
+        model.Add(changed == 1).OnlyEnforceIf(same_end.Not())
+        model.AddBoolAnd([placed[operation.id], on_reference, same_start, same_end]).OnlyEnforceIf(changed.Not())
+        maximum_shift = max(
+            1,
+            abs(problem.horizon - reference_start),
+            abs(reference_start),
+            abs(problem.horizon - reference_end),
+            abs(reference_end),
+        )
+        signed_shift = model.NewIntVar(-maximum_shift, maximum_shift, f"signed_shift_{operation.id}")
+        model.Add(signed_shift == starts[operation.id] - reference_start).OnlyEnforceIf(placed[operation.id])
+        model.Add(signed_shift == maximum_shift).OnlyEnforceIf(placed[operation.id].Not())
+        shift = model.NewIntVar(0, maximum_shift, f"shift_{operation.id}")
+        model.AddAbsEquality(shift, signed_shift)
+        before_limited = model.NewBoolVar(f"before_limited_{operation.id}")
+        after_frozen = model.NewBoolVar(f"after_frozen_{operation.id}")
+        new_limited = model.NewBoolVar(f"new_limited_{operation.id}")
+        if operation.zones:
+            frozen, limited = operation.zones
+            model.Add(starts[operation.id] < limited).OnlyEnforceIf(before_limited)
+            model.Add(starts[operation.id] >= limited).OnlyEnforceIf(before_limited.Not())
+            model.Add(ends[operation.id] > frozen).OnlyEnforceIf(after_frozen)
+            model.Add(ends[operation.id] <= frozen).OnlyEnforceIf(after_frozen.Not())
+        else:
+            model.Add(before_limited == 0)
+            model.Add(after_frozen == 0)
+        model.AddBoolAnd([placed[operation.id], before_limited, after_frozen]).OnlyEnforceIf(new_limited)
+        model.AddBoolOr([placed[operation.id].Not(), before_limited.Not(), after_frozen.Not()]).OnlyEnforceIf(new_limited.Not())
+        old_limited = _constant_bool(
+            model,
+            _zone_deplacement(operation, []) == "limitee",
+            f"old_limited_{operation.id}",
+        )
+        exposed = model.NewBoolVar(f"limited_exposed_{operation.id}")
+        model.AddBoolOr([old_limited, new_limited]).OnlyEnforceIf(exposed)
+        model.AddBoolAnd([old_limited.Not(), new_limited.Not()]).OnlyEnforceIf(exposed.Not())
+        operation_penalty = model.NewBoolVar(f"operation_penalty_{operation.id}")
+        model.AddBoolAnd([exposed, changed]).OnlyEnforceIf(operation_penalty)
+        model.AddBoolOr([exposed.Not(), changed.Not()]).OnlyEnforceIf(operation_penalty.Not())
+        slot_penalty = model.NewIntVar(0, 10, f"slot_penalty_{operation.id}")
+        model.Add(slot_penalty == 10 * slot_changed).OnlyEnforceIf(exposed)
+        model.Add(slot_penalty == 0).OnlyEnforceIf(exposed.Not())
+        shift_penalty = model.NewIntVar(0, maximum_shift, f"shift_penalty_{operation.id}")
+        model.Add(shift_penalty == shift).OnlyEnforceIf(exposed)
+        model.Add(shift_penalty == 0).OnlyEnforceIf(exposed.Not())
+        limited_model[operation.id] = operation_penalty + slot_penalty + shift_penalty
+
     setup_total = sum(setup_vars[operation.id] for operation in problem.operations)
-    maximum_setup_total = sum(_max_setup(problem, operation) for operation in problem.operations)
     makespan = model.NewIntVar(0, problem.horizon, "makespan")
     for operation in problem.operations:
         model.Add(makespan >= effective_ends[operation.id])
-    setup_weight = problem.horizon + 1
-    tardiness_weight = maximum_setup_total * setup_weight + problem.horizon + 1
-    incomplete_weight = maximum_tardiness * tardiness_weight + maximum_setup_total * setup_weight + problem.horizon + 1
-    objective = incomplete_weight * sum(incomplete.values()) + tardiness_weight * sum(tardiness_terms) + setup_weight * setup_total + makespan
-    model.Minimize(objective)
 
-    solver = cp_model.CpSolver()
-    solver.parameters.max_time_in_seconds = time_limit_sec
-    solver.parameters.num_search_workers = threads
-    solver.parameters.random_seed = seed
-    status = solver.Solve(model)
-    solve_time = time.perf_counter() - started_wall
+    passes = []
+    for level_index, level in enumerate(_objective_passes(problem), start=1):
+        name = level["name"]
+        weight = level["weight"]
+        if name == "incompleteOrders":
+            classes = sorted(
+                {operation.priority_class for operation in problem.operations},
+                key=lambda code: (
+                    min(order_info[order_id]["class_rank"] for order_id, info in order_info.items() if info["class"] == code),
+                    code,
+                ),
+            )
+            for class_code in classes:
+                order_ids = sorted(order_id for order_id, info in order_info.items() if info["class"] == class_code)
+                expression = weight * sum(incomplete[order_id] for order_id in order_ids)
+                passes.append({
+                    "name": name,
+                    "weight": weight,
+                    "level": level_index,
+                    "class": class_code,
+                    "expression": expression,
+                    "referenceKey": f"{name}:{class_code}",
+                })
+        elif name == "weightedTardiness":
+            expression = weight * sum(
+                order_info[order_id]["weight"] * late
+                for order_id, late in order_lates.items()
+            )
+            passes.append({"name": name, "weight": weight, "level": level_index, "expression": expression, "referenceKey": name})
+        elif name == "limitedMoves":
+            expression = weight * sum(limited_model.values())
+            passes.append({"name": name, "weight": weight, "level": level_index, "expression": expression, "referenceKey": name})
+        elif name == "setupCost":
+            passes.append({"name": name, "weight": weight, "level": level_index, "expression": weight * setup_total, "referenceKey": name})
+        elif name == "makespan":
+            passes.append({"name": name, "weight": weight, "level": level_index, "expression": weight * makespan, "referenceKey": name})
+
+    deadline = started_wall + time_limit_sec
+    deterministic_budget = problem.parameters.get("deterministicTimeBudget")
+    if deterministic_budget is not None and (isinstance(deterministic_budget, bool) or not isinstance(deterministic_budget, (int, float)) or deterministic_budget <= 0):
+        raise ValueError("deterministicTimeBudget positif requis")
     names = {
         cp_model.OPTIMAL: "OPTIMAL",
         cp_model.FEASIBLE: "FEASIBLE",
@@ -580,8 +761,65 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
         cp_model.MODEL_INVALID: "INFEASIBLE",
         cp_model.UNKNOWN: "UNKNOWN",
     }
-    status_name = names.get(status, "UNKNOWN")
-    has_solution = status in (cp_model.OPTIMAL, cp_model.FEASIBLE)
+    solver = cp_model.CpSolver()
+    best_solver = None
+    best_status = "UNKNOWN"
+    best_pass_index = -1
+    status_name = "UNKNOWN"
+    objective_results = []
+    level_reached = 0
+    for pass_index, objective_pass in enumerate(passes):
+        remaining = deadline - time.perf_counter()
+        if remaining <= 0:
+            break
+        solver = cp_model.CpSolver()
+        solver.parameters.max_time_in_seconds = remaining
+        solver.parameters.num_search_workers = threads
+        solver.parameters.random_seed = seed
+        if deterministic_budget is not None:
+            solver.parameters.max_deterministic_time = deterministic_budget / len(passes)
+        model.Minimize(objective_pass["expression"])
+        status = solver.Solve(model)
+        status_name = names.get(status, "UNKNOWN")
+        has_solution = status in (cp_model.OPTIMAL, cp_model.FEASIBLE)
+        value = int(round(solver.ObjectiveValue())) if has_solution else None
+        bound_value = solver.BestObjectiveBound() if has_solution else None
+        gap_value = abs(solver.ObjectiveValue() - bound_value) / max(1.0, abs(solver.ObjectiveValue())) if has_solution else None
+        result = {
+            "name": objective_pass["name"],
+            "weight": objective_pass["weight"],
+            "value": value,
+            "status": status_name,
+            "level": objective_pass["level"],
+            "pass": pass_index + 1,
+        }
+        if objective_pass.get("class") is not None:
+            result["class"] = objective_pass["class"]
+        reference_key = objective_pass["referenceKey"]
+        if reference_key in problem.reference_objective:
+            result["referenceValue"] = problem.reference_objective[reference_key]
+        elif objective_pass["name"] in problem.reference_objective:
+            result["referenceValue"] = problem.reference_objective[objective_pass["name"]]
+        if bound_value is not None:
+            result["bound"] = bound_value
+        if gap_value is not None:
+            result["optimalityGap"] = gap_value
+        objective_results.append(result)
+        if has_solution:
+            best_solver = solver
+            best_status = status_name
+            best_pass_index = pass_index
+            level_reached = pass_index + 1
+        if status == cp_model.OPTIMAL:
+            model.Add(objective_pass["expression"] == value)
+            continue
+        break
+
+    has_solution = best_solver is not None
+    if has_solution:
+        solver = best_solver
+        status_name = "OPTIMAL" if best_status == "OPTIMAL" and best_pass_index == len(passes) - 1 and len(objective_results) == len(passes) else "FEASIBLE"
+    solve_time = time.perf_counter() - started_wall
     states = {}
     segments = []
 
@@ -599,12 +837,12 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
                     phases=operation.phases,
                 )
                 continue
-            fixed = operation.fixed_required or bool(operation.fixed_segments)
-            if fixed:
-                slot_id = operation.fixed_segments[0].slot_id
-                first = min(segment.start for segment in operation.fixed_segments)
-                last = max(segment.end for segment in operation.fixed_segments)
-                for segment in operation.fixed_segments:
+            fixed_segments = _fixed_segments(operation)
+            if _is_fixed(operation):
+                slot_id = fixed_segments[0].slot_id
+                first = min(segment.start for segment in fixed_segments)
+                last = max(segment.end for segment in fixed_segments)
+                for segment in fixed_segments:
                     segments.append(IndustrialSegment(
                         index=0,
                         operation_id=operation.id,
@@ -681,12 +919,25 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
         for operation in problem.operations
         if not states[operation.id].placed
     ]
-    incomplete_count = len({operation.order_id for operation in problem.operations if not states[operation.id].placed})
-    weighted_tardiness = sum(
-        int(operation.weight) * max(0, states[operation.id].real_end - operation.due)
-        for operation in problem.operations
-        if operation.due is not None and states[operation.id].placed
+    incomplete_count = sum(
+        1 for operations in order_operations.values()
+        if any(not states[operation.id].placed for operation in operations)
     )
+    weighted_tardiness = 0
+    max_tardiness = 0
+    late_urgent_orders = 0
+    for order_id, operations in order_operations.items():
+        complete_order = all(states[operation.id].placed for operation in operations)
+        real_end = max(states[operation.id].real_end for operation in operations) if complete_order else problem.horizon
+        due = order_info[order_id]["due"]
+        if due is None:
+            continue
+        tardiness = max(0, real_end - due)
+        weighted_tardiness += order_info[order_id]["weight"] * tardiness
+        max_tardiness = max(max_tardiness, tardiness)
+        raw = raw_order_map.get(order_id)
+        if raw and raw["urgency"].get("active") is True and tardiness > 0:
+            late_urgent_orders += 1
     setup_seconds = sum(state.setup_seconds for state in states.values() if state.placed)
     makespan_value = max((state.real_end for state in states.values() if state.placed and state.real_end is not None), default=0)
     complete = not unplaced and not problem.unsupported_constraints and has_solution
@@ -701,6 +952,10 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
     indexed_segments = _indexed(segments)
     indexed_reservations = _indexed(reservation_segments)
     workforce = project_workforce(problem, indexed_segments, indexed_reservations)
+    stability = _stability_explanations(problem, states)
+    order_explanations = _order_explanations(problem, states, unplaced, order_info, status_name)
+    limited_moves = sum(1 for item in stability if item["changed"] and item["zone"] == "limitee")
+    absolute_shift = sum(item["shiftSeconds"] for item in stability if item["changed"])
     return IndustrialSolution(
         case_id=problem.case_id,
         solver="ortools-cpsat",
@@ -723,7 +978,8 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
             "timeLimitSec": time_limit_sec,
             "allowPartial": problem.allow_partial,
             "model": "mespa-industrial-v1",
-            "objective": ["incompleteOrders", "weightedTardiness", "setupCost", "makespan"],
+            "objective": [objective_pass["name"] for objective_pass in passes],
+            **({"deterministicTimeBudget": deterministic_budget} if deterministic_budget is not None else {}),
         },
         unsupported_constraints=problem.unsupported_constraints,
         workforce=workforce,
@@ -731,4 +987,124 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
         solve_time_sec=solve_time,
         bound=bound,
         optimality_gap=gap,
+        objective=tuple(objective_results),
+        level_reached=level_reached,
+        order_explanations=tuple(order_explanations),
+        stability=tuple(stability),
+        max_tardiness=max_tardiness,
+        late_urgent_orders=late_urgent_orders,
+        limited_moves=limited_moves,
+        absolute_shift_seconds=absolute_shift,
     )
+
+
+def _stability_explanations(problem: IndustrialProblem, states: dict[str, IndustrialOperationState]) -> list[dict]:
+    result = []
+    for operation in problem.operations:
+        references = operation.reference_segments
+        if not references:
+            continue
+        state = states[operation.id]
+        reference_start = min(segment.start for segment in references)
+        reference_end = max(segment.end for segment in references)
+        reference_slot = sorted(segment.slot_id for segment in references)[0]
+        placed = state.placed
+        proposed = [(state.first_start, state.real_end)] if placed else []
+        zone = _zone_deplacement(operation, proposed)
+        changed = not placed or state.slot_id != reference_slot or state.first_start != reference_start or state.real_end != reference_end
+        slot_changed = not placed or state.slot_id != reference_slot
+        maximum_shift = max(
+            1,
+            abs(problem.horizon - reference_start),
+            abs(reference_start),
+            abs(problem.horizon - reference_end),
+            abs(reference_end),
+        )
+        shift = abs(state.first_start - reference_start) if placed else maximum_shift
+        limited = zone == "limitee"
+        operation_penalty = int(changed and limited)
+        slot_penalty = 10 * int(slot_changed and limited)
+        shift_penalty = shift if limited else 0
+        item = {
+            "operationId": operation.id,
+            "orderId": operation.order_id,
+            "zone": zone,
+            "changed": changed,
+            "slotChanged": slot_changed,
+            "shiftSeconds": shift,
+            "operationPenalty": operation_penalty,
+            "slotPenalty": slot_penalty,
+            "shiftPenalty": shift_penalty,
+            "totalPenalty": operation_penalty + slot_penalty + shift_penalty,
+            "referenceSlotId": reference_slot,
+            "referenceStart": reference_start,
+            "referenceEnd": reference_end,
+        }
+        if placed:
+            item.update({
+                "proposedSlotId": state.slot_id,
+                "proposedStart": state.first_start,
+                "proposedEnd": state.real_end,
+            })
+        result.append(item)
+    return result
+
+
+def _order_explanations(
+    problem: IndustrialProblem,
+    states: dict[str, IndustrialOperationState],
+    unplaced: list[dict],
+    order_info: dict,
+    status_name: str,
+) -> list[dict]:
+    if not problem.orders:
+        return []
+    order_operations: dict[str, list[IndustrialOperation]] = {}
+    for operation in problem.operations:
+        order_operations.setdefault(operation.order_id, []).append(operation)
+    optimized = sorted(
+        order_operations,
+        key=lambda order_id: (
+            any(not states[operation.id].placed for operation in order_operations[order_id]),
+            min((states[operation.id].first_start for operation in order_operations[order_id] if states[operation.id].placed), default=problem.horizon),
+            order_id,
+        ),
+    )
+    ranks = {order_id: index + 1 for index, order_id in enumerate(optimized)}
+    reasons = {entry["operationId"]: entry["reasons"] for entry in unplaced}
+    result = []
+    for raw in problem.orders:
+        order_id = raw["id"]
+        operations = order_operations.get(order_id, [])
+        complete = bool(operations) and all(states[operation.id].placed for operation in operations)
+        placed_states = [states[operation.id] for operation in operations if states[operation.id].placed]
+        first_start = min((state.first_start for state in placed_states), default=None)
+        real_end = max((state.real_end for state in placed_states), default=None) if complete else None
+        effective_end = real_end if complete else problem.horizon
+        due = order_info.get(order_id, {}).get("due")
+        tardiness = max(0, effective_end - due) if due is not None else 0
+        item = dict(raw)
+        item.update({
+            "optimizedRank": ranks.get(order_id),
+            "placed": complete,
+            "tardinessSeconds": tardiness,
+        })
+        if first_start is not None:
+            item["firstStart"] = first_start
+        if real_end is not None:
+            item["realEnd"] = real_end
+        if real_end is not None and raw.get("referenceEnd") is not None:
+            item["referenceGapSeconds"] = real_end - raw["referenceEnd"]
+        order_reasons = [reason for operation in operations for reason in reasons.get(operation.id, [])]
+        if order_reasons:
+            item["activeConstraint"] = order_reasons[0]
+            item["causeType"] = "verified"
+        elif item.get("referenceGapSeconds") not in (None, 0):
+            item["activeConstraint"] = {
+                "code": "OBJECTIVE_TRADEOFF",
+                "detail": f"écart de {item['referenceGapSeconds']} s à la référence après arbitrage lexicographique",
+                "params": {"orderId": order_id, "levelReached": status_name},
+            }
+            item["causeType"] = "verified" if status_name == "OPTIMAL" else "hypothesis"
+        result.append(item)
+    return result

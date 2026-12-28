@@ -3,7 +3,7 @@ import type { Pool } from 'pg'
 import { NextRequest } from 'next/server'
 
 import type { EtapeGamme } from '@mespa/domain'
-import { PlanProjection } from '@mespa/contracts'
+import { DEFAULT_OBJECTIVE_LEVELS, DEFAULT_PRIORITY_CRITERIA, PlanProjection } from '@mespa/contracts'
 import {
   creerCalendrier,
   creerGammePubliee,
@@ -70,6 +70,12 @@ avecBase('GAM-02 · opérations réelles dans la projection web', () => {
     const { siteId, sectionId, slotId, slotSansCalendrierId, userId } = await enTransaction(pool, async client => {
       const site = await creerSite(client, `site-${crypto.randomUUID().slice(0, 8)}`)
       const sectionId = await creerSection(client, site.id, 'ATELIER-GAM-02', 'Atelier GAM-02')
+      await client.query(
+        `INSERT INTO scheduling_profile (
+           section_id, code, version, priorities, objective, frozen_until_seconds, limited_until_seconds
+         ) VALUES ($1, 'PROFIL-GAM-02', 1, $2, $3, 0, 1)`,
+        [sectionId, JSON.stringify(DEFAULT_PRIORITY_CRITERIA), JSON.stringify({ levels: DEFAULT_OBJECTIVE_LEVELS })],
+      )
       const { slotId } = await creerRessource(client, sectionId, 'M-GAM-02', 'Slot principal')
       const { slotId: slotSansCalendrierId } = await creerRessource(client, sectionId, 'M-SANS-CAL', 'Slot sans calendrier')
       const calendarId = await creerCalendrier(client, site.id, 'Calendrier GAM-02', [])
@@ -174,12 +180,6 @@ avecBase('GAM-02 · opérations réelles dans la projection web', () => {
     expect(payload.diagnostics).toEqual([])
     expect(payload.totalRemainingSeconds).toBe(39_600)
 
-    await saisirAvancementOperation(pool, liberation.operationIds[0]!, {
-      quantityConforme: 0,
-      resteAFaire: 7_200,
-      at: new Date(ORIGINE_MS),
-      motive: 'Début fictif pour le déplacement GAM-02',
-    })
     const contexteMobile = await construireContexteAvecPool(pool, sectionId, ORIGINE_MS, 24 * 3_600)
     await engagerVersionInitiale(pool, {
       sectionId,
@@ -218,6 +218,33 @@ avecBase('GAM-02 · opérations réelles dans la projection web', () => {
     })
     expect(contexteDeplacement?.contexte.operations.filter(operation => !contexteDeplacement.segmentsActifs.some(segment => segment.operationId === operation.id)))
       .toHaveLength(3)
+    await saisirAvancementOperation(pool, liberation.operationIds[0]!, {
+      quantityConforme: 0,
+      resteAFaire: 7_200,
+      at: new Date(ORIGINE_MS + 3_600_000),
+      motive: 'Encours fictif protégé PRI-02',
+    })
+    const contexteEncours = await construireContexteAvecPool(pool, sectionId, ORIGINE_MS, 24 * 3_600)
+    await expect(deplacerOperation(pool, {
+      sectionId,
+      acteurId: userId,
+      correlationId: crypto.randomUUID(),
+      cleIdempotence: crypto.randomUUID(),
+      motif: 'Translation interdite sur encours PRI-02',
+      operationId: liberation.operationIds[0]!,
+      nouveauDebut: new Date(ORIGINE_MS + 7_200_000),
+      versionAttendue: 2,
+      verrou: null,
+      contexte: contexteEncours!.contexte,
+    })).rejects.toMatchObject({
+      code: 'CONFLICT',
+      violations: expect.arrayContaining([expect.objectContaining({ code: 'LOCK_CONFLICT' })]),
+    })
+    const segmentConserve = await pool.query<{ start_at: Date }>(
+      'SELECT start_at FROM plan_segment_active WHERE section_id = $1 AND operation_id = $2',
+      [sectionId, liberation.operationIds[0]!],
+    )
+    expect(segmentConserve.rows[0]!.start_at).toEqual(new Date(ORIGINE_MS + 3_600_000))
   })
 
   it('expose la borne à 12 h des prédécesseurs terminés et conserve l’historique des OF terminés', async () => {

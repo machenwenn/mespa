@@ -32,9 +32,24 @@ export async function construireContexteSection(
   horizonSeconds: number,
   options: { includeCompleted?: boolean } = {},
 ): Promise<ContexteSection | null> {
-  const section = await client.query<{ id: string; code: string; site_id: string; timezone: string }>(
-    `SELECT sec.id, sec.code, sec.site_id, s.timezone FROM section sec
-     JOIN site s ON s.id = sec.site_id WHERE sec.id = $1`,
+  const section = await client.query<{
+    id: string
+    code: string
+    site_id: string
+    timezone: string
+    frozen_until_seconds: number | null
+    limited_until_seconds: number | null
+  }>(
+    `SELECT sec.id, sec.code, sec.site_id, s.timezone,
+       profil.frozen_until_seconds, profil.limited_until_seconds
+     FROM section sec
+     JOIN site s ON s.id = sec.site_id
+     LEFT JOIN LATERAL (
+       SELECT sp.frozen_until_seconds, sp.limited_until_seconds
+       FROM scheduling_profile sp WHERE sp.section_id = sec.id
+       ORDER BY sp.created_at DESC, sp.id DESC LIMIT 1
+     ) profil ON TRUE
+     WHERE sec.id = $1`,
     [sectionId],
   )
   const ligne = section.rows[0]
@@ -92,6 +107,13 @@ export async function construireContexteSection(
       pauseRule: operation.pauseRule,
       started: operation.operationState !== 'PENDING' || operation.startedAt !== null,
       startedSegment: segmentInitial ? { slotId: segmentInitial.slotId, start: segmentInitial.start, end: segmentInitial.end, phases: segmentInitial.phases } : undefined,
+      referenceSegments: segmentsOperation.map(segment => ({
+        operationId: segment.operationId,
+        slotId: segment.slotId,
+        start: segment.start,
+        end: segment.end,
+        phases: segment.phases,
+      })),
       locked: verrou ? { slotId: verrou.slotId, start: verrou.startSeconds, end: verrou.endSeconds } : undefined,
       dueSeconds: operation.dueAt ? (operation.dueAt.getTime() - origineUtcMs) / 1000 : undefined,
       createdSeconds: (operation.createdAt.getTime() - origineUtcMs) / 1000,
@@ -116,7 +138,9 @@ export async function construireContexteSection(
       operations,
       slots,
       workforcePools,
-      zones: ZONES_INITIALES,
+      zones: ligne.frozen_until_seconds !== null && ligne.limited_until_seconds !== null
+        ? { frozenUntilSeconds: ligne.frozen_until_seconds, limitedUntilSeconds: ligne.limited_until_seconds }
+        : ZONES_INITIALES,
       nowSeconds: 0,
     },
   }

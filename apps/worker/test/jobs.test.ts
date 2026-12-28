@@ -10,6 +10,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { Pool } from 'pg'
 
 import {
+  DEFAULT_OBJECTIVE_LEVELS,
+  DEFAULT_PRIORITY_CRITERIA,
   empreinteMetierSimulation,
   empreinteParametresSimulation,
   empreinteStockageSimulation,
@@ -91,8 +93,8 @@ function entreeSimulation(sectionId: string, suffixe = ''): SimulationInput {
         code: 'ATELIER-1',
         profileId: crypto.randomUUID(),
         profileVersion: 1,
-        priorities: [{ rank: 1, code: 'started', weight: 0 }],
-        zones: { frozenUntilSeconds: 0, limitedUntilSeconds: 0 },
+        priorities: DEFAULT_PRIORITY_CRITERIA.map(criterion => ({ ...criterion })),
+        zones: { frozenUntilSeconds: 0, limitedUntilSeconds: 1 },
       },
     ],
     workOrders: [
@@ -149,7 +151,7 @@ function entreeSimulation(sectionId: string, suffixe = ''): SimulationInput {
       seed: 0,
       threads: 1,
       timeBudgetSeconds: 30,
-      objective: { levels: [{ name: 'weightedTardiness', weight: 1 }] },
+      objective: { levels: DEFAULT_OBJECTIVE_LEVELS.map(level => ({ ...level })) },
       hypotheses: [],
     },
     engine: { solver: 'cpsat', model: 'v1', profile: 'defaut', chargeRule: 'CHG-02-rationnel-v1' },
@@ -481,7 +483,6 @@ avecBase('HUM-02 · worker persistant et solveur réel', () => {
     const reference = entree.referenceDate
     const fin = '2027-01-11T12:00:00+01:00'
     entree.horizonSeconds = 4 * 3600
-    entree.sections[0]!.priorities = []
     entree.operations = Array.from({ length: 3 }, (_, index) => ({
       ...entree.operations[0]!,
       id: crypto.randomUUID(),

@@ -11,7 +11,9 @@ import {
 import {
   calculerChargesOperations,
   ErreurCharge,
+  segmentCoveredBy,
   VERSION_REGLE_CHARGE,
+  zoneTouchee,
   type ChargeOperationResult,
 } from '@mespa/domain'
 import {
@@ -25,6 +27,8 @@ import {
   type SegmentFixeCas,
   type SlotIndustriel,
 } from '@mespa/solver-adapter'
+
+import { projeterPriorites } from './priorites.js'
 
 function secondesRelatives(iso: string, referenceMs: number): number {
   const millisecondes = Date.parse(iso) - referenceMs
@@ -140,6 +144,7 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
   const chargeParOperation = new Map<string, ChargeOperationResult>(charges.map(charge => [charge.operationId, charge]))
   const orders = new Map(entree.workOrders.map(order => [order.id, order]))
   const selectedOrderIds = new Set(entree.workOrders.filter(order => order.selected !== false).map(order => order.id))
+  const priorites = projeterPriorites(entree, chargeParOperation)
   const activeByOperation = new Map<string, NonNullable<SimulationInput['activeSegments']>>()
   for (const segment of entree.activeSegments ?? []) {
     const segments = activeByOperation.get(segment.operationId) ?? []
@@ -250,42 +255,59 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
     }
     const order = orders.get(op.orderId)!
     const lock = entree.locks.find(candidate => candidate.operationId === op.id)
-    const fixedRequired = op.started || lock !== undefined
-    let fixedSegments = fixedRequired
-      ? (activeByOperation.get(op.id) ?? []).map(segment => fixedSegment(
-          op.id,
-          op.orderId,
-          segment.slotId,
-          segment.startAt,
-          segment.endAt,
-          op.setupKey,
-          segment.phases?.setup ?? op.phaseDurations.setup,
-          undefined,
-          segment.phases,
-          op.workforceNeeds,
-        ))
-      : []
+    const zones = entree.sections.find(section => section.id === order.sectionId)?.zones
+    let referenceSegments = (activeByOperation.get(op.id) ?? []).map(segment => fixedSegment(
+      op.id,
+      op.orderId,
+      segment.slotId,
+      segment.startAt,
+      segment.endAt,
+      op.setupKey,
+      segment.phases?.setup ?? op.phaseDurations.setup,
+      undefined,
+      segment.phases,
+      op.workforceNeeds,
+    ))
+    const frozenReference = zones && referenceSegments.some(segment => zoneTouchee(segment.start, segment.end, zones) === 'gelee')
+    const fixedRequired = op.started || lock !== undefined || frozenReference === true
+    let fixedSegments = fixedRequired ? referenceSegments : []
     let invalidReason: OperationIndustrielle['invalidReason']
     if (fixedRequired && fixedSegments.length === 0) {
-      invalidReason = { code: 'LOCK_CONFLICT', detail: 'opération commencée ou verrouillée sans segment engagé à conserver' }
+      invalidReason = { code: 'LOCK_CONFLICT', detail: 'opération commencée, verrouillée ou gelée sans segment engagé à conserver' }
     } else if (fixedRequired && fixedSegments.reduce((sum, segment) => sum + segment.end - segment.start, 0) < charge.remainingSeconds) {
       invalidReason = { code: 'LOCK_CONFLICT', detail: 'segments engagés inférieurs au reste à faire validé' }
     } else if (fixedRequired && new Set(fixedSegments.map(segment => segment.slotId)).size > 1) {
       invalidReason = { code: 'LOCK_CONFLICT', detail: 'opération fixe répartie sur plusieurs slots' }
+    } else if (fixedRequired && fixedSegments.some(segment => {
+      const slot = slots.get(segment.slotId)
+      const start = op.started ? Math.max(0, segment.start) : segment.start
+      return !slot || !segmentCoveredBy({ start, end: segment.end }, slot.windows)
+    })) {
+      invalidReason = { code: 'LOCK_CONFLICT', detail: 'encours ou verrou incompatible avec une fermeture ou une maintenance' }
     }
     if (invalidReason) {
       for (const segment of fixedSegments) reservations.push({ ...segment, external: false, workforceNeeds: op.workforceNeeds })
       fixedSegments = []
+      referenceSegments = []
     }
-    const phases = phasesRestantes(charge)
+    const explicitPhases = referenceSegments.length > 0 && referenceSegments.every(segment => segment.phases !== undefined)
+      ? referenceSegments.reduce<PhaseSeconds>((total, segment) => ({
+          setup: total.setup + segment.phases!.setup,
+          startup: total.startup + segment.phases!.startup,
+          run: total.run + segment.phases!.run,
+          unallocated: total.unallocated + segment.phases!.unallocated,
+        }), { setup: 0, startup: 0, run: 0, unallocated: 0 })
+      : undefined
+    const phases = explicitPhases && explicitPhases.setup + explicitPhases.startup + explicitPhases.run + explicitPhases.unallocated === charge.remainingSeconds
+      ? explicitPhases
+      : phasesRestantes(charge)
     if (phases.unallocated > 0 && op.workforceNeeds.some(besoin => besoin.setup + besoin.startup + besoin.run > 0)) {
       throw new ErreurSimulationInput('reference-invalid', `répartition du reste et des besoins humains indémontrable pour ${op.id}`)
     }
     let release = Math.max(0, relatif(op.earliestStart))
-    const zones = entree.sections.find(section => section.id === order.sectionId)?.zones
-    if (!op.started && !lock && zones) release = Math.max(release, zones.frozenUntilSeconds)
-    const urgencyHypothesis = [...entree.parameters.hypotheses].reverse().find(hypothesis => hypothesis.kind === 'urgency' && hypothesis.workOrderId === op.orderId)
-    const baseUrgencyActive = order.urgency?.declared === true && (!order.urgency.validUntil || Date.parse(order.urgency.validUntil) > referenceMs)
+    if (!fixedRequired && zones) release = Math.max(release, zones.frozenUntilSeconds)
+    const priority = priorites.parOrder.get(op.orderId)
+    if (!priority) throw new ErreurSimulationInput('reference-invalid', `priorité absente pour l’OF ${op.orderId}`)
     const predecessors = op.predecessors.map(predecessor => ({
       operationId: predecessor.operationId,
       minDelaySeconds: predecessor.minDelaySeconds,
@@ -307,8 +329,12 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
       orderId: op.orderId,
       durationSeconds: charge.remainingSeconds,
       release,
-      due: op.deadline ? relatif(op.deadline) : null,
-      weight: urgencyHypothesis?.weight ?? (baseUrgencyActive ? order.urgency?.weight ?? 1 : 1),
+      due: order.dueDate ? relatif(order.dueDate) : null,
+      weight: priority.weight,
+      priorityClass: priority.priorityClass,
+      priorityClassRank: priority.priorityClassRank,
+      referenceSegments,
+      zones,
       interruptible: op.interruptible,
       eligibleSlotIds: [...op.eligibleSlotIds].sort(),
       phases,
@@ -362,9 +388,6 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
     .sort((a, b) => a.start - b.start || a.operationId.localeCompare(b.operationId) || a.slotId.localeCompare(b.slotId))
   const unsupported = new Set<string>()
   if (operations.some(operation => operation.phases.unallocated > 0)) unsupported.add('remaining-phase-allocation')
-  if (entree.sections.some(section => section.priorities.length > 0)) unsupported.add('priority-profile')
-  if (entree.sections.some(section => (section.zones?.limitedUntilSeconds ?? 0) > (section.zones?.frozenUntilSeconds ?? 0))) unsupported.add('limited-moves')
-  if (entree.parameters.objective.levels.some(level => level.name === 'limitedMoves')) unsupported.add('profile-objectives')
 
   return {
     format: FORMAT_INDUSTRIEL,
@@ -385,9 +408,12 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
       seed: entree.parameters.seed,
       threads: entree.parameters.threads,
       timeBudgetSeconds: entree.parameters.timeBudgetSeconds,
+      deterministicTimeBudget: entree.parameters.deterministicTimeBudget,
       objective: entree.parameters.objective,
     },
     profile: { sections: entree.sections, engine: entree.engine, sourceRevision: entree.sourceRevision },
+    orders: priorites.orders,
+    referenceObjective: priorites.referenceObjective,
     allowPartial: true,
     engagementAllowed: false,
     unsupportedConstraints: [...unsupported].sort(),

@@ -22,7 +22,7 @@ Bornes configurables par section, ordonnées strictement et versionnées. Valeur
 | Limitée | [24 h, 72 h[ | Pénaliser chaque modification, montrer son coût et demander confirmation lors de l’engagement. |
 | Libre | À partir de 72 h | Optimisation libre sous contraintes et verrous. |
 
-Appliquer la zone la plus restrictive touchée par les anciens ou nouveaux segments. Un travail commencé reste fixé même si son début est passé. Pour les créneaux libres dans la zone gelée, il est proposé d’autoriser uniquement une nouvelle affectation explicite confirmée et sans effet sur les engagements existants. Recalculer les zones à l’application. Une entrée dans le gel empêchant le changement rend le scénario obsolète.
+Appliquer la zone la plus restrictive touchée par les anciens ou nouveaux segments. Un travail commencé ou verrouillé reste fixé même si son début est passé. Pour les créneaux libres dans la zone gelée, seule la commande distincte d’affectation initiale explicite et confirmée est autorisée, après revalidation sans effet sur les engagements existants ; le solveur et la translation ordinaire n’y créent aucun segment. Le contexte web relit les zones du dernier profil et les segments actifs comme références. Recalculer les zones à l’application. Une entrée dans le gel empêchant le changement rend le scénario obsolète.
 
 Un verrou mémorise auteur, horodatage, motif, périmètre et version. Une personne habilitée peut le retirer avec audit. Un déplacement manuel sans verrou ne crée pas une immobilisation permanente. Les nouveaux calculs respectent toujours les trois zones. Une indisponibilité incompatible avec un verrou déclenche un conflit à traiter.
 

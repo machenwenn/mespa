@@ -1,7 +1,7 @@
 // Zones de stabilité et translation temporelle stricte (REQ-GANTT-003/004, cas HOR-01 et GNT-01).
 // Gelée [0, 24 h[, limitée [24 h, 72 h[, libre au-delà, mesurées depuis la référence.
 
-import type { PlanInput, PlanSegment, Violation, ZonesStabilite } from './plan.js'
+import type { PlanInput, PlanOperation, PlanSegment, Violation, ZonesStabilite } from './plan.js'
 import { segmentCoveredBy, slotWindows } from './verificateur.js'
 
 export type Zone = 'gelee' | 'limitee' | 'libre'
@@ -13,6 +13,27 @@ export function zoneTouchee(start: number, end: number, zones: ZonesStabilite): 
   if (end > 0 && start < zones.frozenUntilSeconds) return 'gelee'
   if (end > zones.frozenUntilSeconds && start < zones.limitedUntilSeconds) return 'limitee'
   return 'libre'
+}
+
+export function zoneDeplacement(
+  anciens: { start: number; end: number }[],
+  nouveaux: { start: number; end: number }[],
+  zones: ZonesStabilite,
+): Zone {
+  const touchees = [...anciens, ...nouveaux].map(segment => zoneTouchee(segment.start, segment.end, zones))
+  if (touchees.includes('gelee')) return 'gelee'
+  if (touchees.includes('limitee')) return 'limitee'
+  return 'libre'
+}
+
+export function segmentReferenceInchange(operation: PlanOperation, segment: PlanSegment): boolean {
+  return (operation.referenceSegments ?? []).some(reference =>
+    reference.slotId === segment.slotId && reference.start === segment.start && reference.end === segment.end,
+  )
+}
+
+export function operationToucheParLeGel(operation: PlanOperation, zones: ZonesStabilite): boolean {
+  return (operation.referenceSegments ?? []).some(segment => zoneTouchee(segment.start, segment.end, zones) === 'gelee')
 }
 
 /**
@@ -32,6 +53,12 @@ export function translationStricte(
   const violations: Violation[] = []
   const op = input.operations.find(o => o.id === segmentsOperation[0]?.operationId)
   const autres = input.segments.filter(s => s.operationId !== op?.id)
+  if (op?.started || op?.locked) {
+    violations.push({ code: 'LOCK_CONFLICT', operationId: op.id, detail: 'un encours ou un verrou ne peut pas être déplacé sans retrait autorisé' })
+  }
+  if (zoneDeplacement(segmentsOperation, deplaces, input.zones) === 'gelee') {
+    violations.push({ code: 'FROZEN_WINDOW', operationId: segmentsOperation[0]?.operationId, detail: 'la zone la plus restrictive des anciens et nouveaux segments est gelée' })
+  }
 
   for (const s of deplaces) {
     if (s.end <= s.start) violations.push({ code: 'SEGMENT_INVALIDE', operationId: s.operationId, detail: 'durée non positive' })
@@ -39,10 +66,6 @@ export function translationStricte(
     const windows = slotWindows(input, s.slotId)
     if (windows.length === 0 || !segmentCoveredBy(s, windows)) {
       violations.push({ code: 'CALENDAR_CAPACITY', operationId: s.operationId, slotId: s.slotId, detail: `segment [${s.start},${s.end}[ hors plages ouvertes` })
-    }
-    // Zone gelée : aucun déplacement ordinaire ; un travail commencé reste fixé.
-    if (op && !op.started && zoneTouchee(s.start, s.end, input.zones) === 'gelee' && s.start < input.zones.frozenUntilSeconds) {
-      violations.push({ code: 'FROZEN_WINDOW', operationId: s.operationId, detail: `entrée dans la zone gelée [0, ${input.zones.frozenUntilSeconds}[` })
     }
   }
   // Chevauchement avec les autres opérations du même slot.

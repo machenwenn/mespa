@@ -54,6 +54,7 @@ export interface PlanOperation {
   pauseRule?: 'AUCUNE' | 'PAUSES_EXCLUES'
   started: boolean
   startedSegment?: { slotId: string; start: number; end: number; phases?: PhaseSeconds }
+  referenceSegments?: PlanSegment[]
   locked?: { slotId?: string; start: number; end: number }
   dueSeconds?: number
   urgent?: boolean

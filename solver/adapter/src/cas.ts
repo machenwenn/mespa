@@ -100,6 +100,10 @@ export interface OperationIndustrielle {
   release: number
   due: number | null
   weight: number
+  priorityClass?: string
+  priorityClassRank?: number
+  referenceSegments?: SegmentFixeCas[]
+  zones?: { frozenUntilSeconds: number; limitedUntilSeconds: number }
   interruptible: boolean
   eligibleSlotIds: string[]
   phases: PhaseSeconds
@@ -132,6 +136,21 @@ export interface PlageEffectifCas {
   headcount: number
 }
 
+export interface OrderIndustriel {
+  id: string
+  profileId: string | null
+  profileVersion: number | null
+  score: number
+  weight: number
+  startingRank: number
+  priorityClass: string
+  priorityClassRank: number
+  criteria: Record<string, unknown>[]
+  urgency: { declared: boolean; active: boolean; expired: boolean; weight: number }
+  referenceStart?: number
+  referenceEnd?: number
+}
+
 export interface CasIndustriel {
   format: typeof FORMAT_INDUSTRIEL
   caseId: string
@@ -146,9 +165,12 @@ export interface CasIndustriel {
     seed: number
     threads: number
     timeBudgetSeconds: number
+    deterministicTimeBudget?: number
     objective: unknown
   }
   profile?: unknown
+  orders?: OrderIndustriel[]
+  referenceObjective?: Record<string, number>
   allowPartial: boolean
   engagementAllowed: boolean
   unsupportedConstraints: string[]
@@ -201,6 +223,49 @@ export interface WorkforceGroupResult {
   intervals: WorkforceIntervalResult[]
 }
 
+export interface ObjectifIndustriel {
+  name: string
+  weight: number
+  value: number | null
+  referenceValue?: number
+  class?: string
+  level?: number
+  pass?: number
+  status: 'OPTIMAL' | 'FEASIBLE' | 'INFEASIBLE' | 'UNKNOWN'
+  bound?: number
+  optimalityGap?: number
+}
+
+export interface ExplicationOrderIndustrielle extends OrderIndustriel {
+  optimizedRank?: number
+  placed?: boolean
+  firstStart?: number
+  realEnd?: number
+  referenceGapSeconds?: number
+  tardinessSeconds?: number
+  activeConstraint?: RaisonIndustrielle
+  causeType?: 'verified' | 'hypothesis'
+}
+
+export interface StabilityIndustrielle {
+  operationId: string
+  orderId: string
+  zone: 'gelee' | 'limitee' | 'libre'
+  changed: boolean
+  slotChanged: boolean
+  shiftSeconds: number
+  operationPenalty: number
+  slotPenalty: number
+  shiftPenalty: number
+  totalPenalty: number
+  referenceSlotId?: string
+  proposedSlotId?: string
+  referenceStart?: number
+  referenceEnd?: number
+  proposedStart?: number
+  proposedEnd?: number
+}
+
 export interface ResultatIndustriel {
   format: typeof FORMAT_INDUSTRIEL
   caseId: string
@@ -215,9 +280,17 @@ export interface ResultatIndustriel {
   operationStates: EtatOperationIndustrielle[]
   unplaced: { operationId: string; reasons: RaisonIndustrielle[] }[]
   workforce: WorkforceGroupResult[]
+  objective: ObjectifIndustriel[]
+  levelReached: number
+  orderExplanations: ExplicationOrderIndustrielle[]
+  stability: StabilityIndustrielle[]
   indicators: {
     incompleteOrders: number
     weightedTardinessSeconds: number
+    maxTardinessSeconds: number
+    lateUrgentOrders: number
+    limitedMoves: number
+    absoluteShiftSeconds: number
     setupSeconds: number
     makespan: number
     placedOperations: number
@@ -351,8 +424,16 @@ function chargerIndustriel(json: unknown): CasIndustriel {
     }
     entier(operation.release, `${label}.release`, 0)
     if (operation.due !== null) entier(operation.due, `${label}.due`)
-    if (typeof operation.weight !== 'number' || !Number.isFinite(operation.weight) || operation.weight <= 0) {
-      throw new Error(`poids positif requis pour ${operation.id}`)
+    entier(operation.weight, `poids de ${operation.id}`, 1)
+    if (operation.weight > 1_000_000) throw new Error(`poids borné requis pour ${operation.id}`)
+    if (operation.priorityClass !== undefined) identifier(operation.priorityClass, `classe de ${operation.id}`)
+    if (operation.priorityClassRank !== undefined) entier(operation.priorityClassRank, `rang de classe de ${operation.id}`, 0)
+    if (operation.zones !== undefined) {
+      entier(operation.zones.frozenUntilSeconds, `gel de ${operation.id}`, 0)
+      entier(operation.zones.limitedUntilSeconds, `zone limitée de ${operation.id}`, 1)
+      if (operation.zones.limitedUntilSeconds <= operation.zones.frozenUntilSeconds) {
+        throw new Error(`bornes de stabilité non ordonnées pour ${operation.id}`)
+      }
     }
     if (typeof operation.interruptible !== 'boolean' || typeof operation.started !== 'boolean' || typeof operation.fixedRequired !== 'boolean') {
       throw new Error(`drapeaux invalides pour ${operation.id}`)
@@ -388,9 +469,29 @@ function chargerIndustriel(json: unknown): CasIndustriel {
         throw new Error(`segment fixe hors ressource ou horizon pour ${operation.id}`)
       }
     }
+    for (const segment of operation.referenceSegments ?? []) {
+      segmentFixe(segment, `segment de référence de ${operation.id}`)
+      const slot = slots.get(segment.slotId)
+      if (segment.operationId !== operation.id || segment.orderId !== operation.orderId || !slot || slot.resourceId !== segment.resourceId || !operation.eligibleSlotIds.includes(segment.slotId) || segment.end > cas.horizon) {
+        throw new Error(`segment de référence incohérent pour ${operation.id}`)
+      }
+    }
     validerBesoins(operation.workforceNeeds, operation.id)
     validerPhasesFixes(operation.fixedSegments, operation.workforceNeeds, operation.id)
+    validerPhasesFixes(operation.referenceSegments ?? [], operation.workforceNeeds, operation.id)
     operations.set(operation.id, operation)
+  }
+  const operationsByOrder = new Map<string, OperationIndustrielle[]>()
+  for (const operation of operations.values()) {
+    const group = operationsByOrder.get(operation.orderId) ?? []
+    group.push(operation)
+    operationsByOrder.set(operation.orderId, group)
+  }
+  for (const [orderId, group] of operationsByOrder) {
+    const first = group[0]!
+    if (group.some(operation => operation.due !== first.due || operation.weight !== first.weight || operation.priorityClass !== first.priorityClass)) {
+      throw new Error(`critères incohérents entre opérations de ${orderId}`)
+    }
   }
   const visiter = (operationId: string, pile: Set<string>, termines: Set<string>): void => {
     if (termines.has(operationId)) return
@@ -443,6 +544,41 @@ function chargerIndustriel(json: unknown): CasIndustriel {
   entier(cas.parameters?.seed, 'parameters.seed', 0)
   entier(cas.parameters?.threads, 'parameters.threads', 1)
   entier(cas.parameters?.timeBudgetSeconds, 'parameters.timeBudgetSeconds', 1)
+  if (cas.parameters.deterministicTimeBudget !== undefined && (typeof cas.parameters.deterministicTimeBudget !== 'number' || !Number.isFinite(cas.parameters.deterministicTimeBudget) || cas.parameters.deterministicTimeBudget <= 0 || cas.parameters.deterministicTimeBudget > 3600)) {
+    throw new Error('parameters.deterministicTimeBudget invalide')
+  }
+  const objective = cas.parameters.objective as { levels?: unknown } | undefined
+  if (objective?.levels !== undefined) {
+    if (!Array.isArray(objective.levels) || objective.levels.length > 5) throw new Error('niveaux d’objectif invalides')
+    const names = new Set<string>()
+    for (const level of objective.levels) {
+      if (!level || typeof level !== 'object') throw new Error('niveau d’objectif invalide')
+      const candidate = level as { name?: unknown; weight?: unknown }
+      if (typeof candidate.name !== 'string' || !['incompleteOrders', 'weightedTardiness', 'limitedMoves', 'setupCost', 'makespan'].includes(candidate.name) || names.has(candidate.name)) {
+        throw new Error('objectifs dupliqués ou inconnus')
+      }
+      names.add(candidate.name)
+      entier(candidate.weight, `poids de ${candidate.name}`, 1)
+      if ((candidate.weight as number) > 1000) throw new Error('poids d’objectif borné requis')
+    }
+  }
+  if (cas.orders !== undefined) {
+    if (!Array.isArray(cas.orders)) throw new Error('orders invalide')
+    const orderIds = new Set<string>()
+    for (const order of cas.orders) {
+      identifier(order.id, 'orders.id')
+      if (orderIds.has(order.id)) throw new Error(`OF dupliqué ${order.id}`)
+      orderIds.add(order.id)
+      entier(order.score, `score de ${order.id}`, 0)
+      entier(order.weight, `poids de ${order.id}`, 1)
+      entier(order.startingRank, `rang de ${order.id}`, 1)
+      identifier(order.priorityClass, `classe de ${order.id}`)
+      entier(order.priorityClassRank, `rang de classe de ${order.id}`, 0)
+      if (!Array.isArray(order.criteria) || !order.urgency || typeof order.urgency.active !== 'boolean' || typeof order.urgency.expired !== 'boolean') {
+        throw new Error(`explications incomplètes pour ${order.id}`)
+      }
+    }
+  }
   if (typeof cas.allowPartial !== 'boolean' || typeof cas.engagementAllowed !== 'boolean') {
     throw new Error('allowPartial et engagementAllowed explicites requis')
   }

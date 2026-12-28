@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { Pool, PoolClient } from 'pg'
 
-import { empreinteMetierSimulation, type CreateSimulation } from '@mespa/contracts'
+import { DEFAULT_OBJECTIVE_LEVELS, DEFAULT_PRIORITY_CRITERIA, empreinteMetierSimulation, type CreateSimulation } from '@mespa/contracts'
 import type { EtapeGamme } from '@mespa/domain'
 
 import {
@@ -140,15 +140,8 @@ async function creerMonde(): Promise<Monde> {
        ) VALUES ($1, 'PROFIL-SNP', 1, $2, $3, 86400, 259200) RETURNING id`,
       [
         sectionId,
-        JSON.stringify([
-          { rank: 1, code: 'started', weight: 0 },
-          { rank: 2, code: 'locked', weight: 0 },
-          { rank: 3, code: 'urgency', weight: 10 },
-          { rank: 4, code: 'latenessRisk', weight: 5 },
-          { rank: 5, code: 'dueDate', weight: 2 },
-          { rank: 6, code: 'seniority', weight: 1 },
-        ]),
-        JSON.stringify({ levels: [{ name: 'weightedTardiness', weight: 1 }] }),
+        JSON.stringify(DEFAULT_PRIORITY_CRITERIA),
+        JSON.stringify({ levels: DEFAULT_OBJECTIVE_LEVELS }),
       ],
     )
     const calendar = await client.query<{ id: string }>(
