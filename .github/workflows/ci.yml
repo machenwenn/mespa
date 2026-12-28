@@ -103,7 +103,7 @@ jobs:
           node-version: '24'
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - run: pnpm -r --filter './packages/**' --if-present build
+      - run: pnpm -r --filter './packages/**' --filter './solver/**' --if-present build
       - run: python3 -m pip install --user -r solver/prototype/requirements.txt
       - run: pnpm --filter @mespa/solver-adapter test
         env:
@@ -163,7 +163,7 @@ jobs:
           node-version: '24'
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - run: pnpm -r --filter './packages/**' --if-present build
+      - run: pnpm -r --filter './packages/**' --filter './solver/**' --if-present build
       - run: python3 -m pip install --user -r solver/prototype/requirements.txt
       - run: node scripts/migrate.mjs up
         env:
