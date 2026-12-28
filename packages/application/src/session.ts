@@ -7,6 +7,8 @@ export interface SessionPayload {
   sub: string
   iat: number
   exp: number
+  sid?: string
+  purpose?: 'session' | 'mfa-pending'
 }
 
 function b64url(bytes: Buffer | string): string {
@@ -38,7 +40,9 @@ export function verifySession(jeton: string, secret: string, nowMs: number): Ses
   } catch {
     return null
   }
-  if (typeof corps.sub !== 'string' || typeof corps.exp !== 'number') return null
+  if (typeof corps.sub !== 'string' || typeof corps.iat !== 'number' || typeof corps.exp !== 'number') return null
+  if (corps.sid !== undefined && (typeof corps.sid !== 'string' || !corps.sid)) return null
+  if (corps.purpose !== undefined && !['session', 'mfa-pending'].includes(corps.purpose)) return null
   if (Math.floor(nowMs / 1000) >= corps.exp) return null
   return corps
 }

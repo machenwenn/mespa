@@ -31,13 +31,14 @@ import {
 
 import { projeterPriorites } from './priorites.js'
 
-function secondesRelatives(iso: string, referenceMs: number): number {
+function secondesRelatives(iso: string, referenceMs: number, arrondi: 'exact' | 'superieur' | 'inferieur' = 'exact'): number {
   const millisecondes = Date.parse(iso) - referenceMs
-  if (!Number.isFinite(millisecondes) || millisecondes % 1000 !== 0) {
-    throw new ErreurSimulationInput('invalid-input', `horodatage non entier en secondes : ${iso}`)
+  if (!Number.isFinite(millisecondes)) {
+    throw new ErreurSimulationInput('invalid-input', `horodatage invalide : ${iso}`)
   }
-  const secondes = millisecondes / 1000
-  if (!Number.isSafeInteger(secondes)) throw new ErreurSimulationInput('invalid-input', `horodatage hors capacité entière : ${iso}`)
+  const exact = millisecondes / 1000
+  const secondes = arrondi === 'superieur' ? Math.ceil(exact) : arrondi === 'inferieur' ? Math.floor(exact) : exact
+  if (!Number.isSafeInteger(secondes)) throw new ErreurSimulationInput('invalid-input', `horodatage non entier en secondes : ${iso}`)
   return secondes
 }
 
@@ -84,6 +85,8 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
   const referenceMs = Date.parse(entree.referenceDate)
   const horizon = entree.horizonSeconds
   const relatif = (iso: string) => secondesRelatives(iso, referenceMs)
+  const relatifSuperieur = (iso: string) => secondesRelatives(iso, referenceMs, 'superieur')
+  const relatifInferieur = (iso: string) => secondesRelatives(iso, referenceMs, 'inferieur')
   const charges = calculerChargesOperations({
     workOrders: entree.workOrders.map(of => ({ id: of.id, quantity: of.quantity, unit: of.unit })),
     operations: entree.operations.map(op => ({
@@ -133,11 +136,14 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
   const resourceBySlot = new Map<string, string>()
   for (const resource of entree.resources) {
     for (const slot of resource.slots) {
-      let windows = normaliserFenetres((slot.windows ?? []).map(window => ({ start: relatif(window.from), end: relatif(window.to) })), horizon)
+      let windows = normaliserFenetres((slot.windows ?? []).map(window => ({
+        start: relatifSuperieur(window.from),
+        end: relatifInferieur(window.to),
+      })), horizon)
       for (const hypothesis of entree.parameters.hypotheses) {
         if (hypothesis.resourceId !== resource.id || !hypothesis.startAt || !hypothesis.endAt) continue
-        const start = relatif(hypothesis.startAt)
-        const end = relatif(hypothesis.endAt)
+        const start = hypothesis.kind === 'breakdown' ? relatifInferieur(hypothesis.startAt) : relatifSuperieur(hypothesis.startAt)
+        const end = hypothesis.kind === 'breakdown' ? relatifSuperieur(hypothesis.endAt) : relatifInferieur(hypothesis.endAt)
         if (hypothesis.kind === 'breakdown') windows = soustraireFenetre(windows, start, end, horizon)
         if (hypothesis.kind === 'overtime') windows = normaliserFenetres([...windows, { start, end }], horizon)
       }
@@ -158,7 +164,10 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
     slots.set(commitment.slotId, {
       id: commitment.slotId,
       resourceId: commitment.resourceId,
-      windows: normaliserFenetres((commitment.windows ?? []).map(window => ({ start: relatif(window.from), end: relatif(window.to) })), horizon),
+      windows: normaliserFenetres((commitment.windows ?? []).map(window => ({
+        start: relatifSuperieur(window.from),
+        end: relatifInferieur(window.to),
+      })), horizon),
       initialSetupKey: null,
     })
     resourceBySlot.set(commitment.slotId, commitment.resourceId)
@@ -281,7 +290,7 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
     if (phases.unallocated > 0 && op.workforceNeeds.some(besoin => besoin.setup + besoin.startup + besoin.run > 0)) {
       throw new ErreurSimulationInput('reference-invalid', `répartition du reste et des besoins humains indémontrable pour ${op.id}`)
     }
-    let release = Math.max(0, relatif(op.earliestStart))
+    let release = Math.max(0, relatifSuperieur(op.earliestStart))
     if (!fixedRequired && zones) release = Math.max(release, zones.frozenUntilSeconds)
     const priority = priorites.parOrder.get(op.orderId)
     if (!priority) throw new ErreurSimulationInput('reference-invalid', `priorité absente pour l’OF ${op.orderId}`)
@@ -289,7 +298,7 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
       operationId: predecessor.operationId,
       minDelaySeconds: predecessor.minDelaySeconds,
       maxDelaySeconds: predecessor.maxDelaySeconds,
-      completedEndSeconds: predecessor.completedAt ? relatif(predecessor.completedAt) : undefined,
+      completedEndSeconds: predecessor.completedAt ? relatifSuperieur(predecessor.completedAt) : undefined,
     }))
     const knownPredecessors = new Set(predecessors.map(predecessor => predecessor.operationId))
     for (const bound of entree.externalBounds ?? []) {
@@ -298,7 +307,7 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
         operationId: bound.predecessorOperationId,
         minDelaySeconds: bound.minDelaySeconds,
         maxDelaySeconds: bound.maxDelaySeconds,
-        completedEndSeconds: bound.completedAt ? relatif(bound.completedAt) : undefined,
+        completedEndSeconds: bound.completedAt ? relatifSuperieur(bound.completedAt) : undefined,
       })
     }
     operations.push({
@@ -306,7 +315,7 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
       orderId: op.orderId,
       durationSeconds: charge.remainingSeconds,
       release,
-      due: order.dueDate ? relatif(order.dueDate) : null,
+      due: order.dueDate ? relatifInferieur(order.dueDate) : null,
       weight: priority.weight,
       priorityClass: priority.priorityClass,
       priorityClassRank: priority.priorityClassRank,
@@ -377,8 +386,8 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
     setupRules: (entree.setupRules ?? []).map(rule => ({ ...rule })).sort((a, b) => a.id.localeCompare(b.id)),
     workforcePools: entree.workforcePools.flatMap(pool => pool.windows.map(window => ({
       poolId: pool.id,
-      start: relatif(window.from),
-      end: relatif(window.to),
+      start: relatifSuperieur(window.from),
+      end: relatifInferieur(window.to),
       headcount: window.headcount,
     }))).sort((a, b) => a.poolId.localeCompare(b.poolId) || a.start - b.start || a.end - b.end),
     parameters: {

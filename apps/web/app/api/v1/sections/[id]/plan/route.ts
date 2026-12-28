@@ -17,7 +17,7 @@ interface Params {
 
 export async function GET(req: NextRequest, { params }: Params): Promise<NextResponse> {
   const correlationId = crypto.randomUUID()
-  const session = lireSession(req)
+  const session = await lireSession(req)
   if (!session) {
     return problemDetail('UNAUTHENTICATED', 'session absente ou expirée', correlationId)
   }

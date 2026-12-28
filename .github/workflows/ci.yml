@@ -10,6 +10,8 @@ jobs:
     name: lint, types, tests et build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      MESPA_SESSION_SECRET: mespa-ci-test-session-secret-0123456789-abcdefghijklmnopqrstuvwxyz
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -151,6 +153,7 @@ jobs:
         env:
           DATABASE_URL: postgres://mespa:mespa@localhost:5432/mespa
           MESPA_PYTHON: python3
+          MESPA_SESSION_SECRET: mespa-ci-test-session-secret-0123456789-abcdefghijklmnopqrstuvwxyz
           NEXT_TELEMETRY_DISABLED: 1
 
   worker:

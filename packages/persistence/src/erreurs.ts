@@ -3,6 +3,7 @@ import type { Violation } from '@mespa/domain'
 
 export type CodeErreurCommande =
   | 'NOT_FOUND'
+  | 'UNAUTHENTICATED'
   | 'FORBIDDEN'
   | 'VERSION_STALE'
   | 'REVISION_STALE'

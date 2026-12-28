@@ -178,6 +178,29 @@ describe('CHG-02 · charge transmise au solveur', () => {
     expect(chargerCas(cas).operations.find(job => job.id === OP_1)?.durationSeconds).toBe(36_000)
   })
 
+  it('projette les millisecondes sans relâcher les contraintes variables', () => {
+    const entree = entreeCharge()
+    entree.referenceDate = '2027-01-11T08:00:00.600Z'
+    entree.workOrders = [{
+      ...entree.workOrders[0]!,
+      quantity: 10,
+      dueDate: '2027-01-11T09:00:00.400Z',
+    }]
+    entree.operations = [{
+      ...entree.operations[0]!,
+      earliestStart: '2027-01-11T08:00:01.200Z',
+    }]
+    entree.resources[0]!.slots[0]!.windows = [{
+      from: '2027-01-11T08:00:00.200Z',
+      to: '2027-01-11T10:00:00.400Z',
+    }]
+
+    const cas = construireCasSolveur(SimulationInput.parse(entree))
+    expect(cas.slots[0]?.windows).toEqual([{ start: 0, end: 7199 }])
+    expect(cas.operations[0]).toMatchObject({ release: 1, due: 3599 })
+    expect(() => chargerCas(cas)).not.toThrow()
+  })
+
   it('conserve les identités et charges avec deux OF et les tableaux inversés', () => {
     const normal = entreeCharge()
     const inverse = entreeCharge()

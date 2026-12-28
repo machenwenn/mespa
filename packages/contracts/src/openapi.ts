@@ -15,6 +15,9 @@ export interface OpenApiDocument {
 
 const problemRef = '#/components/schemas/ProblemDetails'
 const security = [{ sessionCookie: [] }]
+const csrfSecurity = [{ csrfCookie: [], csrfHeader: [] }]
+const mfaSecurity = [{ mfaPendingCookie: [], csrfCookie: [], csrfHeader: [] }]
+const administrationSecurity = [{ sessionCookie: [], csrfCookie: [], csrfHeader: [] }]
 
 function jsonRef(name: string): { content: Record<string, { schema: unknown }> } {
   return { content: { 'application/json': { schema: { $ref: `#/components/schemas/${name}` } } } }
@@ -24,6 +27,141 @@ function problemResponses(...status: string[]): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const s of status) out[s] = { description: 'Erreur métier', ...{ content: { 'application/problem+json': { schema: { $ref: problemRef } } } } }
   return out
+}
+
+const uuid = { type: 'string', format: 'uuid' }
+const iso = { type: 'string', format: 'date-time' }
+const reason = { type: 'string', minLength: 1, maxLength: 1000 }
+const code = { type: 'string', minLength: 1, maxLength: 80 }
+const version = { type: 'integer', minimum: 1 }
+const nullableIso = { type: ['string', 'null'], format: 'date-time' }
+const scope = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['kind', 'refId'],
+  properties: { kind: { type: 'string', enum: ['site', 'section', 'resource'] }, refId: uuid },
+}
+
+function adminVariant(kind: string, properties: Record<string, unknown>, required: string[] = []) {
+  return {
+    type: 'object',
+    additionalProperties: false,
+    required: ['schemaVersion', 'kind', 'reason', ...required],
+    properties: {
+      schemaVersion: { const: 1 },
+      kind: { const: kind },
+      reason,
+      ...properties,
+    },
+  }
+}
+
+const adminCommandSchema = {
+  oneOf: [
+    adminVariant('site.create', { code, timezone: { type: 'string', minLength: 1, maxLength: 64 } }, ['code', 'timezone']),
+    adminVariant('section.create', { siteId: uuid, code, name: { type: 'string', minLength: 1, maxLength: 200 } }, ['siteId', 'code', 'name']),
+    adminVariant('resource.create', {
+      sectionId: uuid,
+      code,
+      resourceKind: { type: 'string', enum: ['machine', 'poste'] },
+      slots: { type: 'array', minItems: 1, maxItems: 16, items: { type: 'object' } },
+    }, ['sectionId', 'code', 'resourceKind', 'slots']),
+    adminVariant('resource.update', {
+      resourceId: uuid,
+      expectedVersion: version,
+      code,
+      disabledAt: nullableIso,
+      validFrom: nullableIso,
+      validTo: nullableIso,
+    }, ['resourceId', 'expectedVersion', 'code']),
+    adminVariant('resource-group.create', {
+      sectionId: uuid,
+      code,
+      slotIds: { type: 'array', minItems: 1, maxItems: 64, uniqueItems: true, items: uuid },
+    }, ['sectionId', 'code', 'slotIds']),
+    adminVariant('calendar.create', {
+      siteId: uuid,
+      label: { type: 'string', minLength: 1, maxLength: 200 },
+      cycles: { type: 'array', minItems: 1, maxItems: 16, items: { type: 'object' } },
+      exceptions: { type: 'array', maxItems: 100, items: { type: 'object' } },
+    }, ['siteId', 'label', 'cycles']),
+    adminVariant('calendar.assign', {
+      calendarId: uuid,
+      cycleId: uuid,
+      resourceId: uuid,
+      poolId: uuid,
+      fromAt: iso,
+      toAt: iso,
+    }, ['calendarId', 'cycleId', 'fromAt', 'toAt']),
+    adminVariant('calendar.exception', {
+      calendarId: uuid,
+      exception: { type: 'object' },
+    }, ['calendarId', 'exception']),
+    adminVariant('workforce.create', {
+      sectionId: uuid,
+      code,
+      windows: { type: 'array', minItems: 1, maxItems: 500, items: { type: 'object' } },
+    }, ['sectionId', 'code', 'windows']),
+    adminVariant('routing.draft', {
+      siteId: uuid,
+      articleCode: code,
+      unit: { type: 'string', minLength: 1, maxLength: 40 },
+      revisionCode: code,
+      revisionVersion: version,
+      routingCode: code,
+      routingVersion: version,
+      validFrom: iso,
+      validTo: iso,
+      steps: { type: 'array', minItems: 1, maxItems: 100, items: { $ref: '#/components/schemas/RoutingStepInput' } },
+    }, ['siteId', 'articleCode', 'unit', 'revisionCode', 'revisionVersion', 'routingCode', 'routingVersion', 'steps']),
+    adminVariant('routing.publish', { routingId: uuid, expectedVersion: version }, ['routingId', 'expectedVersion']),
+    adminVariant('work-order.create', {
+      sectionId: uuid,
+      articleRevisionId: uuid,
+      quantity: { type: 'number', exclusiveMinimum: 0 },
+      unit: { type: 'string', minLength: 1, maxLength: 40 },
+      dueAt: iso,
+      externalRef: { type: 'object' },
+      urgency: { type: 'object' },
+    }, ['sectionId', 'articleRevisionId', 'quantity', 'unit']),
+    adminVariant('work-order.release', {
+      workOrderId: uuid,
+      expectedVersion: version,
+      confirmation: { const: true },
+    }, ['workOrderId', 'expectedVersion', 'confirmation']),
+    adminVariant('work-order.progress', {
+      operationId: uuid,
+      expectedVersion: version,
+      quantityConforme: { type: 'number', minimum: 0 },
+      resteAFaire: { type: 'integer', minimum: 0 },
+      at: iso,
+      completedPhases: { type: 'array', maxItems: 3, uniqueItems: true, items: { type: 'string', enum: ['setup', 'startup', 'run'] } },
+      occupied: { type: 'boolean' },
+      occupancyCertain: { type: 'boolean' },
+      workStartedAt: iso,
+    }, ['operationId', 'expectedVersion', 'quantityConforme', 'at']),
+    adminVariant('user.create', {
+      email: { type: 'string', format: 'email' },
+      displayName: { type: 'string', minLength: 1, maxLength: 200 },
+      password: { type: 'string', minLength: 12, maxLength: 128 },
+      roleCode: { type: 'string', enum: ['admin', 'ordonnanceur', 'superviseur', 'lecteur'] },
+      scope,
+    }, ['email', 'displayName', 'password', 'roleCode', 'scope']),
+    adminVariant('user.role.grant', {
+      userId: uuid,
+      expectedVersion: version,
+      roleCode: { type: 'string', enum: ['admin', 'ordonnanceur', 'superviseur', 'lecteur'] },
+      scope,
+    }, ['userId', 'expectedVersion', 'roleCode', 'scope']),
+    adminVariant('user.role.revoke', {
+      userId: uuid,
+      expectedVersion: version,
+      roleCode: { type: 'string', enum: ['admin', 'ordonnanceur', 'superviseur', 'lecteur'] },
+      scope,
+    }, ['userId', 'expectedVersion', 'roleCode', 'scope']),
+    adminVariant('user.disable', { userId: uuid, expectedVersion: version, disabled: { type: 'boolean' } }, ['userId', 'expectedVersion', 'disabled']),
+    adminVariant('user.mfa.reset', { userId: uuid, expectedVersion: version }, ['userId', 'expectedVersion']),
+  ],
 }
 
 export function buildOpenApi(): OpenApiDocument {
@@ -36,6 +174,70 @@ export function buildOpenApi(): OpenApiDocument {
         'Contrat REST du premier jalon MESPA. UUID, horodatages ISO 8601 avec décalage, durées entières en secondes. Le périmètre envoyé par le client n’est jamais pris pour acquis.',
     },
     paths: {
+      '/api/v1/auth/csrf': {
+        get: {
+          summary: 'Émettre le jeton CSRF en double soumission',
+          security: [],
+          responses: { 200: { description: 'Jeton CSRF et cookie associé', ...jsonRef('CsrfToken') } },
+        },
+      },
+      '/api/v1/auth/bootstrap': {
+        post: {
+          summary: 'Amorcer une seule fois le premier administrateur global',
+          security: csrfSecurity,
+          requestBody: jsonRef('BootstrapLocal'),
+          responses: { 201: { description: 'Enrôlement MFA requis' }, ...problemResponses('403', '409', '422') },
+        },
+      },
+      '/api/v1/auth/login': {
+        post: {
+          summary: 'Authentifier un compte local avec Argon2id et TOTP',
+          security: csrfSecurity,
+          requestBody: jsonRef('LoginLocal'),
+          responses: { 200: { description: 'Session ou enrôlement MFA requis' }, ...problemResponses('401', '403', '422') },
+        },
+      },
+      '/api/v1/auth/mfa': {
+        post: {
+          summary: 'Terminer l’enrôlement TOTP avec le cookie MFA pendant',
+          security: mfaSecurity,
+          requestBody: jsonRef('MfaEnrollment'),
+          responses: { 200: { description: 'Session authentifiée' }, ...problemResponses('401', '403', '422') },
+        },
+      },
+      '/api/v1/auth/logout': {
+        post: {
+          summary: 'Révoquer la session courante',
+          security: administrationSecurity,
+          requestBody: jsonRef('LogoutLocal'),
+          responses: { 200: { description: 'Session révoquée' }, ...problemResponses('403', '422') },
+        },
+      },
+      '/api/v1/administration/commands': {
+        post: {
+          summary: 'Exécuter une commande d’administration scopée, versionnée et idempotente',
+          security: administrationSecurity,
+          parameters: [{ name: 'Idempotency-Key', in: 'header', required: true, schema: { type: 'string', format: 'uuid' } }],
+          requestBody: jsonRef('AdminCommand'),
+          responses: { 200: { description: 'Effet persisté, audité et reçu idempotent' }, ...problemResponses('401', '403', '404', '409', '412', '422', '428') },
+        },
+      },
+      '/api/v1/administration/calendar-preview': {
+        post: {
+          summary: 'Aperçu journalier OUVERT, FERME, ZERO et INCONNU sans mutation',
+          security: administrationSecurity,
+          requestBody: jsonRef('CalendarPreviewQuery'),
+          responses: { 200: { description: 'Intervalles en UTC et fuseau du site' }, ...problemResponses('401', '403', '404', '422') },
+        },
+      },
+      '/api/v1/administration/release-preview': {
+        post: {
+          summary: 'Calculer la libération depuis la gamme serveur sans la figer',
+          security: administrationSecurity,
+          requestBody: jsonRef('ReleasePreviewQuery'),
+          responses: { 200: { description: 'Charge détaillée calculée par le serveur' }, ...problemResponses('401', '403', '404', '409', '422') },
+        },
+      },
       '/api/v1/work-orders': {
         post: {
           summary: 'Créer un ordre de fabrication',
@@ -212,6 +414,95 @@ export function buildOpenApi(): OpenApiDocument {
             instance: { type: 'string' },
             correlationId: { type: 'string', format: 'uuid' },
             params: { type: 'object', additionalProperties: true },
+          },
+        },
+        CsrfToken: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['schemaVersion', 'token'],
+          properties: { schemaVersion: { const: 1 }, token: { type: 'string', minLength: 32 } },
+        },
+        BootstrapLocal: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['schemaVersion', 'email', 'displayName', 'password', 'siteCode', 'timezone'],
+          properties: {
+            schemaVersion: { const: 1 },
+            email: { type: 'string', format: 'email' },
+            displayName: { type: 'string', minLength: 1, maxLength: 200 },
+            password: { type: 'string', minLength: 12, maxLength: 128 },
+            siteCode: code,
+            timezone: { type: 'string', minLength: 1, maxLength: 64 },
+          },
+        },
+        LoginLocal: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['schemaVersion', 'email', 'password'],
+          properties: {
+            schemaVersion: { const: 1 },
+            email: { type: 'string', format: 'email' },
+            password: { type: 'string', minLength: 12, maxLength: 128 },
+            totpCode: { type: 'string', pattern: '^[0-9]{6}$' },
+          },
+        },
+        MfaEnrollment: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['schemaVersion', 'code'],
+          properties: { schemaVersion: { const: 1 }, code: { type: 'string', pattern: '^[0-9]{6}$' } },
+        },
+        LogoutLocal: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['schemaVersion'],
+          properties: { schemaVersion: { const: 1 } },
+        },
+        AdminCommand: adminCommandSchema,
+        CalendarPreviewQuery: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['schemaVersion', 'sectionId', 'resourceId', 'poolId', 'date'],
+          properties: {
+            schemaVersion: { const: 1 },
+            sectionId: uuid,
+            resourceId: uuid,
+            poolId: uuid,
+            date: { type: 'string', pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' },
+          },
+        },
+        ReleasePreviewQuery: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['schemaVersion', 'workOrderId'],
+          properties: { schemaVersion: { const: 1 }, workOrderId: uuid },
+        },
+        RoutingStepInput: {
+          type: 'object',
+          additionalProperties: false,
+          required: [
+            'code', 'position', 'quantityReference', 'quantityUnit', 'rawTimeSeconds', 'rawTimeUnit',
+            'setupSeconds', 'startupSeconds', 'efficiencyRatio', 'efficiencyUnit', 'interruptible',
+            'pauseRule', 'slotIds',
+          ],
+          properties: {
+            code,
+            position: version,
+            quantityReference: { type: 'number', exclusiveMinimum: 0 },
+            quantityUnit: { type: 'string', minLength: 1, maxLength: 40 },
+            rawTimeSeconds: { type: 'integer', minimum: 0 },
+            rawTimeUnit: { const: 'second' },
+            setupSeconds: { type: 'integer', minimum: 0 },
+            startupSeconds: { type: 'integer', minimum: 0 },
+            efficiencyRatio: { type: 'number', exclusiveMinimum: 0 },
+            efficiencyUnit: { const: 'ratio' },
+            interruptible: { type: 'boolean' },
+            pauseRule: { type: 'string', enum: ['AUCUNE', 'PAUSES_EXCLUES'] },
+            setupKey: { type: 'string', minLength: 1, maxLength: 80 },
+            slotIds: { type: 'array', maxItems: 32, uniqueItems: true, items: uuid },
+            groupIds: { type: 'array', maxItems: 32, uniqueItems: true, items: uuid },
+            workforce: { type: 'array', maxItems: 32, items: { type: 'object' } },
+            predecessors: { type: 'array', maxItems: 32, items: { type: 'object' } },
           },
         },
         CreateWorkOrder: { type: 'object' },
@@ -526,6 +817,9 @@ export function buildOpenApi(): OpenApiDocument {
       },
       securitySchemes: {
         sessionCookie: { type: 'apiKey', in: 'cookie', name: 'mespa_session' },
+        mfaPendingCookie: { type: 'apiKey', in: 'cookie', name: 'mespa_mfa_pending' },
+        csrfCookie: { type: 'apiKey', in: 'cookie', name: 'mespa_csrf' },
+        csrfHeader: { type: 'apiKey', in: 'header', name: 'x-mespa-csrf' },
       },
     },
   }

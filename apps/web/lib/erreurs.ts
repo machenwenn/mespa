@@ -69,7 +69,9 @@ export function erreurVersProblem(erreur: unknown, correlationId: string): NextR
     })
   }
   if (erreur instanceof ErreurGamme) {
-    return problemDetail('CONFLICT', erreur.message, correlationId, { diagnostics: erreur.diagnostics })
+    return problemDetail(erreur.diagnostics.length > 0 ? 'INVALID_CONTENT' : 'CONFLICT', erreur.message, correlationId, {
+      diagnostics: erreur.diagnostics,
+    })
   }
   if (erreur instanceof ErreurSimulationInput) {
     return problemDetail(erreur.code === 'snapshot-version-stale' ? 'VERSION_STALE' : 'INVALID_CONTENT', erreur.message, correlationId)
@@ -77,6 +79,5 @@ export function erreurVersProblem(erreur: unknown, correlationId: string): NextR
   if (erreur instanceof ErreurCharge || (erreur instanceof Error && erreur.name === 'ZodError')) {
     return problemDetail('INVALID_CONTENT', erreur.message, correlationId)
   }
-  const message = erreur instanceof Error ? erreur.message : 'erreur interne'
-  return problemDetail('INTERNAL', message, correlationId)
+  return problemDetail('INTERNAL', 'erreur interne', correlationId)
 }

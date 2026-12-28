@@ -29,6 +29,7 @@ export interface EtapeGamme {
   pauseRule: 'AUCUNE' | 'PAUSES_EXCLUES'
   setupKey?: string
   slotIds: string[]
+  groupIds?: string[]
   workforce: BesoinEffectifGamme[]
   predecessors: PredecesseurGamme[]
 }
@@ -43,6 +44,7 @@ export interface DefinitionGamme {
 export interface DiagnosticGamme {
   code:
     | 'STEP_INCOMPLETE'
+    | 'GAMME_ABSENTE'
     | 'DUPLICATE_STEP'
     | 'UNIT_UNKNOWN'
     | 'INTERVAL_INVALID'
@@ -71,8 +73,11 @@ export function validerDefinitionGamme(definition: DefinitionGamme): DiagnosticG
   const codes = new Set<string>()
   const positions = new Set<number>()
   for (const step of definition.steps) {
-    if (!step.code.trim() || !Number.isInteger(step.position) || step.position <= 0 || step.slotIds.length === 0) {
-      ajouter('STEP_INCOMPLETE', 'code, position positive et au moins un slot sont obligatoires', step.code)
+    if (!step.code.trim() || !Number.isInteger(step.position) || step.position <= 0 || step.slotIds.length + (step.groupIds?.length ?? 0) === 0) {
+      ajouter('STEP_INCOMPLETE', 'code, position positive et au moins un slot ou groupe sont obligatoires', step.code)
+    }
+    if (new Set(step.groupIds ?? []).size !== (step.groupIds?.length ?? 0)) {
+      ajouter('STEP_INCOMPLETE', 'les groupes d’alternatives ne doivent pas être dupliqués', step.code)
     }
     if (codes.has(step.code) || positions.has(step.position)) {
       ajouter('DUPLICATE_STEP', 'code et position doivent être uniques dans la gamme', step.code)
@@ -125,19 +130,29 @@ export function validerDefinitionGamme(definition: DefinitionGamme): DiagnosticG
 
   const etat = new Map<string, 'gris' | 'noir'>()
   const parCode = new Map(definition.steps.map(step => [step.code, step]))
+  const pile: string[] = []
+  let cheminCycle: string[] = []
   const visite = (code: string): boolean => {
     if (etat.get(code) === 'noir') return true
     if (etat.get(code) === 'gris') return false
     etat.set(code, 'gris')
+    pile.push(code)
     for (const predecesseur of parCode.get(code)?.predecessors ?? []) {
+      if (etat.get(predecesseur.code) === 'gris') {
+        const debut = pile.indexOf(predecesseur.code)
+        cheminCycle = [...pile.slice(debut), predecesseur.code]
+        return false
+      }
       if (parCode.has(predecesseur.code) && !visite(predecesseur.code)) return false
     }
+    pile.pop()
     etat.set(code, 'noir')
     return true
   }
   for (const code of codes) {
     if (!visite(code)) {
-      ajouter('CYCLE_DETECTED', `cycle de précédence impliquant ${code}`, code)
+      const chemin = cheminCycle.length > 0 ? cheminCycle.join(' → ') : code
+      ajouter('CYCLE_DETECTED', `cycle de précédence : ${chemin}`, code)
       break
     }
   }

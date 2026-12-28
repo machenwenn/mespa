@@ -1,7 +1,7 @@
 // Autorisations par rôle et portée, avec refus par défaut (ADR 0010, SEC-01).
 // Fonctions pures : aucune lecture base ici, les requêtes sont des entrées explicites.
 
-export type ScopeKind = 'site' | 'section' | 'resource'
+export type ScopeKind = 'global' | 'site' | 'section' | 'resource'
 
 export interface ScopeRef {
   kind: ScopeKind
@@ -33,6 +33,8 @@ export type AuthorizationResult =
 
 /** Une portée accordée couvre la portée demandée si elle est égale ou parente. */
 export function scopeCovers(grant: ScopeRef, asked: ScopeRef, parents: ScopeParents): boolean {
+  if (grant.kind === 'global') return true
+  if (asked.kind === 'global') return false
   let courante: ScopeRef | null = asked
   while (courante) {
     if (courante.kind === grant.kind && courante.refId === grant.refId) return true

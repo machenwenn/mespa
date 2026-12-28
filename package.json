@@ -15,6 +15,8 @@
     "dev": "pnpm -r --parallel --if-present dev",
     "check": "node scripts/check.mjs",
     "recette": "node --test scripts/recette.test.mjs scripts/gen-01.test.mjs",
+    "test:recovery": "pnpm -r --filter './packages/**' --if-present build && node --test scripts/recovery.test.mjs",
+    "test:migration": "node --test scripts/mes-026-migration.test.mjs",
     "db:migrate": "node scripts/migrate.mjs up",
     "db:rollback": "node scripts/migrate.mjs down",
     "db:status": "node scripts/migrate.mjs status",

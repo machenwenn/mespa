@@ -10,6 +10,7 @@ import {
   creerPool,
   creerRessource,
   creerSection,
+  creerSessionAuth,
   creerSite,
   enTransaction,
   libererOF,
@@ -20,12 +21,13 @@ import { traiterProchainJob } from '../apps/worker/dist/jobs.js'
 
 const ROOT = new URL('..', import.meta.url).pathname
 const PORT = 3100
+const SESSION_SECRET = 'secret-de-test-snp-02-0123456789-abcdefghijklmnopqrstuvwxyz'
 
 async function attendreServeur(logs) {
   for (let tentative = 0; tentative < 120; tentative += 1) {
     let disponible = false
     try {
-      const response = await fetch(`http://127.0.0.1:${PORT}/api/health`)
+      const response = await fetch(`http://localhost:${PORT}/api/health`)
       disponible = response.ok
     } catch {
       disponible = false
@@ -37,7 +39,7 @@ async function attendreServeur(logs) {
 }
 
 async function creerMonde(pool) {
-  const reference = new Date()
+  const reference = new Date(Math.floor(Date.now() / 1000) * 1000)
   const base = await enTransaction(pool, async client => {
     const site = await creerSite(client, `site-${crypto.randomUUID().slice(0, 8)}`, 'Europe/Paris')
     const sectionId = await creerSection(client, site.id, 'SNP-E2E', 'Atelier HTTP worker')
@@ -148,11 +150,26 @@ test('SNP-02 · POST HTTP puis job lu par le worker et CP-SAT réels', { timeout
   await pool.query('TRUNCATE simulation_input CASCADE')
   await pool.query('DELETE FROM command_receipt')
   const monde = await creerMonde(pool)
+  const cle = crypto.randomUUID()
+  const session = await creerSessionAuth(pool, {
+    userId: monde.userId,
+    secret: SESSION_SECRET,
+    purpose: 'session',
+    ttlSeconds: 3600,
+  })
+  const csrf = crypto.randomUUID()
+  const headers = {
+    'content-type': 'application/json',
+    cookie: `mespa_session=${session.token}; mespa_csrf=${csrf}`,
+    'x-mespa-csrf': csrf,
+    origin: `http://localhost:${PORT}`,
+    'idempotency-key': cle,
+  }
   serveur = spawn('corepack', [
     'pnpm', '--filter', '@mespa/web', 'exec', 'next', 'dev', '--hostname', '127.0.0.1', '--port', String(PORT),
   ], {
     cwd: ROOT,
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' },
+    env: { ...process.env, MESPA_SESSION_SECRET: SESSION_SECRET, NEXT_TELEMETRY_DISABLED: '1' },
     detached: true,
     stdio: ['ignore', 'pipe', 'pipe'],
   })
@@ -160,14 +177,9 @@ test('SNP-02 · POST HTTP puis job lu par le worker et CP-SAT réels', { timeout
   serveur.stderr.on('data', data => { sortie += data.toString() })
   await attendreServeur(() => sortie)
 
-  const cle = crypto.randomUUID()
-  const response = await fetch(`http://127.0.0.1:${PORT}/api/v1/simulations`, {
+  const response = await fetch(`http://localhost:${PORT}/api/v1/simulations`, {
     method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'x-mespa-user': monde.userId,
-      'idempotency-key': cle,
-    },
+    headers,
     body: JSON.stringify({
       schemaVersion: 1,
       sectionId: monde.sectionId,
@@ -199,7 +211,8 @@ test('SNP-02 · POST HTTP puis job lu par le worker et CP-SAT réels', { timeout
     budgetSeconds: 5,
     pythonPath: process.env.MESPA_PYTHON,
   })
-  assertStrict.deepEqual(issue, { jobId: accepted.jobId, issue: 'succeeded' })
+  const job = await pool.query('SELECT last_error FROM job WHERE id = $1', [accepted.jobId])
+  assertStrict.deepEqual(issue, { jobId: accepted.jobId, issue: 'succeeded' }, job.rows[0]?.last_error)
   const resultat = await enTransaction(pool, client => lireResultatSimulation(client, accepted.simulationId))
   assertStrict.ok(resultat)
   assertStrict.equal(resultat.payload.verified, true)
@@ -208,15 +221,12 @@ test('SNP-02 · POST HTTP puis job lu par le worker et CP-SAT réels', { timeout
   assertStrict.equal(resultat.payload.segments[0].operationId, monde.operationId)
   assertStrict.equal(resultat.payload.segments[0].slotId, monde.slotId)
   assertStrict.equal(resultat.payload.segments[0].end - resultat.payload.segments[0].start, 3600)
-  assertStrict.equal(resultat.payload.engageable, false)
+  assertStrict.equal(resultat.payload.verificationScope, 'original-snapshot')
+  assertStrict.equal(resultat.payload.engageable, true)
 
-  const rejou = await fetch(`http://127.0.0.1:${PORT}/api/v1/simulations`, {
+  const rejou = await fetch(`http://localhost:${PORT}/api/v1/simulations`, {
     method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'x-mespa-user': monde.userId,
-      'idempotency-key': cle,
-    },
+    headers,
     body: JSON.stringify({
       schemaVersion: 1,
       sectionId: monde.sectionId,

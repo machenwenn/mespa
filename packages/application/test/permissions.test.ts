@@ -37,6 +37,13 @@ describe('portées', () => {
     expect(scopeCovers(RESSOURCE, SECTION, parents)).toBe(false)
     expect(scopeCovers(RESSOURCE, RESSOURCE, parents)).toBe(true)
   })
+
+  it('seule une affectation globale explicite couvre toutes les portées locales', () => {
+    const global = { kind: 'global', refId: '00000000-0000-0000-0000-000000000000' } as ScopeRef
+    expect(scopeCovers(global, SECTION, parents)).toBe(true)
+    expect(scopeCovers(global, RESSOURCE, parents)).toBe(true)
+    expect(scopeCovers(SITE, global, parents)).toBe(false)
+  })
 })
 
 describe('autorisation', () => {

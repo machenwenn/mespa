@@ -24,6 +24,7 @@ import { POST as appliquerSimulationHttp } from '../app/api/v1/simulations/[id]/
 import { POST as previsualiserSimulation } from '../app/api/v1/simulations/[id]/preview/route'
 import { GET as listerProfilsHttp, POST as publierProfilHttp } from '../app/api/v1/sections/[id]/profiles/route'
 import { POST as apercevoirProfilHttp } from '../app/api/v1/sections/[id]/profiles/preview/route'
+import { headersSession } from './session-helper'
 
 vi.mock('../lib/db', () => ({ getPool: () => pool }))
 
@@ -74,11 +75,10 @@ avecBase('SNP-02 · autorité serveur de la création de simulation', () => {
 
     const response = await creerSimulation(new NextRequest('http://mespa.invalid/api/v1/simulations', {
       method: 'POST',
-      headers: {
+      headers: await headersSession(pool, userId, {
         'content-type': 'application/json',
-        'x-mespa-user': userId,
         'idempotency-key': crypto.randomUUID(),
-      },
+      }),
       body: JSON.stringify({
         schemaVersion: 1,
         sectionId,
@@ -209,14 +209,13 @@ async function creerMondeHttp(): Promise<MondeHttp> {
   }
 }
 
-function requeteCreation(monde: MondeHttp, cle: string, label = 'Simulation HTTP') {
+async function requeteCreation(monde: MondeHttp, cle: string, label = 'Simulation HTTP') {
   return new NextRequest('http://mespa.invalid/api/v1/simulations', {
     method: 'POST',
-    headers: {
+    headers: await headersSession(pool, monde.userId, {
       'content-type': 'application/json',
-      'x-mespa-user': monde.userId,
       'idempotency-key': cle,
-    },
+    }),
     body: JSON.stringify({
       schemaVersion: 1,
       sectionId: monde.sectionId,
@@ -233,7 +232,7 @@ avecBase('SNP-02 · parcours HTTP positif et contrats consommateurs', () => {
   it('crée depuis la gamme persistée, rejeu à l’identique et refuse les segments client', async () => {
     const monde = await creerMondeHttp()
     const cle = crypto.randomUUID()
-    const response = await creerSimulation(requeteCreation(monde, cle))
+    const response = await creerSimulation(await requeteCreation(monde, cle))
     expect(response.status).toBe(202)
     const accepted = SimulationAccepted.parse(await response.json())
     const entree = await enTransaction(pool, client => lireEntreeSimulation(client, accepted.inputId!))
@@ -242,15 +241,15 @@ avecBase('SNP-02 · parcours HTTP positif et contrats consommateurs', () => {
     expect(input.operations[0]!.calculatedRemainingSeconds).toBe(3600)
     expect(input.workOrders[0]!.id).toBe(monde.orderId)
 
-    const rejeu = await creerSimulation(requeteCreation(monde, cle))
+    const rejeu = await creerSimulation(await requeteCreation(monde, cle))
     expect(rejeu.status).toBe(202)
     expect(await rejeu.json()).toEqual(accepted)
-    const conflit = await creerSimulation(requeteCreation(monde, cle, 'Contenu différent'))
+    const conflit = await creerSimulation(await requeteCreation(monde, cle, 'Contenu différent'))
     expect(conflit.status).toBe(409)
 
     const preview = await previsualiserSimulation(new NextRequest(`http://mespa.invalid/api/v1/simulations/${accepted.simulationId}/preview`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-mespa-user': monde.userId },
+      headers: await headersSession(pool, monde.userId, { 'content-type': 'application/json' }),
       body: JSON.stringify({ schemaVersion: 1, workOrderIds: [monde.orderId], segmentsProposes: [] }),
     }), { params: Promise.resolve({ id: accepted.simulationId }) })
     expect(preview.status).toBe(422)
@@ -315,7 +314,7 @@ avecBase('VER-02 · preuve HTTP et refus sans mutation', () => {
         contexte,
       })
 
-      const creation = await creerSimulation(requeteCreation(monde, crypto.randomUUID(), 'Simulation VER-02 HTTP'))
+      const creation = await creerSimulation(await requeteCreation(monde, crypto.randomUUID(), 'Simulation VER-02 HTTP'))
       expect(creation.status).toBe(202)
       const accepted = SimulationAccepted.parse(await creation.json())
       const issue = await traiterProchainJob(pool, 'worker-http-ver-02', {
@@ -327,7 +326,7 @@ avecBase('VER-02 · preuve HTTP et refus sans mutation', () => {
 
       const params = { params: Promise.resolve({ id: accepted.simulationId }) }
       const lecture = await lireSimulationHttp(new NextRequest(`http://mespa.invalid/api/v1/simulations/${accepted.simulationId}`, {
-        headers: { 'x-mespa-user': monde.userId },
+        headers: await headersSession(pool, monde.userId),
       }), params)
       expect(lecture.status).toBe(200)
       const vue = await lecture.json()
@@ -343,12 +342,12 @@ avecBase('VER-02 · preuve HTTP et refus sans mutation', () => {
       expect(vue.resultat.payload.verificationScope).toBe('original-snapshot')
 
       const previewBody = JSON.stringify({ schemaVersion: 1, workOrderIds: [monde.orderId] })
-      const previewRequest = () => new NextRequest(`http://mespa.invalid/api/v1/simulations/${accepted.simulationId}/preview`, {
+      const previewRequest = async () => new NextRequest(`http://mespa.invalid/api/v1/simulations/${accepted.simulationId}/preview`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-mespa-user': monde.userId },
+        headers: await headersSession(pool, monde.userId, { 'content-type': 'application/json' }),
         body: previewBody,
       })
-      const preview = await previsualiserSimulation(previewRequest(), params)
+      const preview = await previsualiserSimulation(await previewRequest(), params)
       expect(preview.status).toBe(200)
       const previewToken = (await preview.json()).previewToken as string
       expect(previewToken).toBeTruthy()
@@ -359,16 +358,15 @@ avecBase('VER-02 · preuve HTTP et refus sans mutation', () => {
          WHERE simulation_id = $1`,
         [accepted.simulationId, crypto.randomUUID()],
       )
-      const previewAlteree = await previsualiserSimulation(previewRequest(), params)
+      const previewAlteree = await previsualiserSimulation(await previewRequest(), params)
       expect(previewAlteree.status).toBe(409)
       const application = await appliquerSimulationHttp(new NextRequest(`http://mespa.invalid/api/v1/simulations/${accepted.simulationId}/apply`, {
         method: 'POST',
-        headers: {
+        headers: await headersSession(pool, monde.userId, {
           'content-type': 'application/json',
-          'x-mespa-user': monde.userId,
           'idempotency-key': crypto.randomUUID(),
           'if-match': '"plan-1"',
-        },
+        }),
         body: JSON.stringify({
           schemaVersion: 1,
           workOrderIds: [monde.orderId],
@@ -407,14 +405,13 @@ avecBase('VER-02 · preuve HTTP et refus sans mutation', () => {
   }, 30_000)
 })
 
-function requeteProfil(monde: MondeHttp, method: string, body?: unknown, key?: string) {
+async function requeteProfil(monde: MondeHttp, method: string, body?: unknown, key?: string) {
   return new NextRequest(`http://mespa.invalid/api/v1/sections/${monde.sectionId}/profiles`, {
     method,
-    headers: {
+    headers: await headersSession(pool, monde.userId, {
       'content-type': 'application/json',
-      'x-mespa-user': monde.userId,
       ...(key ? { 'idempotency-key': key } : {}),
-    },
+    }),
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })
 }
@@ -464,7 +461,7 @@ avecBase('PRI-02 · publication HTTP, droits et rejeu', () => {
   it('refuse sans droit puis publie une version immuable sans réécriture', async () => {
     const monde = await creerMondeHttp()
     const params = { params: Promise.resolve({ id: monde.sectionId }) }
-    const initialList = await listerProfilsHttp(requeteProfil(monde, 'GET'), params)
+    const initialList = await listerProfilsHttp(await requeteProfil(monde, 'GET'), params)
     expect(initialList.status).toBe(200)
     expect(ProfileListResponse.parse(await initialList.json()).profiles).toHaveLength(1)
 
@@ -475,22 +472,22 @@ avecBase('PRI-02 · publication HTTP, droits et rejeu', () => {
       reason: 'Inversion fictive HTTP PRI-02',
       profile: candidate,
     }
-    const forbidden = await publierProfilHttp(requeteProfil(monde, 'POST', command, crypto.randomUUID()), params)
+    const forbidden = await publierProfilHttp(await requeteProfil(monde, 'POST', command, crypto.randomUUID()), params)
     expect(forbidden.status).toBe(403)
     expect((await pool.query('SELECT count(*)::int AS n FROM scheduling_profile WHERE section_id = $1', [monde.sectionId])).rows[0]!.n).toBe(1)
 
     await pool.query("UPDATE user_role SET role_code = 'admin' WHERE user_id = $1", [monde.userId])
     const key = crypto.randomUUID()
-    const published = await publierProfilHttp(requeteProfil(monde, 'POST', command, key), params)
+    const published = await publierProfilHttp(await requeteProfil(monde, 'POST', command, key), params)
     expect(published.status).toBe(201)
     const view = PublishProfileResponse.parse(await published.json())
     expect(view).toMatchObject({ version: 2, parentProfileId: monde.profileId, publishedBy: monde.userId })
-    const replay = await publierProfilHttp(requeteProfil(monde, 'POST', command, key), params)
+    const replay = await publierProfilHttp(await requeteProfil(monde, 'POST', command, key), params)
     expect(replay.status).toBe(201)
     expect((await replay.json()).rejoue).toBe(true)
-    const stale = await publierProfilHttp(requeteProfil(monde, 'POST', command, crypto.randomUUID()), params)
+    const stale = await publierProfilHttp(await requeteProfil(monde, 'POST', command, crypto.randomUUID()), params)
     expect(stale.status).toBe(412)
-    const finalList = await listerProfilsHttp(requeteProfil(monde, 'GET'), params)
+    const finalList = await listerProfilsHttp(await requeteProfil(monde, 'GET'), params)
     expect(ProfileListResponse.parse(await finalList.json()).profiles.map(profile => profile.version)).toEqual([1, 2])
   })
 })
@@ -505,7 +502,7 @@ avecBase('PRI-02 · aperçu HTTP de deux OF persistés', () => {
       `http://mespa.invalid/api/v1/sections/${monde.sectionId}/profiles/preview`,
       {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-mespa-user': monde.userId },
+        headers: await headersSession(pool, monde.userId, { 'content-type': 'application/json' }),
         body: JSON.stringify(body),
       },
     ), { params: Promise.resolve({ id: monde.sectionId }) })
@@ -527,7 +524,7 @@ avecBase('PRI-02 · aperçu HTTP de deux OF persistés', () => {
       `http://mespa.invalid/api/v1/sections/${monde.sectionId}/profiles/preview`,
       {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'content-length': '65537', 'x-mespa-user': monde.userId },
+        headers: await headersSession(pool, monde.userId, { 'content-type': 'application/json', 'content-length': '65537' }),
         body: '{}',
       },
     ), { params: Promise.resolve({ id: monde.sectionId }) })

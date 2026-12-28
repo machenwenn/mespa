@@ -1,35 +1,67 @@
-// Session applicative pour les routes API (MES-014).
-// Le jeton signée HMAC est lu dans le cookie HttpOnly `mespa_session` ;
-// à défaut, l'en-tête `X-MESPA-User` est accepté en développement (données fictives).
-
 import { verifySession } from '@mespa/application'
+import { validerSessionAuth, type SessionPurpose } from '@mespa/persistence'
 import type { NextRequest } from 'next/server'
 
-const COOKIE_SESSION = 'mespa_session'
+import { getPool } from './db'
+import { secretSession } from './config-session'
+
+export { dureeVieSessionSecondes, secretSession, validerConfigurationSession } from './config-session'
+
+export const COOKIE_SESSION = 'mespa_session'
+export const COOKIE_MFA_PENDING = 'mespa_mfa_pending'
 
 export interface SessionCourante {
   userId: string
+  sessionId: string
+  expiresAt: Date
 }
 
-function secret(): string {
-  return process.env.MESPA_SESSION_SECRET ?? 'secret-dev-fictif-mespa'
+interface ValidationSession {
+  token: string
+  userId: string
+  sessionId: string
+  purpose: SessionPurpose
+  at: Date
 }
 
-/**
- * Extrait la session de la requête. En développement sans cookie signé,
- * l'en-tête `X-MESPA-User` permet de simuler un utilisateur (tests, pilote).
- * Retourne null si aucune session valide : la route répondra 401.
- */
-export function lireSession(req: NextRequest): SessionCourante | null {
-  const jeton = req.cookies.get(COOKIE_SESSION)?.value
-  if (jeton) {
-    const payload = verifySession(jeton, secret(), Date.now())
-    if (payload) return { userId: payload.sub }
-  }
-  // Repli développement : en-tête explicite, jamais en production sans cookie.
-  if (process.env.NODE_ENV !== 'production') {
-    const userId = req.headers.get('x-mespa-user')
-    if (userId) return { userId }
-  }
-  return null
+type ValidateurSession = (input: ValidationSession) => Promise<boolean>
+
+async function validerSessionDefaut(input: ValidationSession): Promise<boolean> {
+  return validerSessionAuth(getPool(), input)
+}
+
+async function lireSessionPurpose(
+  req: NextRequest,
+  purpose: SessionPurpose,
+  cookieName: string,
+  validateur: ValidateurSession = validerSessionDefaut,
+): Promise<SessionCourante | null> {
+  const secret = secretSession()
+  const token = req.cookies.get(cookieName)?.value
+  if (!token) return null
+  const payload = verifySession(token, secret, Date.now())
+  if (!payload?.sid || payload.purpose !== purpose) return null
+  const valid = await validateur({
+    token,
+    userId: payload.sub,
+    sessionId: payload.sid,
+    purpose,
+    at: new Date(),
+  })
+  if (!valid) return null
+  return { userId: payload.sub, sessionId: payload.sid, expiresAt: new Date(payload.exp * 1000) }
+}
+
+export async function lireSession(
+  req: NextRequest,
+  validateur?: ValidateurSession,
+): Promise<SessionCourante | null> {
+  return lireSessionPurpose(req, 'session', COOKIE_SESSION, validateur)
+}
+
+export async function lireSessionEnrollment(
+  req: NextRequest,
+  validateur?: ValidateurSession,
+): Promise<SessionCourante | null> {
+  return lireSessionPurpose(req, 'mfa-pending', COOKIE_MFA_PENDING, validateur)
 }

@@ -57,7 +57,9 @@ describe('GAM-02 · définition et charge des gammes', () => {
       etape('A', 1, 1, [{ code: 'B', delaySeconds: 0, delayUnit: 'second' }]),
       etape('B', 2, 1, [{ code: 'A', delaySeconds: 0, delayUnit: 'second' }]),
     ]
-    expect(validerDefinitionGamme({ unit: 'piece', steps: cycle }).map(diagnostic => diagnostic.code)).toContain('CYCLE_DETECTED')
+    const diagnosticsCycle = validerDefinitionGamme({ unit: 'piece', steps: cycle })
+    expect(diagnosticsCycle.map(diagnostic => diagnostic.code)).toContain('CYCLE_DETECTED')
+    expect(diagnosticsCycle.find(diagnostic => diagnostic.code === 'CYCLE_DETECTED')?.detail).toMatch(/A → B → A|B → A → B/)
     expect(validerDefinitionGamme({
       unit: 'piece',
       steps: [etape('A', 1, 1, [{ code: 'ABSENT', delaySeconds: 0, delayUnit: 'second' }])],
@@ -75,6 +77,14 @@ describe('GAM-02 · définition et charge des gammes', () => {
     expect(validerDefinitionGamme({
       unit: 'piece',
       steps: [{ ...etape('A', 1, 1), slotIds: [] }],
+    }).map(diagnostic => diagnostic.code)).toContain('STEP_INCOMPLETE')
+    expect(validerDefinitionGamme({
+      unit: 'piece',
+      steps: [{ ...etape('A', 1, 1), slotIds: [], groupIds: ['groupe-1'] }],
+    })).toEqual([])
+    expect(validerDefinitionGamme({
+      unit: 'piece',
+      steps: [{ ...etape('A', 1, 1), slotIds: [], groupIds: ['groupe-1', 'groupe-1'] }],
     }).map(diagnostic => diagnostic.code)).toContain('STEP_INCOMPLETE')
   })
 

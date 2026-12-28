@@ -15,6 +15,7 @@ import { verrouillerPerimetreSections } from './verrous.js'
 export interface OFCreé {
   id: string
   state: EtatOF
+  lockVersion: number
 }
 
 export interface ResultatLiberationOF {
@@ -22,8 +23,8 @@ export interface ResultatLiberationOF {
   rejoue: boolean
 }
 
-export async function creerOF(
-  pool: Pool,
+export async function creerOFTx(
+  client: PoolClient,
   sectionId: string,
   input: {
     quantity: number
@@ -33,48 +34,53 @@ export async function creerOF(
     ref?: { source: string; number: string; sequence?: string; observedAt: Date }
   },
 ): Promise<OFCreé> {
-  return enTransaction(pool, async client => {
-    const section = await client.query<{ site_id: string }>('SELECT site_id FROM section WHERE id = $1', [sectionId])
-    const siteId = section.rows[0]?.site_id
-    if (!siteId) throw new ErreurGamme(`section ${sectionId} introuvable`)
-    if (input.articleRevisionId) {
-      const revision = await client.query<{ site_id: string; unit: string }>(
-        `SELECT a.site_id, a.unit FROM article_revision ar
-         JOIN article a ON a.id = ar.article_id WHERE ar.id = $1`,
-        [input.articleRevisionId],
-      )
-      const ligne = revision.rows[0]
-      if (!ligne || ligne.site_id !== siteId) {
-        throw new ErreurGamme('révision article étrangère à la section', [{ code: 'REFERENCE_UNKNOWN', detail: 'révision article invalide' }])
-      }
-      if (ligne.unit !== input.unit) {
-        throw new ErreurGamme('unité OF incompatible avec la révision article', [{ code: 'UNIT_UNKNOWN', detail: `${input.unit} ≠ ${ligne.unit}` }])
-      }
-    }
-    const result = await client.query<{ id: string; state: string }>(
-      `INSERT INTO work_order (section_id, quantity, unit, due_at, article_revision_id)
-       VALUES ($1, $2, $3, $4, $5) RETURNING id, state`,
-      [sectionId, input.quantity, input.unit, input.dueAt ?? null, input.articleRevisionId ?? null],
+  const section = await client.query<{ site_id: string }>('SELECT site_id FROM section WHERE id = $1', [sectionId])
+  const siteId = section.rows[0]?.site_id
+  if (!siteId) throw new ErreurGamme(`section ${sectionId} introuvable`)
+  if (input.articleRevisionId) {
+    const revision = await client.query<{ site_id: string; unit: string }>(
+      `SELECT a.site_id, a.unit FROM article_revision ar
+       JOIN article a ON a.id = ar.article_id WHERE ar.id = $1`,
+      [input.articleRevisionId],
     )
-    const of = result.rows[0]!
-    if (input.ref) {
-      await client.query(
-        `INSERT INTO work_order_external_ref (work_order_id, site_id, source, number, sequence, observed_at)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
-        [of.id, siteId, input.ref.source, input.ref.number, input.ref.sequence ?? null, input.ref.observedAt],
-      )
+    const ligne = revision.rows[0]
+    if (!ligne || ligne.site_id !== siteId) {
+      throw new ErreurGamme('révision article étrangère à la section', [{ code: 'REFERENCE_UNKNOWN', detail: 'révision article invalide' }])
     }
-    return { id: of.id, state: of.state as EtatOF }
-  })
+    if (ligne.unit !== input.unit) {
+      throw new ErreurGamme('unité OF incompatible avec la révision article', [{ code: 'UNIT_UNKNOWN', detail: `${input.unit} ≠ ${ligne.unit}` }])
+    }
+  }
+  const result = await client.query<{ id: string; state: string; lock_version: number }>(
+    `INSERT INTO work_order (section_id, quantity, unit, due_at, article_revision_id)
+     VALUES ($1, $2, $3, $4, $5) RETURNING id, state, lock_version`,
+    [sectionId, input.quantity, input.unit, input.dueAt ?? null, input.articleRevisionId ?? null],
+  )
+  const of = result.rows[0]!
+  if (input.ref) {
+    await client.query(
+      `INSERT INTO work_order_external_ref (work_order_id, site_id, source, number, sequence, observed_at)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [of.id, siteId, input.ref.source, input.ref.number, input.ref.sequence ?? null, input.ref.observedAt],
+    )
+  }
+  return { id: of.id, state: of.state as EtatOF, lockVersion: of.lock_version }
 }
 
-export async function libererOF(
+export async function creerOF(
   pool: Pool,
+  sectionId: string,
+  input: Parameters<typeof creerOFTx>[2],
+): Promise<OFCreé> {
+  return enTransaction(pool, client => creerOFTx(client, sectionId, input))
+}
+
+export async function libererOFTx(
+  client: PoolClient,
   ofId: string,
   instantane: InstantaneLiberation,
   options: { at?: Date } = {},
 ): Promise<ResultatLiberationOF> {
-  return enTransaction(pool, async client => {
     const section = await client.query<{ section_id: string }>('SELECT section_id FROM work_order WHERE id = $1', [ofId])
     if (!section.rows[0]) throw new ErreurGamme(`OF ${ofId} introuvable`, [{ code: 'REFERENCE_UNKNOWN', detail: 'OF absent' }])
     await verrouillerPerimetreSections(client, [section.rows[0].section_id])
@@ -287,8 +293,16 @@ export async function libererOF(
       `UPDATE work_order SET state = 'RELEASED', article_revision_id = $2, routing_id = $3 WHERE id = $1`,
       [ofId, definition.articleRevisionId, definition.routingId],
     )
-    return { operationIds: orderedOperationIds, rejoue: false }
-  })
+  return { operationIds: orderedOperationIds, rejoue: false }
+}
+
+export async function libererOF(
+  pool: Pool,
+  ofId: string,
+  instantane: InstantaneLiberation,
+  options: { at?: Date } = {},
+): Promise<ResultatLiberationOF> {
+  return enTransaction(pool, client => libererOFTx(client, ofId, instantane, options))
 }
 
 export async function transitionOF(pool: Pool, ofId: string, vers: EtatOF): Promise<void> {
@@ -334,78 +348,95 @@ export async function saisirAvancement(
   })
 }
 
-export async function saisirAvancementOperation(
-  pool: Pool,
+export interface SaisieAvancementOperation {
+  quantityConforme: number
+  resteAFaire?: number
+  at: Date
+  motive: string
+  completedPhases?: ('setup' | 'startup' | 'run')[]
+  occupied?: boolean
+  occupancyCertain?: boolean
+  workStartedAt?: Date
+  openWindows?: { from: Date; to: Date }[]
+  remainingOrigin?: string
+  computedRemainingSeconds?: number
+}
+
+export async function saisirAvancementOperationTx(
+  client: PoolClient,
   operationId: string,
-  saisie: {
-    quantityConforme: number
-    resteAFaire?: number
-    at: Date
-    motive: string
-    completedPhases?: ('setup' | 'startup' | 'run')[]
-    occupied?: boolean
-    occupancyCertain?: boolean
-    workStartedAt?: Date
-    openWindows?: { from: Date; to: Date }[]
-  },
-): Promise<void> {
+  saisie: SaisieAvancementOperation,
+): Promise<number> {
   if (!Number.isFinite(saisie.quantityConforme) || saisie.quantityConforme < 0 ||
     (saisie.resteAFaire !== undefined && (!Number.isInteger(saisie.resteAFaire) || saisie.resteAFaire < 0)) ||
     !saisie.motive.trim() ||
     (saisie.openWindows ?? []).some(window => window.to <= window.from)) {
     throw new ErreurGamme('avancement invalide')
   }
-  await enTransaction(pool, async client => {
-    const section = await client.query<{ section_id: string }>(
-      'SELECT section_id FROM operation_identity WHERE id = $1 AND kind = $2',
-      [operationId, 'STANDARD'],
-    )
-    if (!section.rows[0]) throw new ErreurGamme(`opération ${operationId} introuvable ou historique incomplet`)
-    await verrouillerPerimetreSections(client, [section.rows[0].section_id])
-    const operation = await client.query<{ work_order_id: string }>(
-      'SELECT work_order_id FROM operation_identity WHERE id = $1 AND kind = $2 FOR UPDATE',
-      [operationId, 'STANDARD'],
-    )
-    const ligne = operation.rows[0]
-    if (!ligne) throw new ErreurGamme(`opération ${operationId} introuvable ou historique incomplet`)
-    const etat = await client.query<{ state: string }>(
-      'SELECT state FROM work_order_operation_state WHERE operation_id = $1 FOR UPDATE',
-      [operationId],
-    )
-    if (etat.rows[0]?.state === 'COMPLETED') {
-      throw new ErreurGamme(`opération ${operationId} terminée : avancement en ajout seul`)
-    }
-    await client.query(
-      `INSERT INTO work_order_progress (
-         work_order_id, operation_id, quantity_conforme, reste_a_faire, at, motive,
-         completed_phases, occupied, occupancy_certain, work_started_at, open_windows
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-      [
-        ligne.work_order_id,
-        operationId,
-        saisie.quantityConforme,
-        saisie.resteAFaire ?? null,
-        saisie.at,
-        saisie.motive,
-        saisie.completedPhases ?? [],
-        saisie.occupied ?? null,
-        saisie.occupancyCertain ?? null,
-        saisie.workStartedAt ?? null,
-        saisie.openWindows
-          ? JSON.stringify(saisie.openWindows.map(window => ({ from: window.from.toISOString(), to: window.to.toISOString() })))
-          : null,
-      ],
-    )
-    const startedAt = saisie.workStartedAt ?? saisie.at
-    await client.query(
-      `INSERT INTO work_order_operation_state (operation_id, state, remaining_seconds, started_at, updated_at)
-       VALUES ($1, 'IN_PROGRESS', $2, $3, $4)
-       ON CONFLICT (operation_id) DO UPDATE SET
-         state = 'IN_PROGRESS', remaining_seconds = EXCLUDED.remaining_seconds,
-         started_at = COALESCE(work_order_operation_state.started_at, EXCLUDED.started_at), updated_at = EXCLUDED.updated_at`,
-      [operationId, saisie.resteAFaire ?? null, startedAt, saisie.at],
-    )
-  })
+  const section = await client.query<{ section_id: string }>(
+    'SELECT section_id FROM operation_identity WHERE id = $1 AND kind = $2',
+    [operationId, 'STANDARD'],
+  )
+  if (!section.rows[0]) throw new ErreurGamme(`opération ${operationId} introuvable ou historique incomplet`)
+  await verrouillerPerimetreSections(client, [section.rows[0].section_id])
+  const operation = await client.query<{ work_order_id: string }>(
+    'SELECT work_order_id FROM operation_identity WHERE id = $1 AND kind = $2 FOR UPDATE',
+    [operationId, 'STANDARD'],
+  )
+  const ligne = operation.rows[0]
+  if (!ligne) throw new ErreurGamme(`opération ${operationId} introuvable ou historique incomplet`)
+  const etat = await client.query<{ state: string }>(
+    'SELECT state FROM work_order_operation_state WHERE operation_id = $1 FOR UPDATE',
+    [operationId],
+  )
+  if (etat.rows[0]?.state === 'COMPLETED') {
+    throw new ErreurGamme(`opération ${operationId} terminée : avancement en ajout seul`)
+  }
+  await client.query(
+    `INSERT INTO work_order_progress (
+       work_order_id, operation_id, quantity_conforme, reste_a_faire, at, motive,
+       completed_phases, occupied, occupancy_certain, work_started_at, open_windows,
+       remaining_origin, computed_remaining_seconds
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+    [
+      ligne.work_order_id,
+      operationId,
+      saisie.quantityConforme,
+      saisie.resteAFaire ?? null,
+      saisie.at,
+      saisie.motive,
+      saisie.completedPhases ?? [],
+      saisie.occupied ?? null,
+      saisie.occupancyCertain ?? null,
+      saisie.workStartedAt ?? null,
+      saisie.openWindows
+        ? JSON.stringify(saisie.openWindows.map(window => ({ from: window.from.toISOString(), to: window.to.toISOString() })))
+        : null,
+      saisie.remainingOrigin ?? null,
+      saisie.computedRemainingSeconds ?? null,
+    ],
+  )
+  const startedAt = saisie.workStartedAt ?? saisie.at
+  const updated = await client.query<{ lock_version: number }>(
+    `INSERT INTO work_order_operation_state (operation_id, state, remaining_seconds, started_at, updated_at)
+     VALUES ($1, 'IN_PROGRESS', $2, $3, $4)
+     ON CONFLICT (operation_id) DO UPDATE SET
+       state = 'IN_PROGRESS', remaining_seconds = EXCLUDED.remaining_seconds,
+       started_at = COALESCE(work_order_operation_state.started_at, EXCLUDED.started_at),
+       updated_at = EXCLUDED.updated_at,
+       lock_version = work_order_operation_state.lock_version + 1
+     RETURNING lock_version`,
+    [operationId, saisie.computedRemainingSeconds ?? saisie.resteAFaire ?? null, startedAt, saisie.at],
+  )
+  return updated.rows[0]!.lock_version
+}
+
+export async function saisirAvancementOperation(
+  pool: Pool,
+  operationId: string,
+  saisie: SaisieAvancementOperation,
+): Promise<number> {
+  return enTransaction(pool, client => saisirAvancementOperationTx(client, operationId, saisie))
 }
 
 export async function projectionOF(client: PoolClient, sectionId: string) {

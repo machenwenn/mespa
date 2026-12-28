@@ -43,6 +43,7 @@ Ce registre intègre les arbitrages du cadrage et de la revue. Les décisions ac
 | 0037 | Acté pour MES-023, preuve technique locale en revue | Profils immuables et publication conditionnelle, protections et zones persistées, scores explicables et passes CP-SAT lexicographiques vérifiées par Python et Node ; engagement industriel ensuite conditionné à VER-02 et MES-025. | [ADR 0037](0037-priorites-stabilite.md) · [PRI-02](../recette/MES-023-preuve.md) |
 | 0038 | Acté pour MES-024, preuve technique locale en revue | Contrôleur pur sur la photographie originale, diagnostics empreintés et persistés, distinction physique/complétude/statut/engagement et revalidation à la consommation ; aucune certification mathématique d’optimalité. | [ADR 0038](0038-verification-originale.md) · [VER-02](../recette/MES-024-preuve.md) |
 | 0039 | Acté pour MES-025, preuve technique locale en revue | Résultat exact relu en base, jeton lié à l’acteur et au résumé, révisions vivantes sous verrous partagés, idempotence et restauration prévisualisée. | [ADR 0039](0039-engagement-resultat-persiste.md) · [ENG-02](../recette/MES-025-preuve.md) |
+| 0040 | Acté pour MES-026, preuve technique locale en revue | Amorçage unique, sessions PostgreSQL, MFA/CSRF, administration scopée et idempotente, groupes figés à la publication et récupération locale auditée. | [ADR 0040](0040-administration-acces-local.md) · [ADM-02](../recette/MES-026-preuve.md) |
 
 ## Format pour la suite
 

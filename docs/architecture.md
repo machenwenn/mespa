@@ -23,9 +23,9 @@ flowchart LR
 | `apps/web` | Next.js App Router, React, adaptateurs REST, SSE et UI | Aucune décision de faisabilité ni requête SQL dans les pages |
 | `apps/worker` | File persistante, appels au solveur, validation et reprise | Aucun rendu web |
 | `packages/domain` | Calculs, calendriers, ressources, OF, contraintes et vérificateur de planning | Aucune dépendance d’infrastructure |
-| `packages/application` | Commandes, requêtes, autorisations, ports et transactions | Accès via interfaces publiques |
+| `packages/application` | Cas d’utilisation purs, autorisations et ports | Aucun accès direct à l’infrastructure |
 | `packages/contracts` | Validation Zod, types, schémas JSON et OpenAPI versionnés | Pas d’entités ORM exposées |
-| `packages/persistence` | Client `pg`, migrations SQL relues, projections et adaptateurs PostgreSQL | Propriétaire explicite par table |
+| `packages/persistence` | Client `pg`, transactions, migrations SQL relues, projections et adaptateurs PostgreSQL | Propriétaire explicite par table |
 | `solver` | Adaptateur du solveur retenu, dépendances verrouillées et tests de modèle | Entrées et sorties sérialisées, aucun accès direct à la base |
 | `infra` | Compose, proxy TLS, migrations, sauvegardes et supervision | Aucun secret commité |
 
@@ -39,12 +39,18 @@ Le registre simple déclare nom stable, version, contrat, dépendances, permissi
 |---|---|
 | Organisation et ressources | Site, Section, Resource, ResourceCapacitySlot, ResourceGroup, WorkforcePool, StaffingWindow. Un slot appartient à une seule ressource. |
 | Calendriers | Calendar, CalendarAssignment, Cycle, Shift, CalendarException. Affectations temporelles cohérentes et révisions datées. |
-| Gammes et OF | ProductRevision, ProcessPlan, OperationDefinition, WorkOrder, WorkOrderExternalRef, WorkOrderSnapshot, WorkOrderOperation, OperationSnapshot et ScheduleDependency. Figer les temps et révisions. |
+| Gammes et OF | ProductRevision, ProcessPlan, OperationDefinition, RoutingStepGroup, WorkOrder, WorkOrderExternalRef, WorkOrderSnapshot, WorkOrderOperation, OperationSnapshot et ScheduleDependency. Figer les temps, alternatives et révisions. |
 | APS | SchedulingProfile, InputSnapshot, ScheduleSimulation, SimulationSegment, Reason et Job. Paramètres et résultats immuables par exécution. |
 | Planning | PlanCommitment, PlanChange, ScheduledSegment, ManualLock. Conserver la projection active séparément des versions historiques. |
-| Plateforme | User, Role, Permission, Scope, AuditEvent, CommandReceipt, IntegrationOutboxMessage. Inbox à prévoir pour les flux entrants. |
+| Plateforme | User, AuthSession, Role, Permission, Scope, AuditEvent, CommandReceipt, IntegrationOutboxMessage. Inbox à prévoir pour les flux entrants. |
 
 UUID internes, clés étrangères et contrôles SQL. Unités explicites, quantités décimales et durées en secondes. Unicité de (opération, index) sur les segments actifs. Vérifier la correspondance du couple ressource et slot. Interdire les chevauchements sur la projection active avec `btree_gist` et `EXCLUDE USING gist (capacity_slot_id WITH =, tstzrange(start_at, end_at, '[)') WITH &&)`. Exiger les colonnes non nulles et `end_at > start_at`. Les brouillons et archives n’occupent aucun slot. Protéger séparément la capacité agrégée du personnel. Depuis MES-022, les segments historisés et actifs conservent leurs phases et les plages d'effectif refusent tout chevauchement ambigu, afin que les commandes manuelles et APS recalculent les mêmes cumuls.
+
+## Administration et sessions locales
+
+Le domaine reste pur et la persistance possède les transactions. Le web valide les contrats mais ne décide ni de l’identité, ni de la portée, ni de la version de gamme, ni de la charge. Chaque lecture et commande d’administration revérifie le compte actif et le droit courant sur la portée déduite de la cible. Les sessions signées sont aussi relues dans PostgreSQL : empreinte du jeton, purpose, expiration, révocation et état du compte.
+
+Les groupes d’alternatives sont résolus par la persistance à la publication, puis matérialisés dans les slots immuables. Les commandes à effet partagent le verrou de périmètre, le reçu d'idempotence, l’audit et l’outbox dans la même transaction. Les aperçus de calendrier et de libération sont des lectures sans mutation. La récupération locale utilise un script loopback explicitement approuvé et le même journal ; elle ne fait pas partie des parcours navigateur anonymes.
 
 ## Exécution du calcul
 

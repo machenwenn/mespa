@@ -4,12 +4,8 @@
 // Le domaine reste pur : il reçoit un contexte explicite et une horloge.
 
 import {
-  authorize,
   createAuditEvent,
   type AuditEventInput,
-  type RolePermissions,
-  type ScopeKind,
-  type ScopeRef,
 } from '@mespa/application'
 import { fingerprint } from '@mespa/contracts'
 import {
@@ -29,6 +25,7 @@ import {
 } from '@mespa/domain'
 import type { Pool, PoolClient } from 'pg'
 
+import { controlerDroitScope } from './autorisations.js'
 import { enTransaction } from './db.js'
 import { ErreurCommandePlanning } from './erreurs.js'
 import { diagnosticsOperationsNonEngageables } from './of.js'
@@ -129,40 +126,9 @@ export async function insererSegmentActif(client: PoolClient, sectionId: string,
 
 /** Droits par rôle et portée, refus par défaut (ADR 0010) : la portée demandée est la section. */
 export async function controlerDroit(client: PoolClient, acteurId: string, permission: string, sectionId: string): Promise<void> {
-  const section = await client.query<{ site_id: string }>('SELECT site_id FROM section WHERE id = $1', [sectionId])
-  const ligne = section.rows[0]
-  if (!ligne) throw new ErreurCommandePlanning('NOT_FOUND', `section ${sectionId} introuvable`)
-  const siteId = ligne.site_id
-
-  const affectations = await client.query<{ role_code: string; kind: string; ref_id: string }>(
-    `SELECT ur.role_code, s.kind, s.ref_id
-     FROM user_role ur JOIN scope s ON s.id = ur.scope_id
-     WHERE ur.user_id = $1`,
-    [acteurId],
-  )
-  const permissionsRows = await client.query<{ role_code: string; permission_code: string }>(
-    'SELECT role_code, permission_code FROM role_permission',
-  )
-  const rolePermissions: RolePermissions = {}
-  for (const r of permissionsRows.rows) {
-    ;(rolePermissions[r.role_code] ??= []).push(r.permission_code)
-  }
-  const parents = (ref: ScopeRef): ScopeRef | null =>
-    ref.kind === 'section' ? { kind: 'site', refId: siteId } : null
-
-  const decision = authorize({
-    assignments: affectations.rows.map(a => ({
-      roleCode: a.role_code,
-      scope: { kind: a.kind as ScopeKind, refId: a.ref_id },
-    })),
-    rolePermissions,
-    requiredPermission: permission,
-    askedScope: { kind: 'section', refId: sectionId },
-    parents,
-  })
-  if (!decision.ok) {
-    throw new ErreurCommandePlanning('FORBIDDEN', `droit ${permission} refusé sur la section ${sectionId} (${decision.reason})`)
-  }
+  const section = await client.query('SELECT 1 FROM section WHERE id = $1', [sectionId])
+  if (!section.rows[0]) throw new ErreurCommandePlanning('NOT_FOUND', `section ${sectionId} introuvable`)
+  await controlerDroitScope(client, acteurId, permission, { kind: 'section', refId: sectionId })
 }
 
 /**
