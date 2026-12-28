@@ -17,6 +17,7 @@ import {
   empreinteStockageSimulation,
   validerSimulationInputCourante,
   type SimulationInput,
+  type SolutionVerification,
 } from '@mespa/contracts'
 import {
   acquerirBailJob,
@@ -31,12 +32,23 @@ import {
   enregistrerEntreeSimulation,
   lireJob,
   lireResultatSimulation,
+  lireSegmentsResultatSimulationDansTransaction,
   lireSimulation,
   persisterResultatJob,
   renouvelerBailJob,
 } from '@mespa/persistence'
+import { resoudre, type ResultatIndustriel } from '@mespa/solver-adapter'
 
-import { abandonnerSimulation, detecterChangementPertinent, traiterProchainJob } from '../src/jobs.js'
+import {
+  VER02,
+  VER02_HORIZON,
+  VER02_REF,
+  createVer02Input,
+  ver02Iso,
+  type Ver02Result,
+} from '../../../packages/contracts/test/ver-02-fixture.js'
+import { VER02_MUTATIONS, type Ver02Mutation } from '../../../packages/contracts/test/ver-02-mutations.js'
+import { abandonnerSimulation, detecterChangementPertinent, traiterProchainJob, type WorkerResolver } from '../src/jobs.js'
 
 const URL = process.env.DATABASE_URL
 const avecBase = describe.skipIf(!URL)
@@ -533,4 +545,186 @@ avecBase('HUM-02 · worker persistant et solveur réel', () => {
       { start: 3600, end: 7200, demand: 1, committed: 0, available: 2, deficit: 0, binding: false },
     ])
   })
+})
+
+avecBase('VER-02 · worker persistant et preuve originale', () => {
+  const checkedAt = new Date('2027-01-11T08:00:00Z')
+
+  function resolverFor(input: SimulationInput, mutation: Ver02Mutation): WorkerResolver {
+    return async (cas, options) => {
+      const output = await resoudre(cas, options)
+      if (!output.ok) return output
+      const result = output.resultat as unknown as Ver02Result
+      mutation.mutate(input, result)
+      return { ...output, resultat: result as unknown as ResultatIndustriel }
+    }
+  }
+
+  async function mutationCounts(simulationId: string, sectionId: string) {
+    const [previews, active, outbox, audits] = await Promise.all([
+      pool.query<{ n: number }>('SELECT count(*)::int AS n FROM simulation_preview WHERE simulation_id = $1', [simulationId]),
+      pool.query<{ n: number }>('SELECT count(*)::int AS n FROM plan_segment_active WHERE section_id = $1', [sectionId]),
+      pool.query<{ n: number }>("SELECT count(*)::int AS n FROM outbox_message WHERE payload->>'simulationId' = $1", [simulationId]),
+      pool.query<{ n: number }>("SELECT count(*)::int AS n FROM audit_event WHERE entity_id = $1 AND action = 'simulation.verification.refused'", [simulationId]),
+    ])
+    return {
+      previews: previews.rows[0]!.n,
+      active: active.rows[0]!.n,
+      outbox: outbox.rows[0]!.n,
+      audits: audits.rows[0]!.n,
+    }
+  }
+
+  it('persiste une solution CP-SAT vérifiée et lisible par le consommateur', async () => {
+    const sectionId = await creerSectionTest()
+    const input = validerSimulationInputCourante(createVer02Input(sectionId))
+    const { simulationId, jobId } = await soumettreSimulation(pool, { sectionId, payload: input })
+    const issue = await traiterProchainJob(pool, 'worker-ver-02-positif', {
+      budgetSeconds: 5,
+      pythonPath: process.env.MESPA_PYTHON,
+      now: () => checkedAt,
+    })
+    expect(issue).toEqual({ jobId, issue: 'succeeded' })
+    const stored = await enTransaction(pool, client => lireResultatSimulation(client, simulationId))
+    const payload = stored?.payload as {
+      verificationScope: string
+      engageable: boolean
+      verification: SolutionVerification
+      segments: unknown[]
+      reservations: unknown[]
+    }
+    expect(payload.verificationScope).toBe('original-snapshot')
+    expect(payload.engageable).toBe(true)
+    expect(payload.verification).toMatchObject({
+      decision: 'ACCEPTED',
+      physicalValid: true,
+      complete: true,
+      engagementCandidate: true,
+      optimalityCertified: false,
+      violations: [],
+    })
+    expect(payload.segments.length).toBeGreaterThan(0)
+    expect(payload.reservations).toHaveLength(1)
+    const segments = await enTransaction(pool, client => lireSegmentsResultatSimulationDansTransaction(client, simulationId))
+    expect(segments).toHaveLength(4)
+    expect(await mutationCounts(simulationId, sectionId)).toEqual({ previews: 0, active: 0, outbox: 0, audits: 0 })
+  }, 30_000)
+
+  it.each(['breakdown', 'overtime'] as const)('applique l’hypothèse %s au solveur et au contrôle original', async kind => {
+    const sectionId = await creerSectionTest()
+    const candidate = createVer02Input(sectionId)
+    if (kind === 'overtime') {
+      candidate.resources.find(resource => resource.id === VER02.resource1)!.slots[0]!.windows = [
+        { from: VER02_REF, to: ver02Iso(3_600) },
+        { from: ver02Iso(3_601), to: ver02Iso(VER02_HORIZON) },
+      ]
+    }
+    candidate.parameters.hypotheses.push({
+      id: crypto.randomUUID(),
+      kind,
+      label: `Hypothèse VER-02 ${kind}`,
+      detail: 'Fenêtre discriminante entre 3600 et 3601 secondes',
+      resourceId: VER02.resource1,
+      startAt: ver02Iso(3_600),
+      endAt: ver02Iso(3_601),
+    })
+    const input = validerSimulationInputCourante(candidate)
+    const { simulationId, jobId } = await soumettreSimulation(pool, { sectionId, payload: input })
+    const issue = await traiterProchainJob(pool, `worker-ver-02-${kind}`, {
+      budgetSeconds: 5,
+      pythonPath: process.env.MESPA_PYTHON,
+      now: () => checkedAt,
+    })
+    expect(issue).toEqual({ jobId, issue: 'succeeded' })
+    const stored = await enTransaction(pool, client => lireResultatSimulation(client, simulationId))
+    expect((stored?.payload as { verification: SolutionVerification }).verification).toMatchObject({
+      decision: 'ACCEPTED',
+      physicalValid: true,
+      complete: true,
+      engagementCandidate: true,
+      violations: [],
+    })
+  }, 30_000)
+
+  it.each(VER02_MUTATIONS)('refuse et trace la mutation $id sans effet de planning', async mutation => {
+    const sectionId = await creerSectionTest()
+    const candidate = createVer02Input(sectionId)
+    mutation.prepareInput?.(candidate)
+    if (mutation.id === 'frozen-moved') {
+      candidate.horizonSeconds = 30_000
+      candidate.workOrders.find(order => order.id === VER02.order1)!.dueDate = ver02Iso(25_000)
+      for (const resource of candidate.resources) {
+        for (const slot of resource.slots) {
+          for (const window of slot.windows ?? []) {
+            if (window.to === ver02Iso(VER02_HORIZON)) window.to = ver02Iso(30_000)
+          }
+        }
+      }
+      for (const pool of candidate.workforcePools) {
+        for (const window of pool.windows) {
+          if (window.to === ver02Iso(VER02_HORIZON)) window.to = ver02Iso(30_000)
+        }
+      }
+    }
+    const input = validerSimulationInputCourante(candidate)
+    const { simulationId, jobId } = await soumettreSimulation(pool, { sectionId, payload: input })
+    const issue = await traiterProchainJob(pool, `worker-ver-02-${mutation.id}`, {
+      budgetSeconds: 5,
+      pythonPath: process.env.MESPA_PYTHON,
+      now: () => checkedAt,
+      resolveur: resolverFor(input, mutation),
+    })
+    expect(issue.issue).toBe('failed')
+    expect(issue.jobId).toBe(jobId)
+    for (const code of mutation.codes) expect(issue.detail).toContain(code)
+
+    const job = await enTransaction(pool, client => lireJob(client, jobId))
+    expect(job).toMatchObject({ state: 'FAILED', attempt: 1 })
+    const stored = await enTransaction(pool, client => lireResultatSimulation(client, simulationId))
+    const proof = (stored?.payload as { verification: SolutionVerification }).verification
+    expect(proof.decision).toBe('REJECTED')
+    expect(proof.engagementCandidate).toBe(false)
+    for (const code of mutation.codes) {
+      expect(proof.violations).toContainEqual(expect.objectContaining({ code }))
+    }
+    expect(await mutationCounts(simulationId, sectionId)).toEqual({ previews: 0, active: 0, outbox: 0, audits: 1 })
+    await expect(enTransaction(pool, client => lireSegmentsResultatSimulationDansTransaction(client, simulationId)))
+      .rejects.toThrowError(expect.objectContaining({ code: 'CONFLICT' }))
+
+    if (mutation.id === 'unknown-success') {
+      expect(await traiterProchainJob(pool, 'worker-ver-02-retry', { pythonPath: process.env.MESPA_PYTHON }))
+        .toEqual({ jobId: '', issue: 'aucun_job' })
+    }
+  }, 30_000)
+
+  it('retrouve C → B depuis la photographie quand la projection le supprime', async () => {
+    const sectionId = await creerSectionTest()
+    const input = validerSimulationInputCourante(createVer02Input(sectionId))
+    const { simulationId, jobId } = await soumettreSimulation(pool, { sectionId, payload: input })
+    const resolveur: WorkerResolver = async (cas, options) => {
+      const projected = structuredClone(cas)
+      const operation = projected.operations.find(candidate => candidate.id === VER02.operationB)!
+      operation.predecessors = operation.predecessors.filter(candidate => candidate.operationId !== VER02.operationC)
+      return resoudre(projected, options)
+    }
+    const issue = await traiterProchainJob(pool, 'worker-ver-02-projection', {
+      budgetSeconds: 5,
+      pythonPath: process.env.MESPA_PYTHON,
+      now: () => checkedAt,
+      resolveur,
+    })
+    expect(issue.issue).toBe('failed')
+    expect(issue.jobId).toBe(jobId)
+    expect(issue.detail).toContain('PREDECESSOR_NOT_SCHEDULABLE')
+    const stored = await enTransaction(pool, client => lireResultatSimulation(client, simulationId))
+    const proof = (stored?.payload as { verification: SolutionVerification }).verification
+    expect(proof.violations).toContainEqual(expect.objectContaining({
+      code: 'PREDECESSOR_NOT_SCHEDULABLE',
+      operationId: VER02.operationB,
+      expected: 7_201,
+      observed: 3_601,
+      detail: expect.stringContaining(VER02.operationC),
+    }))
+    expect(await mutationCounts(simulationId, sectionId)).toEqual({ previews: 0, active: 0, outbox: 0, audits: 1 })
+  }, 30_000)
 })

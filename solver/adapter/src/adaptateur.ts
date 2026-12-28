@@ -8,7 +8,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { verifierPlan, type PlanInput } from '@mespa/domain'
+import type { SimulationInput, SolutionVerification } from '@mespa/contracts'
+import { verifierPlan, verifyOriginalSolution, type PlanInput } from '@mespa/domain'
 
 import {
   chargerCas,
@@ -28,6 +29,17 @@ export interface OptionsSolveur {
   seed?: number
   solveur?: 'cpsat' | 'pulp' | 'greedy'
   signal?: AbortSignal
+  photographie?: SimulationInput
+  checkedAt?: Date
+}
+
+export function verifyIndustrialOutput(
+  input: SimulationInput,
+  result: unknown,
+  checkedAt: Date,
+  execution?: { timeBudgetSeconds?: number },
+): SolutionVerification {
+  return verifyOriginalSolution({ input, result, checkedAt, execution })
 }
 
 const RACINE = fileURLToPath(new URL('../../..', import.meta.url))
@@ -149,11 +161,43 @@ export async function resoudre(casBrut: unknown, options: OptionsSolveur = {}): 
 
     const brut: unknown = JSON.parse(readFileSync(outPath, 'utf8'))
     if ('format' in cas) {
+      const original = options.photographie
+        ? verifyIndustrialOutput(options.photographie, brut, options.checkedAt ?? new Date(), { timeBudgetSeconds: budget })
+        : undefined
+      if (original?.decision === 'REJECTED') {
+        return {
+          ok: false,
+          statut: 'FAILED',
+          detail: `solution originale invalide : ${original.violations.map(violation => violation.code).join(', ')}`,
+          resultatBrut: brut,
+          verification: original,
+        }
+      }
       const resultat = decoderResultatIndustriel(brut)
       if (resultat.caseId !== cas.caseId) return { ok: false, statut: 'FAILED', detail: 'caseId de résultat différent du cas industriel' }
       const violations = verifierResultatIndustriel(cas, resultat)
       if (!resultat.verified || violations.length > 0) {
         return { ok: false, statut: 'FAILED', detail: `solution industrielle invalide : ${violations.join(' | ') || 'preuve Python absente'}` }
+      }
+      if (original) {
+        const normalized = {
+          ...resultat,
+          verified: true,
+          complete: original.complete,
+          engageable: original.engagementCandidate,
+          verificationScope: 'original-snapshot' as const,
+        }
+        const verified = verifyIndustrialOutput(options.photographie!, normalized, options.checkedAt ?? new Date(), { timeBudgetSeconds: budget })
+        if (verified.decision === 'REJECTED') {
+          return {
+            ok: false,
+            statut: 'FAILED',
+            detail: `solution normalisée invalide : ${verified.violations.map(violation => violation.code).join(', ')}`,
+            resultatBrut: normalized,
+            verification: verified,
+          }
+        }
+        return { ok: true, resultat: { ...normalized, verification: verified } }
       }
       return { ok: true, resultat: { ...resultat, verified: true } }
     }

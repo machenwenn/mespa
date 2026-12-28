@@ -8,6 +8,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
+  "dependencies": {
+    "@mespa/contracts": "workspace:*"
+  },
   "devDependencies": {
     "@types/node": "22.15.30",
     "typescript": "5.9.3",

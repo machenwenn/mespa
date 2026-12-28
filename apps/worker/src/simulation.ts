@@ -11,7 +11,9 @@ import {
 import {
   calculerChargesOperations,
   ErreurCharge,
+  normalizeWindows as normaliserFenetres,
   segmentCoveredBy,
+  subtractWindow as soustraireFenetre,
   VERSION_REGLE_CHARGE,
   zoneTouchee,
   type ChargeOperationResult,
@@ -20,7 +22,6 @@ import {
   FORMAT_INDUSTRIEL,
   type BesoinHumainCas,
   type CasIndustriel,
-  type FenetreCas,
   type OperationIndustrielle,
   type PhaseSeconds,
   type ReservationIndustrielle,
@@ -42,30 +43,6 @@ function secondesRelatives(iso: string, referenceMs: number): number {
 
 function utcMs(iso: string | undefined): number | undefined {
   return iso === undefined ? undefined : Date.parse(iso)
-}
-
-function normaliserFenetres(windows: FenetreCas[], horizon: number): FenetreCas[] {
-  const sorted = windows
-    .map(window => ({ start: Math.max(0, window.start), end: Math.min(horizon, window.end) }))
-    .filter(window => window.end > window.start)
-    .sort((a, b) => a.start - b.start || a.end - b.end)
-  const result: FenetreCas[] = []
-  for (const window of sorted) {
-    const previous = result[result.length - 1]
-    if (previous && window.start <= previous.end) previous.end = Math.max(previous.end, window.end)
-    else result.push({ ...window })
-  }
-  return result
-}
-
-function soustraireFenetre(windows: FenetreCas[], start: number, end: number, horizon: number): FenetreCas[] {
-  return normaliserFenetres(windows.flatMap(window => {
-    if (end <= window.start || start >= window.end) return [window]
-    const result: FenetreCas[] = []
-    if (window.start < start) result.push({ start: window.start, end: Math.min(window.end, start) })
-    if (window.end > end) result.push({ start: Math.max(window.start, end), end: window.end })
-    return result
-  }), horizon)
 }
 
 function phasesRestantes(charge: ChargeOperationResult): PhaseSeconds {

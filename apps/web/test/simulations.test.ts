@@ -3,6 +3,7 @@ import type { Pool } from 'pg'
 import { NextRequest } from 'next/server'
 
 import { DEFAULT_OBJECTIVE_LEVELS, DEFAULT_PRIORITY_CRITERIA, initialSchedulingProfile, ProfilePreviewResponse, ProfileListResponse, PublishProfileResponse, SimulationAccepted, validerSimulationInputCourante } from '@mespa/contracts'
+import type { ContextePlanification } from '@mespa/domain'
 import {
   creerGammePubliee,
   creerOF,
@@ -11,11 +12,15 @@ import {
   creerSection,
   creerSite,
   enTransaction,
+  engagerVersionInitiale,
   libererOF,
   lireEntreeSimulation,
 } from '@mespa/persistence'
 
+import { traiterProchainJob } from '../../worker/src/jobs.js'
 import { POST as creerSimulation } from '../app/api/v1/simulations/route'
+import { GET as lireSimulationHttp } from '../app/api/v1/simulations/[id]/route'
+import { POST as appliquerSimulationHttp } from '../app/api/v1/simulations/[id]/apply/route'
 import { POST as previsualiserSimulation } from '../app/api/v1/simulations/[id]/preview/route'
 import { GET as listerProfilsHttp, POST as publierProfilHttp } from '../app/api/v1/sections/[id]/profiles/route'
 import { POST as apercevoirProfilHttp } from '../app/api/v1/sections/[id]/profiles/preview/route'
@@ -255,6 +260,150 @@ avecBase('SNP-02 · parcours HTTP positif et contrats consommateurs', () => {
     )
     expect(simulations.rows[0]!.n).toBe(1)
   })
+})
+
+avecBase('VER-02 · preuve HTTP et refus sans mutation', () => {
+  it('expose la preuve CP-SAT puis refuse preview et apply après altération', async () => {
+    await pool.query('TRUNCATE simulation_input CASCADE')
+    const monde = await creerMondeHttp()
+    const origin = new Date(monde.reference)
+    if (origin.getUTCHours() >= 12) origin.setUTCDate(origin.getUTCDate() + 1)
+    origin.setUTCHours(12, 0, 0, 0)
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(origin)
+    try {
+      const contexte: ContextePlanification = {
+        origineUtcMs: origin.getTime(),
+        horizonSeconds: 7_200,
+        operations: [{
+          id: monde.operationId,
+          orderId: monde.orderId,
+          durationSeconds: 3_600,
+          interruptible: false,
+          predecessors: [],
+          earliestStartSeconds: 0,
+          minDelaySeconds: 0,
+          slotIds: [monde.slotId],
+          setupSeconds: 0,
+          phaseDurations: { setup: 0, startup: 0, run: 3_600, unallocated: 0 },
+          workforce: [],
+          workforcePhases: [],
+          pauseRule: 'AUCUNE',
+          started: false,
+          referenceSegments: [],
+          urgent: false,
+          createdSeconds: 0,
+        }],
+        slots: [{ id: monde.slotId, windows: [{ start: 0, end: 7_200 }] }],
+        workforcePools: [],
+        zones: { frozenUntilSeconds: 0, limitedUntilSeconds: 1 },
+        nowSeconds: 0,
+      }
+      await engagerVersionInitiale(pool, {
+        sectionId: monde.sectionId,
+        acteurId: monde.userId,
+        correlationId: crypto.randomUUID(),
+        cleIdempotence: crypto.randomUUID(),
+        motif: 'Plan initial VER-02 HTTP',
+        segments: [{
+          operationId: monde.operationId,
+          slotId: monde.slotId,
+          startAt: origin,
+          endAt: new Date(origin.getTime() + 3_600_000),
+          phases: { setup: 0, startup: 0, run: 3_600, unallocated: 0 },
+        }],
+        contexte,
+      })
+
+      const creation = await creerSimulation(requeteCreation(monde, crypto.randomUUID(), 'Simulation VER-02 HTTP'))
+      expect(creation.status).toBe(202)
+      const accepted = SimulationAccepted.parse(await creation.json())
+      const issue = await traiterProchainJob(pool, 'worker-http-ver-02', {
+        budgetSeconds: 5,
+        pythonPath: process.env.MESPA_PYTHON,
+        now: () => origin,
+      })
+      expect(issue).toEqual({ jobId: accepted.jobId, issue: 'succeeded' })
+
+      const params = { params: Promise.resolve({ id: accepted.simulationId }) }
+      const lecture = await lireSimulationHttp(new NextRequest(`http://mespa.invalid/api/v1/simulations/${accepted.simulationId}`, {
+        headers: { 'x-mespa-user': monde.userId },
+      }), params)
+      expect(lecture.status).toBe(200)
+      const vue = await lecture.json()
+      expect(vue.resultat.payload.verification).toMatchObject({
+        decision: 'ACCEPTED',
+        physicalValid: true,
+        complete: true,
+        engagementCandidate: true,
+        optimalityDeclared: true,
+        optimalityCertified: false,
+        violations: [],
+      })
+      expect(vue.resultat.payload.verificationScope).toBe('original-snapshot')
+
+      const previewBody = JSON.stringify({ schemaVersion: 1, workOrderIds: [monde.orderId] })
+      const previewRequest = () => new NextRequest(`http://mespa.invalid/api/v1/simulations/${accepted.simulationId}/preview`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-mespa-user': monde.userId },
+        body: previewBody,
+      })
+      const preview = await previsualiserSimulation(previewRequest(), params)
+      expect(preview.status).toBe(200)
+      const previewToken = (await preview.json()).previewToken as string
+      expect(previewToken).toBeTruthy()
+
+      await pool.query(
+        `UPDATE simulation_result
+         SET payload = jsonb_set(payload, '{verification,correlationId}', to_jsonb($2::text), false)
+         WHERE simulation_id = $1`,
+        [accepted.simulationId, crypto.randomUUID()],
+      )
+      const previewAlteree = await previsualiserSimulation(previewRequest(), params)
+      expect(previewAlteree.status).toBe(409)
+      const application = await appliquerSimulationHttp(new NextRequest(`http://mespa.invalid/api/v1/simulations/${accepted.simulationId}/apply`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-mespa-user': monde.userId,
+          'idempotency-key': crypto.randomUUID(),
+        },
+        body: JSON.stringify({
+          schemaVersion: 1,
+          workOrderIds: [monde.orderId],
+          previewToken,
+          reason: 'Application qui doit être refusée après altération VER-02',
+        }),
+      }), params)
+      expect(application.status).toBe(409)
+
+      const etat = await pool.query<{
+        versions: number
+        previews: number
+        consumed: number
+        events: number
+        receipts: number
+        cycle: string
+      }>(`
+        SELECT
+          (SELECT count(*)::int FROM plan_version WHERE section_id = $1) AS versions,
+          (SELECT count(*)::int FROM simulation_preview WHERE simulation_id = $2) AS previews,
+          (SELECT count(*)::int FROM simulation_preview WHERE simulation_id = $2 AND consumed_at IS NOT NULL) AS consumed,
+          (SELECT count(*)::int FROM outbox_message WHERE payload->>'simulationId' = $2::text) AS events,
+          (SELECT count(*)::int FROM command_receipt WHERE actor_id = $3 AND command = 'simulation.apply') AS receipts,
+          (SELECT cycle FROM simulation WHERE id = $2) AS cycle
+      `, [monde.sectionId, accepted.simulationId, monde.userId])
+      expect(etat.rows[0]).toEqual({ versions: 1, previews: 1, consumed: 0, events: 0, receipts: 0, cycle: 'DRAFT' })
+      const actif = await pool.query<{ start_at: Date }>(
+        'SELECT start_at FROM plan_segment_active WHERE section_id = $1 AND operation_id = $2',
+        [monde.sectionId, monde.operationId],
+      )
+      expect(actif.rows).toHaveLength(1)
+      expect(actif.rows[0]!.start_at.toISOString()).toBe(origin.toISOString())
+    } finally {
+      vi.useRealTimers()
+    }
+  }, 30_000)
 })
 
 function requeteProfil(monde: MondeHttp, method: string, body?: unknown, key?: string) {

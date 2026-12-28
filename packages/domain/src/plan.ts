@@ -33,6 +33,7 @@ export interface BesoinHumainPhase {
 export interface PlanPredecessor {
   id: string
   minDelaySeconds: number
+  maxDelaySeconds?: number
   completedEndSeconds?: number
 }
 

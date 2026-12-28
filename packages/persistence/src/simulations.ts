@@ -2,7 +2,10 @@
 // file de jobs avec bail à expiration et fencing par jeton, résultats revérifiés.
 // Le worker ne détient jamais la seule copie d'un résultat : tout est relu depuis PostgreSQL.
 
+import type { SolutionVerification } from '@mespa/contracts'
 import type { PoolClient } from 'pg'
+
+import { appendAudit } from './planning.js'
 
 // ---------------------------------------------------------------------------
 // Entrées de simulation (photographies immuables et empreintées)
@@ -336,6 +339,71 @@ export async function persisterResultatJob(
      WHERE id = $1`,
     [jobId],
   )
+  return 'ok'
+}
+
+export async function persisterVerificationRefuseeJob(
+  client: PoolClient,
+  jobId: string,
+  workerId: string,
+  leaseToken: number,
+  resultat: {
+    solverStatus: string
+    payload: unknown
+    verification: SolutionVerification
+    detail: string
+  },
+): Promise<'ok' | 'stale' | 'cancelled'> {
+  const verrou = await client.query<{
+    state: string
+    lease_token: string | null
+    lease_worker_id: string | null
+    simulation_id: string
+  }>(
+    'SELECT state, lease_token, lease_worker_id, simulation_id FROM job WHERE id = $1 FOR UPDATE',
+    [jobId],
+  )
+  const courant = verrou.rows[0]
+  if (!courant) return 'stale'
+  if (courant.state === 'CANCELLED') return 'cancelled'
+  if (courant.state !== 'RUNNING') return 'stale'
+  if (courant.lease_worker_id !== workerId || Number(courant.lease_token) !== leaseToken) return 'stale'
+
+  const payload = resultat.payload !== null && typeof resultat.payload === 'object' && !Array.isArray(resultat.payload)
+    ? { ...resultat.payload as Record<string, unknown>, verification: resultat.verification }
+    : { resultatBrut: resultat.payload, verification: resultat.verification }
+  await client.query(
+    `INSERT INTO simulation_result (job_id, simulation_id, solver_status, payload)
+     VALUES ($1, $2, $3, $4) ON CONFLICT (job_id) DO NOTHING`,
+    [jobId, courant.simulation_id, resultat.solverStatus, JSON.stringify(payload)],
+  )
+  await client.query(
+    `UPDATE job SET state = 'FAILED', last_error = $4, finished_at = now(), updated_at = now(),
+       lease_worker_id = NULL, lease_expires_at = NULL
+     WHERE id = $1 AND lease_worker_id = $2 AND lease_token = $3`,
+    [jobId, workerId, leaseToken, resultat.detail.slice(0, 2000)],
+  )
+  const simulation = await client.query<{ section_id: string; author_id: string | null }>(
+    'SELECT section_id, author_id FROM simulation WHERE id = $1',
+    [courant.simulation_id],
+  )
+  await appendAudit(client, {
+    actorId: simulation.rows[0]?.author_id ?? null,
+    action: 'simulation.verification.refused',
+    entity: 'simulation',
+    entityId: courant.simulation_id,
+    scope: `section:${simulation.rows[0]?.section_id ?? ''}`,
+    correlationId: resultat.verification.correlationId,
+    result: 'refused',
+    motive: resultat.detail.slice(0, 1000),
+    payload: {
+      jobId,
+      controllerVersion: resultat.verification.controllerVersion,
+      inputFingerprint: resultat.verification.inputFingerprint,
+      resultFingerprint: resultat.verification.resultFingerprint,
+      violations: resultat.verification.violations,
+    },
+  })
   return 'ok'
 }
 

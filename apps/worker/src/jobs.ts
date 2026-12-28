@@ -12,23 +12,37 @@ import {
   lireSimulationInput,
   validerSimulationInputCourante,
   type SimulationInput,
+  type SolutionVerification,
 } from '@mespa/contracts'
-import { ErreurCharge } from '@mespa/domain'
+import { ErreurCharge, verifyOriginalSolution } from '@mespa/domain'
 import {
   acquerirBailJob,
   annulerJob,
   echouerJob,
+  enTransaction,
   lireEntreeSimulation,
   lireJob,
   lireSimulation,
   persisterResultatJob,
+  persisterVerificationRefuseeJob,
   renouvelerBailJob,
   transitionSimulation,
   type JobRow,
 } from '@mespa/persistence'
-import { resoudre, type ResultatIndustriel, type SortieAdaptateur } from '@mespa/solver-adapter'
+import {
+  resoudre,
+  type CasIndustriel,
+  type OptionsSolveur,
+  type ResultatIndustriel,
+  type SortieAdaptateur,
+} from '@mespa/solver-adapter'
 
 import { construireCasSolveur } from './simulation.js'
+
+export type WorkerResolver = (
+  cas: CasIndustriel,
+  options?: OptionsSolveur,
+) => Promise<SortieAdaptateur<ResultatIndustriel>>
 
 export interface OptionsWorker {
   /** Durée du bail en secondes (défaut 30 s, renouvelé pendant le calcul). */
@@ -39,6 +53,8 @@ export interface OptionsWorker {
   pythonPath?: string
   /** Une seule itération puis arrêt (tests, MESPA_WORKER_ONCE). */
   once?: boolean
+  resolveur?: WorkerResolver
+  now?: () => Date
 }
 
 const LEASE_DEFAUT_S = 30
@@ -133,14 +149,16 @@ export async function traiterProchainJob(
       }
       throw erreur
     }
-    const sortie: SortieAdaptateur<ResultatIndustriel> = bailPerdu
+    const resolveur = options.resolveur ?? resoudre
+    let sortie: SortieAdaptateur<ResultatIndustriel> = bailPerdu
       ? { ok: false, statut: 'CANCELLED', detail: 'bail perdu avant calcul' }
-      : await resoudre(cas, {
+      : await resolveur(cas, {
           pythonPath: options.pythonPath,
           budgetSeconds: options.budgetSeconds ?? entreeValidee.parameters.timeBudgetSeconds,
           threads: entreeValidee.parameters.threads,
           seed: entreeValidee.parameters.seed,
           signal: calculAnnulation.signal,
+          photographie: entreeValidee,
         })
 
     clearInterval(minuteur)
@@ -149,12 +167,49 @@ export async function traiterProchainJob(
       return { jobId: job.id, issue: 'stale', detail: 'bail perdu pendant le calcul' }
     }
 
-    // 4. Persistance sous fencing : refus si le bail a été repris ou si annulé.
     if (!sortie.ok) {
+      if (sortie.verification && 'resultatBrut' in sortie) {
+        const ecriture = await ecrireVerificationRefusee(
+          pool,
+          job.id,
+          workerId,
+          leaseToken,
+          sortie.resultatBrut,
+          sortie.verification,
+          sortie.detail,
+        )
+        if (ecriture === 'ok') return { jobId: job.id, issue: 'failed', detail: sortie.detail }
+        return { jobId: job.id, issue: ecriture, detail: 'écriture refusée par le fencing' }
+      }
       const issue = sortie.statut === 'CANCELLED' ? 'cancelled' : 'failed'
       await marquerEchec(pool, job.id, workerId, leaseToken, sortie.detail)
       return { jobId: job.id, issue, detail: sortie.detail }
     }
+
+    const checkedAt = options.now?.() ?? new Date()
+    const execution = { timeBudgetSeconds: options.budgetSeconds ?? entreeValidee.parameters.timeBudgetSeconds }
+    const preliminary = verifyOriginalSolution({ input: entreeValidee, result: sortie.resultat, checkedAt, execution })
+    if (preliminary.decision === 'REJECTED') {
+      const detail = `solution originale invalide : ${preliminary.violations.map(violation => violation.code).join(', ')}`
+      const ecriture = await ecrireVerificationRefusee(pool, job.id, workerId, leaseToken, sortie.resultat, preliminary, detail)
+      if (ecriture === 'ok') return { jobId: job.id, issue: 'failed', detail }
+      return { jobId: job.id, issue: ecriture, detail: 'écriture refusée par le fencing' }
+    }
+    const normalized = {
+      ...sortie.resultat,
+      verified: true,
+      complete: preliminary.complete,
+      engageable: preliminary.engagementCandidate,
+      verificationScope: 'original-snapshot' as const,
+    }
+    const decisionFinale = verifyOriginalSolution({ input: entreeValidee, result: normalized, checkedAt, execution })
+    if (decisionFinale.decision === 'REJECTED') {
+      const detail = `solution normalisée invalide : ${decisionFinale.violations.map(violation => violation.code).join(', ')}`
+      const ecriture = await ecrireVerificationRefusee(pool, job.id, workerId, leaseToken, normalized, decisionFinale, detail)
+      if (ecriture === 'ok') return { jobId: job.id, issue: 'failed', detail }
+      return { jobId: job.id, issue: ecriture, detail: 'écriture refusée par le fencing' }
+    }
+    sortie = { ok: true, resultat: { ...normalized, verification: decisionFinale } }
 
     const ecriture = await ecrireResultat(pool, job.id, workerId, leaseToken, sortie)
     if (ecriture === 'ok') return { jobId: job.id, issue: 'succeeded' }
@@ -211,15 +266,30 @@ async function ecrireResultat(
   leaseToken: number,
   sortie: Extract<SortieAdaptateur<ResultatIndustriel>, { ok: true }>,
 ): Promise<'ok' | 'stale' | 'cancelled'> {
-  const client = await pool.connect()
-  try {
-    return await persisterResultatJob(client, jobId, workerId, leaseToken, {
-      solverStatus: sortie.resultat.status,
-      payload: sortie.resultat,
-    })
-  } finally {
-    client.release()
-  }
+  return enTransaction(pool, client => persisterResultatJob(client, jobId, workerId, leaseToken, {
+    solverStatus: sortie.resultat.status,
+    payload: sortie.resultat,
+  }))
+}
+
+async function ecrireVerificationRefusee(
+  pool: Pool,
+  jobId: string,
+  workerId: string,
+  leaseToken: number,
+  resultatBrut: unknown,
+  verification: SolutionVerification,
+  detail: string,
+): Promise<'ok' | 'stale' | 'cancelled'> {
+  const payload = resultatBrut !== null && typeof resultatBrut === 'object' && !Array.isArray(resultatBrut)
+    ? { ...resultatBrut as Record<string, unknown>, verification }
+    : { resultatBrut, verification }
+  return enTransaction(pool, client => persisterVerificationRefuseeJob(client, jobId, workerId, leaseToken, {
+    solverStatus: verification.solverStatus,
+    payload,
+    verification,
+    detail,
+  }))
 }
 
 /**

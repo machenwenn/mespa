@@ -18,6 +18,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@mespa/contracts": "workspace:*",
     "@mespa/domain": "workspace:*"
   },
   "devDependencies": {

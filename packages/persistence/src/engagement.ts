@@ -13,7 +13,7 @@ import {
 import type { Pool, PoolClient } from 'pg'
 
 import { enTransaction } from './db.js'
-import { assurerResultatSimulationEngageable, contexteDomainDepuisPhotographie, relirePhotographieSimulationDansTransaction, type ContextePhotographie } from './photographie.js'
+import { assurerResultatSimulationEngageable, contexteDomainDepuisPhotographie, relirePhotographieSimulationDansTransaction, validerPhotographieCommandable, type ContextePhotographie } from './photographie.js'
 import {
   appendAudit,
   appendOutbox,
@@ -117,9 +117,12 @@ export function controlerRegleChargeSimulation(payload: unknown): void {
 
 async function controlerResultatCourantEngageable(client: PoolClient, simulationId: string, businessFingerprint: string | null): Promise<void> {
   if (!businessFingerprint) return
-  const result = await client.query<{ payload: unknown; solver_status: string; state: string }>(
-    `SELECT sr.payload, sr.solver_status, j.state
-     FROM simulation_result sr JOIN job j ON j.id = sr.job_id
+  const result = await client.query<{ payload: unknown; solver_status: string; state: string; input_payload: unknown }>(
+    `SELECT sr.payload, sr.solver_status, j.state, si.payload AS input_payload
+     FROM simulation_result sr
+     JOIN job j ON j.id = sr.job_id
+     JOIN simulation s ON s.id = j.simulation_id
+     JOIN simulation_input si ON si.id = s.input_id
      WHERE j.simulation_id = $1
      ORDER BY sr.created_at DESC LIMIT 1`,
     [simulationId],
@@ -128,7 +131,7 @@ async function controlerResultatCourantEngageable(client: PoolClient, simulation
   if (!row || row.state !== 'SUCCEEDED' || !['OPTIMAL', 'FEASIBLE'].includes(row.solver_status)) {
     throw new ErreurCommandePlanning('CONFLICT', 'aucun résultat industriel vérifié ne peut être engagé')
   }
-  assurerResultatSimulationEngageable(row.payload)
+  assurerResultatSimulationEngageable(row.payload, validerPhotographieCommandable(row.input_payload))
 }
 
 // ---------------------------------------------------------------------------
