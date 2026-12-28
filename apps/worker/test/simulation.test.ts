@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { SimulationInput, validerSimulationInputCourante } from '@mespa/contracts'
+import { DEFAULT_OBJECTIVE_LEVELS, DEFAULT_PRIORITY_CRITERIA, SimulationInput, validerSimulationInputCourante } from '@mespa/contracts'
 import { ErreurCharge } from '@mespa/domain'
 import { chargerCas } from '@mespa/solver-adapter'
 
@@ -37,8 +37,8 @@ function entreeCharge(): SimulationInput {
       code: 'ATELIER-FICTIF',
       profileId: SECTION,
       profileVersion: 1,
-      priorities: [],
-      zones: { frozenUntilSeconds: 0, limitedUntilSeconds: 0 },
+      priorities: DEFAULT_PRIORITY_CRITERIA.map(criterion => ({ ...criterion })),
+      zones: { frozenUntilSeconds: 0, limitedUntilSeconds: 1 },
     }],
     workOrders: [
       {
@@ -122,7 +122,7 @@ function entreeCharge(): SimulationInput {
       seed: 42,
       threads: 1,
       timeBudgetSeconds: 30,
-      objective: { levels: [{ name: 'weightedTardiness', weight: 1 }] },
+      objective: { levels: DEFAULT_OBJECTIVE_LEVELS.map(level => ({ ...level })) },
       hypotheses: [],
     },
     engine: { solver: 'cpsat', model: 'test', profile: 'micro', chargeRule: 'CHG-02-rationnel-v1' },
@@ -322,7 +322,7 @@ describe('CHG-02 · charge transmise au solveur', () => {
     const cas = construireCasSolveur(entree)
     expect(JSON.stringify(entree)).toBe(avant)
     expect(cas.expected?.hypotheses).toEqual(validerSimulationInputCourante(entree).parameters.hypotheses)
-    expect(cas.operations.find(job => job.id === OP_1)?.weight).toBe(5)
+    expect(cas.operations.find(job => job.id === OP_1)?.weight).toBe(20_000)
     expect(cas.operations.find(job => job.id === OP_2)?.weight).toBe(1)
     expect(cas.slots[0]?.windows).toEqual([{ start: 7_200, end: 18_000 }])
 
@@ -514,5 +514,65 @@ describe('HUM-02 · projection du personnel par phase et par plage', () => {
     const zero = construireCasSolveur(fixed)
     expect(zero.operations[0]?.fixedSegments[0]?.phases).toBeUndefined()
     expect(zero.operations[0]?.workforceNeeds).toEqual([{ poolId: POOL, setup: 0, startup: 0, run: 0 }])
+  })
+})
+
+describe('PRI-02 · reproduction des défauts de priorité et de stabilité', () => {
+  it('conserve un engagement dans le gel et transmet les objectifs au lieu de les déclarer absents', () => {
+    const entree = entreeCharge()
+    entree.workOrders = [{ ...entree.workOrders[0]!, quantity: 10 }]
+    entree.operations = [entree.operations[0]!]
+    entree.sections[0]!.zones = { frozenUntilSeconds: 86_400, limitedUntilSeconds: 259_200 }
+    entree.sections[0]!.priorities = DEFAULT_PRIORITY_CRITERIA.map(criterion => ({ ...criterion }))
+    entree.parameters.objective = { levels: [
+      { name: 'incompleteOrders', weight: 1 },
+      { name: 'weightedTardiness', weight: 1 },
+      { name: 'limitedMoves', weight: 1 },
+      { name: 'setupCost', weight: 1 },
+      { name: 'makespan', weight: 1 },
+    ] }
+    entree.activeSegments = [{
+      operationId: OP_1,
+      orderId: OF_1,
+      sectionId: SECTION,
+      slotId: SLOT,
+      startAt: '2027-01-12T07:59:59Z',
+      endAt: '2027-01-12T08:59:59Z',
+    }]
+
+    const cas = construireCasSolveur(entree)
+    expect(cas.operations[0]?.fixedRequired).toBe(true)
+    expect(cas.operations[0]?.fixedSegments).toHaveLength(1)
+    expect(cas.unsupportedConstraints).toEqual([])
+  })
+
+  it('distingue une urgence expirée dans les valeurs explicables par OF', () => {
+    const entree = entreeCharge()
+    entree.workOrders[0]!.urgency = {
+      declared: true,
+      motive: 'Urgence expirée fictive',
+      authorId: '99999999-9999-4999-8999-999999999999',
+      validUntil: '2027-01-11T07:59:59Z',
+      weight: 50,
+    }
+
+    const cas = construireCasSolveur(entree) as unknown as {
+      orders?: { id: string; urgency: { active: boolean; expired: boolean } }[]
+    }
+    expect(cas.orders?.find(order => order.id === OF_1)?.urgency).toMatchObject({ active: false, expired: true })
+  })
+
+  it('explicite une référence nulle pour une classe dont tous les OF sont complets', () => {
+    const cas = construireCasSolveur(SimulationInput.parse(entreeCharge()))
+    expect(cas.orders?.every(order => order.referenceEnd !== undefined)).toBe(true)
+    expect(cas.referenceObjective?.['incompleteOrders:standard']).toBe(0)
+  })
+
+  it('compte les OF incomplets dans la référence sans leur score de priorité', () => {
+    const entree = entreeCharge()
+    entree.horizonSeconds = 3600
+    entree.workOrders[0]!.quantity = 10
+    const cas = construireCasSolveur(SimulationInput.parse(entree))
+    expect(cas.referenceObjective?.['incompleteOrders:standard']).toBe(1)
   })
 })

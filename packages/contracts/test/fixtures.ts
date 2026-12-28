@@ -1,6 +1,6 @@
 // Photographie d'entrée valide utilisée par les tests du contrat.
 
-import type { SimulationInput } from '../src/index.js'
+import { DEFAULT_OBJECTIVE_LEVELS, DEFAULT_PRIORITY_CRITERIA, type SimulationInput } from '../src/index.js'
 
 export function exempleSimulationInput(): SimulationInput {
   return {
@@ -16,14 +16,8 @@ export function exempleSimulationInput(): SimulationInput {
         code: 'ATELIER-1',
         profileId: '44444444-4444-4444-8444-444444444444',
         profileVersion: 1,
-        priorities: [
-          { rank: 1, code: 'started', weight: 0 },
-          { rank: 2, code: 'locked', weight: 0 },
-          { rank: 3, code: 'urgency', weight: 10 },
-          { rank: 4, code: 'latenessRisk', weight: 5 },
-          { rank: 5, code: 'dueDate', weight: 2 },
-          { rank: 6, code: 'seniority', weight: 1 },
-        ],
+        priorities: DEFAULT_PRIORITY_CRITERIA.map(criterion => ({ ...criterion })),
+        zones: { frozenUntilSeconds: 0, limitedUntilSeconds: 1 },
       },
     ],
     workOrders: [
@@ -112,7 +106,7 @@ export function exempleSimulationInput(): SimulationInput {
       seed: 42,
       threads: 1,
       timeBudgetSeconds: 60,
-      objective: { levels: [{ name: 'weightedTardiness', weight: 1 }] },
+      objective: { levels: DEFAULT_OBJECTIVE_LEVELS.map(level => ({ ...level })) },
       hypotheses: [],
     },
     engine: { solver: 'cpsat', model: '0.1.0', profile: 'pilote-1', chargeRule: 'CHG-02-rationnel-v1' },

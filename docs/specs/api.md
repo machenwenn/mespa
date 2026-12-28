@@ -9,6 +9,9 @@ Contrat cible. Les schémas et routes du lot 1 sont alignés sur [MES-020](../mi
 | POST `/operations/{id}/move` | `planning.move` | Translation stricte. Exiger aussi `planning.lock` si verrou demandé |
 | POST `/operations/{id}/locks` et DELETE `/locks/{id}` | `planning.lock` | Ajouter ou retirer selon la portée et le motif |
 | POST `/simulations` | `aps.simulate` | 202, identifiants de simulation et de job, URL de suivi |
+| GET `/sections/{id}/profiles` | `aps.profile.read` | Versions immuables et métadonnées de publication autorisées |
+| POST `/sections/{id}/profiles` | `aps.profile.publish` | Publication conditionnelle, auditée et idempotente d'un profil |
+| POST `/sections/{id}/profiles/preview` | `aps.profile.read` | Classement chiffré de deux OF, sans mutation |
 | GET `/simulations/{id}` et `/jobs/{id}` | `aps.read` | Résultat, progression, indicateurs, statuts et explications |
 | POST `/simulations/{id}/preview` | `aps.read` | Recomposer le plan pour les OF sélectionnés, retourner résumé et jeton lié aux versions |
 | POST `/simulations/{id}/apply` | `aps.apply` et droits du périmètre | Confirmer exactement la sélection prévisualisée |
@@ -47,6 +50,15 @@ Le client transmet `schemaVersion`, `sectionId`, `horizonSeconds` (60 s à 90 jo
 L'en-tête `Idempotency-Key` est un UUID et le corps est limité à 64 Kio. Le serveur fixe la date de référence, les UUID, les versions, les opérations, les charges et toutes les contraintes depuis PostgreSQL. Il renvoie 202 avec `simulationId`, `jobId`, `inputId`, `revision`, `correlationId` et `statusUrl`. `payload`, entrées brutes, statuts, empreintes, segments proposés et toute propriété inconnue produisent 422 sans création. Un rejeu identique restitue la réponse initiale ; une même clé avec un contenu différent produit 409.
 
 La photographie persistée est en v2 et immuable. L'empreinte métier couvre l'état de base ; celle des paramètres couvre notamment les hypothèses, la graine, les fils, le budget, l'objectif, le parent et le moteur. Les métadonnées volatiles sont séparées dans l'empreinte de stockage. Les anciennes photographies restent consultables mais ne sont ni exécutées ni engagées par défaut.
+
+
+### Profils, priorités et stabilité · PRI-02
+
+`GET /sections/{id}/profiles` retourne `schemaVersion`, `sectionId`, `profiles` et `correlationId`. `POST /sections/{id}/profiles` accepte `schemaVersion`, `baseProfileId`, `reason` et un `SchedulingProfileDefinition` complet, avec l'en-tête UUID `Idempotency-Key`. Le profil contient six critères uniques, les protections aux rangs 1/2, les quatre critères métier aux rangs 3 à 6, cinq objectifs dans l'ordre lexicographique et des zones strictement ordonnées. Le corps est limité à 64 Kio. Une base qui n'est plus la dernière version produit 412 ; un rejeu identique restitue la réponse initiale avec `rejoue:true`, et une même clé avec un autre contenu produit 409. La réponse 201 est typée par `PublishProfileResponse`.
+
+`POST /sections/{id}/profiles/preview` accepte exactement deux UUID distincts dans `workOrderIds` et soit `profileId`, soit `profile`, jamais les deux. `referenceDate` et `horizonSeconds` sont facultatifs et bornés. La réponse `ProfilePreviewResponse` donne les deux explications, `firstOrderId`, `secondOrderId`, les critères départageants et la corrélation. Le candidat non persisté porte `profileId:null` et `profileVersion:null`. L'aperçu ne crée aucune photographie, simulation, job ou résultat. Les deux routes refusent une session absente (401), un droit insuffisant (403) et un contenu invalide (422) sans mutation métier.
+
+Les profils publiés ne réécrivent pas les entrées existantes. Les anciennes photographies restent consultables, mais une exécution v2 exige le profil complet. Les zones du dernier profil alimentent aussi le contexte de planification web ; les segments actifs y sont conservés comme références. Le détail des coefficients, objectifs et preuves est dans [la spécification APS](aps.md) et l'[ADR 0037](../decisions/0037-priorites-stabilite.md), avec la [preuve PRI-02](../recette/MES-023-preuve.md).
 
 ### Prévisualisation et application
 

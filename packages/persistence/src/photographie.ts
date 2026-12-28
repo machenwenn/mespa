@@ -1473,6 +1473,13 @@ export function contexteDomainDepuisPhotographie(input: SimulationInput): Contex
         end: relatifPhoto(startedSegment.endAt),
         phases: startedSegment.phases,
       } : undefined,
+      referenceSegments: (input.activeSegments ?? []).filter(segment => segment.operationId === operation.id).map(segment => ({
+        operationId: operation.id,
+        slotId: segment.slotId,
+        start: relatifPhoto(segment.startAt),
+        end: relatifPhoto(segment.endAt),
+        phases: segment.phases,
+      })),
       locked: lock ? {
         slotId: lock.slotId,
         start: relatifPhoto(lock.startAt),

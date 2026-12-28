@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { DEFAULT_OBJECTIVE_LEVELS, DEFAULT_PRIORITY_CRITERIA } from '../packages/contracts/dist/index.js'
 import { construireCasSolveur } from '../apps/worker/dist/simulation.js'
 import { resoudre } from '../solver/adapter/dist/index.js'
 
@@ -44,8 +45,8 @@ function entreeCapacitesVariable() {
       code: 'MICRO-HUM-02',
       profileId: SECTION,
       profileVersion: 1,
-      priorities: [],
-      zones: { frozenUntilSeconds: 0, limitedUntilSeconds: 0 },
+      priorities: DEFAULT_PRIORITY_CRITERIA.map(criterion => ({ ...criterion })),
+      zones: { frozenUntilSeconds: 0, limitedUntilSeconds: 1 },
     }],
     workOrders,
     operations: workOrders.map((order, index) => ({
@@ -94,7 +95,7 @@ function entreeCapacitesVariable() {
       seed: 42,
       threads: 1,
       timeBudgetSeconds: 10,
-      objective: { levels: [] },
+      objective: { levels: DEFAULT_OBJECTIVE_LEVELS.map(level => ({ ...level })) },
       hypotheses: [],
     },
     engine: { solver: 'ortools-cpsat', model: 'mespa-industrial-v1', profile: 'micro', chargeRule: 'CHG-02-rationnel-v1' },

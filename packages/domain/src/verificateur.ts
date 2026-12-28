@@ -2,7 +2,7 @@
 // Toute violation est expliquée par un code stable (REQ-APS-007). Aucune date inventée.
 
 import type { PlanInput, PlanOperation, PlanSegment, PlageEffectif, ResultatVerification, Violation, WindowSec } from './plan.js'
-import { zoneTouchee } from './zones.js'
+import { segmentReferenceInchange, zoneTouchee } from './zones.js'
 import { analyserEffectifsPlan } from './workforce.js'
 
 /** Plages ouvertes d'un slot. */
@@ -39,8 +39,12 @@ export function verifierPlan(input: PlanInput): ResultatVerification {
     if (s.end <= s.start) violations.push({ code: 'SEGMENT_INVALIDE', operationId: s.operationId, detail: 'durée non positive' })
     if (!o.slotIds.includes(s.slotId)) violations.push({ code: 'NO_ELIGIBLE_RESOURCE', operationId: s.operationId, slotId: s.slotId, detail: 'slot non éligible' })
     if (s.end > input.horizonSeconds) violations.push({ code: 'OUTSIDE_HORIZON', operationId: s.operationId, detail: `fin ${s.end} > horizon ${input.horizonSeconds}` })
-    if (!segmentCoveredBy(s, slotWindows(input, s.slotId))) {
+    const debutCalendre = o.started ? Math.max(0, s.start) : s.start
+    if (!segmentCoveredBy({ start: debutCalendre, end: s.end }, slotWindows(input, s.slotId))) {
       violations.push({ code: 'CALENDAR_CAPACITY', operationId: s.operationId, slotId: s.slotId, detail: 'segment hors plages ouvertes' })
+    }
+    if ((o.started || o.locked) && o.referenceSegments && o.referenceSegments.length > 0 && !segmentReferenceInchange(o, s)) {
+      violations.push({ code: 'LOCK_CONFLICT', operationId: s.operationId, detail: 'segment engagé modifié sans retrait autorisé' })
     }
     // Verrou : le placement conservé doit être respecté.
     if (o.locked) {
@@ -48,9 +52,8 @@ export function verifierPlan(input: PlanInput): ResultatVerification {
       const memePlage = s.start >= o.locked.start && s.end <= o.locked.end
       if (!meme || !memePlage) violations.push({ code: 'LOCK_CONFLICT', operationId: s.operationId, detail: 'placement contraire au verrou' })
     }
-    // Gel : un travail non commencé ne peut entrer dans la zone gelée.
-    if (!o.started && !o.locked && zoneTouchee(s.start, s.end, input.zones) === 'gelee' && s.start < input.zones.frozenUntilSeconds) {
-      violations.push({ code: 'FROZEN_WINDOW', operationId: s.operationId, detail: 'segment en zone gelée' })
+    if (!o.started && !o.locked && zoneTouchee(s.start, s.end, input.zones) === 'gelee' && s.start < input.zones.frozenUntilSeconds && !segmentReferenceInchange(o, s)) {
+      violations.push({ code: 'FROZEN_WINDOW', operationId: s.operationId, detail: 'segment nouveau ou modifié en zone gelée' })
     }
     const liste = parOperation.get(s.operationId) ?? []
     liste.push(s)

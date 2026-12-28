@@ -1,4 +1,4 @@
-import { SimulationInput } from './aps.js'
+import { SchedulingProfileDefinition, SimulationInput } from './aps.js'
 import { canonicalize, fingerprint } from './canonical.js'
 
 export const SIMULATION_SNAPSHOT_VERSION = 2 as const
@@ -255,6 +255,16 @@ export function validerSimulationInputCourante(payload: unknown): SimulationInpu
   exiger(entree.diagnostics !== undefined, 'diagnostics absents')
   exiger(entree.scenarioDiff !== undefined, 'diff de scénario absent')
   exiger(entree.sections.every(section => section.zones !== undefined), 'zones de stabilité absentes')
+  for (const section of entree.sections) {
+    const profil = SchedulingProfileDefinition.safeParse({
+      code: section.code,
+      priorities: section.priorities.map(criterion => ({ ...criterion, enabled: criterion.enabled ?? true })),
+      objective: entree.parameters.objective,
+      zones: section.zones,
+    })
+    if (!profil.success) exiger(false, `profil de section invalide : ${profil.error.issues.map(issue => issue.message).join(' ; ')}`)
+  }
+  exiger(entree.workOrders.every(order => order.urgency?.weight === undefined || Number.isInteger(order.urgency.weight)), 'poids d’urgence non entier')
   exiger(entree.resources.every(resource => resource.slots.every(slot => slot.windows !== undefined)), 'calendrier résolu absent')
   exiger(entree.externalCommitments.every(commitment => commitment.durationSeconds !== undefined && commitment.workforceNeeds !== undefined && commitment.setupSeconds !== undefined && commitment.interruptible !== undefined && commitment.eligibleSlotIds !== undefined && commitment.started !== undefined && commitment.createdAt !== undefined && commitment.windows !== undefined), 'engagement externe incomplet')
   exiger(entree.workOrders.every(order => order.selected !== undefined && order.snapshotId !== undefined && order.routingId !== undefined && order.routingVersion !== undefined && order.releasedAt !== undefined), 'version de libération absente')
@@ -305,6 +315,7 @@ export function empreinteParametresSimulation(entree: SimulationInput): string {
     seed: normalise.parameters.seed,
     threads: normalise.parameters.threads,
     timeBudgetSeconds: normalise.parameters.timeBudgetSeconds,
+    deterministicTimeBudget: normalise.parameters.deterministicTimeBudget,
     objective: normalise.parameters.objective,
     hypotheses: normalise.parameters.hypotheses,
     parentSimulationId: normalise.parameters.parentSimulationId,

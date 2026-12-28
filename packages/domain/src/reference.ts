@@ -2,14 +2,15 @@
 // (REQ-APS-004.2). Point de comparaison obligatoire du solveur — une heuristique seule ne
 // clôt pas la tâche APS, mais cette référence sert de borne et d'amorce.
 
-import type { PlanInput, PlanOperation, PlanSegment } from './plan.js'
+import type { CodeViolation, PlanInput, PlanOperation, PlanSegment } from './plan.js'
 import { comparerPriorite, ORDRE_INITIAL, type ContextePriorite } from './priorites.js'
 import { segmentCoveredBy, slotWindows, verifierPlan } from './verificateur.js'
+import { operationToucheParLeGel } from './zones.js'
 import { repartirPhasesOperation } from './workforce.js'
 
 export interface ResultatReference {
   segments: PlanSegment[]
-  unplaced: { operationId: string; reasons: { code: 'NO_ELIGIBLE_RESOURCE' | 'RESOURCE_CAPACITY' | 'CALENDAR_CAPACITY' | 'WORKFORCE_CAPACITY' | 'PREDECESSOR_NOT_SCHEDULABLE' | 'OUTSIDE_HORIZON'; detail: string }[] }[]
+  unplaced: { operationId: string; reasons: { code: CodeViolation; detail: string }[] }[]
   ordre: string[]
 }
 
@@ -74,25 +75,47 @@ function essaisPlacementSlot(input: PlanInput, op: PlanOperation, slotId: string
  * on vérifie chaque placement avec le vérificateur indépendant avant de le retenir.
  */
 export function construireReference(base: Omit<PlanInput, 'segments'>, ctx: ContextePriorite = { ordre: ORDRE_INITIAL, finAuPlusTot: () => Number.POSITIVE_INFINITY }): ResultatReference {
-  const input: PlanInput = { ...base, segments: [] }
+  const proteges = new Set<string>()
+  const segmentsInitiaux: PlanSegment[] = []
+  for (const op of base.operations) {
+    const references = op.referenceSegments ?? []
+    if (references.length > 0 && (op.started || op.locked || operationToucheParLeGel(op, base.zones))) {
+      proteges.add(op.id)
+      segmentsInitiaux.push(...references.map(segment => ({ ...segment })))
+    } else if (op.started && op.startedSegment) {
+      proteges.add(op.id)
+      segmentsInitiaux.push({ operationId: op.id, ...op.startedSegment })
+    } else if (op.locked?.slotId) {
+      proteges.add(op.id)
+      segmentsInitiaux.push({ operationId: op.id, slotId: op.locked.slotId, start: op.locked.start, end: op.locked.end })
+    }
+  }
+  const input: PlanInput = { ...base, segments: segmentsInitiaux }
   const ordre = [...base.operations].sort((a, b) => comparerPriorite(a, b, ctx))
-  const unplaced: ResultatReference['unplaced'] = []
+  const initiaux = verifierPlan(input).violations
+  const unplaced: ResultatReference['unplaced'] = [...proteges].flatMap(operationId => {
+    const reasons = initiaux.filter(violation => violation.operationId === operationId)
+    return reasons.length > 0 ? [{ operationId, reasons }] : []
+  })
 
   for (const op of ordre) {
-    // Commencée ou verrouillée : on conserve le placement existant.
-    if (op.started && op.startedSegment) {
-      input.segments.push({ operationId: op.id, ...op.startedSegment })
-      continue
-    }
+    if (proteges.has(op.id)) continue
     let earliest = 0
-    if (op.predecessorId) {
-      const pred = input.segments.filter(s => s.operationId === op.predecessorId)
-      if (pred.length === 0) {
-        unplaced.push({ operationId: op.id, reasons: [{ code: 'PREDECESSOR_NOT_SCHEDULABLE', detail: `prédécesseur ${op.predecessorId} non placé` }] })
-        continue
+    const predecessors = [
+      ...(op.predecessorId ? [{ id: op.predecessorId, minDelaySeconds: op.minDelaySeconds, completedEndSeconds: undefined }] : []),
+      ...(op.predecessors ?? []),
+    ]
+    for (const predecessor of predecessors) {
+      const pred = input.segments.filter(s => s.operationId === predecessor.id)
+      const end = pred.length > 0 ? Math.max(...pred.map(s => s.end)) : predecessor.completedEndSeconds
+      if (end === undefined) {
+        unplaced.push({ operationId: op.id, reasons: [{ code: 'PREDECESSOR_NOT_SCHEDULABLE', detail: `prédécesseur ${predecessor.id} non placé` }] })
+        earliest = Number.POSITIVE_INFINITY
+        break
       }
-      earliest = Math.max(...pred.map(s => s.end)) + op.minDelaySeconds
+      earliest = Math.max(earliest, end + predecessor.minDelaySeconds)
     }
+    if (!Number.isFinite(earliest)) continue
     if (op.slotIds.length === 0) {
       unplaced.push({ operationId: op.id, reasons: [{ code: 'NO_ELIGIBLE_RESOURCE', detail: 'aucune ressource éligible' }] })
       continue

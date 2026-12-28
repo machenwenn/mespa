@@ -5,7 +5,7 @@
 import { z } from 'zod'
 
 import { CorrelationId, IdempotencyKey, IsoTimestamp, PageQuery, SchemaVersion, Uuid } from './common.js'
-import { AllocatedPhaseSeconds, SimulationOutput } from './aps.js'
+import { AllocatedPhaseSeconds, OrderExplanation, SchedulingProfileDefinition, SimulationOutput } from './aps.js'
 import { JOB_STATES, SIMULATION_CYCLES } from './codes.js'
 
 /** En-têtes communs exigés sur les commandes. */
@@ -68,7 +68,7 @@ export const CreateSimulationHypothesis = z.discriminatedUnion('kind', [
     kind: z.literal('urgency'),
     ...HypothesisLabel,
     workOrderId: Uuid,
-    weight: z.number().positive().max(100),
+    weight: z.int().positive().max(100),
     validUntil: IsoTimestamp.optional(),
   }),
   z.strictObject({
@@ -91,6 +91,7 @@ export const CreateSimulation = z.strictObject({
     seed: z.int().nonnegative().max(2_147_483_647),
     threads: z.int().min(1).max(64).default(1),
     timeBudgetSeconds: z.int().min(1).max(3600),
+    deterministicTimeBudget: z.number().positive().max(3600).optional(),
   }),
   hypotheses: z.array(CreateSimulationHypothesis).max(20).default([]),
   parentSimulationId: Uuid.optional(),
@@ -111,6 +112,75 @@ export const SimulationApply = z.strictObject({
 export const RestorePreview = z.strictObject({
   schemaVersion: SchemaVersion,
   reason: z.string().min(1),
+})
+
+export const PublishProfile = z.strictObject({
+  schemaVersion: SchemaVersion,
+  baseProfileId: Uuid,
+  reason: z.string().trim().min(1).max(1000),
+  profile: SchedulingProfileDefinition,
+})
+
+export const PreviewProfile = z.strictObject({
+  schemaVersion: SchemaVersion,
+  profileId: Uuid.optional(),
+  profile: SchedulingProfileDefinition.optional(),
+  workOrderIds: z.array(Uuid).length(2),
+  referenceDate: IsoTimestamp.optional(),
+  horizonSeconds: z.int().min(60).max(90 * 24 * 3600).optional(),
+}).refine(command => (command.profileId === undefined) !== (command.profile === undefined), 'un profil persisté ou candidat est requis')
+
+export const SchedulingProfileView = z.strictObject({
+  id: Uuid,
+  sectionId: Uuid,
+  code: z.string().min(1),
+  version: z.int().positive(),
+  priorities: z.array(z.strictObject({
+    rank: z.int().min(1).max(6),
+    code: z.enum(['started', 'locked', 'urgency', 'latenessRisk', 'dueDate', 'seniority']),
+    weight: z.number().nonnegative(),
+    enabled: z.boolean().optional(),
+  })),
+  objective: z.strictObject({ levels: z.array(z.strictObject({
+    name: z.enum(['incompleteOrders', 'weightedTardiness', 'limitedMoves', 'setupCost', 'makespan']),
+    weight: z.number().positive(),
+  })).max(5) }),
+  zones: z.strictObject({
+    frozenUntilSeconds: z.int().nonnegative(),
+    limitedUntilSeconds: z.int().nonnegative(),
+  }),
+  parentProfileId: Uuid.nullable(),
+  publishedBy: Uuid.nullable(),
+  publishedAt: IsoTimestamp.nullable(),
+  createdAt: IsoTimestamp,
+})
+
+export const ProfilePreviewView = z.strictObject({
+  schemaVersion: SchemaVersion,
+  sectionId: Uuid,
+  profileId: Uuid.nullable(),
+  profileVersion: z.int().positive().nullable(),
+  referenceDate: IsoTimestamp,
+  orders: z.array(OrderExplanation).length(2),
+  firstOrderId: Uuid,
+  secondOrderId: Uuid,
+  departingCriteria: z.array(z.string().min(1)),
+})
+
+export const ProfileListResponse = z.strictObject({
+  schemaVersion: SchemaVersion,
+  sectionId: Uuid,
+  profiles: z.array(SchedulingProfileView),
+  correlationId: CorrelationId,
+})
+
+export const PublishProfileResponse = SchedulingProfileView.extend({
+  correlationId: CorrelationId,
+  rejoue: z.boolean(),
+})
+
+export const ProfilePreviewResponse = ProfilePreviewView.extend({
+  correlationId: CorrelationId,
 })
 
 /** Réponse 202 d'une création de simulation : identifiants et URL de suivi. */
@@ -235,6 +305,13 @@ export const VersionSummary = z.strictObject({
 export type CreateWorkOrder = z.infer<typeof CreateWorkOrder>
 export type MoveOperation = z.infer<typeof MoveOperation>
 export type CreateSimulation = z.infer<typeof CreateSimulation>
+export type PublishProfile = z.infer<typeof PublishProfile>
+export type PreviewProfile = z.infer<typeof PreviewProfile>
+export type SchedulingProfileView = z.infer<typeof SchedulingProfileView>
+export type ProfilePreviewView = z.infer<typeof ProfilePreviewView>
+export type ProfileListResponse = z.infer<typeof ProfileListResponse>
+export type PublishProfileResponse = z.infer<typeof PublishProfileResponse>
+export type ProfilePreviewResponse = z.infer<typeof ProfilePreviewResponse>
 export type SimulationApply = z.infer<typeof SimulationApply>
 export type SimulationAccepted = z.infer<typeof SimulationAccepted>
 export type PlanProjection = z.infer<typeof PlanProjection>

@@ -11,7 +11,7 @@ Les contrôles Node, les tests de paquets et les essais PostgreSQL apportent des
 | SNP-02 | [MES-020](../missions/MES-020.md) · [Preuve locale initiale](MES-020-preuve.md) · La même révision produit les mêmes entrées métier. Aucun corps client ne remplace la gamme ; les effets temporels sont raccordés en MES-021. |
 | OPT-04 | [MES-021](../missions/MES-021.md) · [Preuve locale](MES-021-preuve.md) · Le solveur respecte les créneaux, alternatives, dépendances et réglages voisins ; engagement encore interdit. |
 | HUM-02 | [MES-022](../missions/MES-022.md) · Les plafonds 8, 5 et 2 restent locaux à chaque plage et à chaque groupe. |
-| PRI-02 | [MES-023](../missions/MES-023.md) · Les urgences respectent les protections et chaque compromis est quantifiable. |
+| PRI-02 | [MES-023](../missions/MES-023.md) · [Preuve locale en revue](MES-023-preuve.md) · Les urgences respectent les protections et chaque compromis est quantifiable. |
 | VER-02 | [MES-024](../missions/MES-024.md) · Le contrôleur bloque tout plan qui enfreint une contrainte de la photographie d’origine. |
 | ENG-02 | [MES-025](../missions/MES-025.md) · La sélection exacte est revalidée en base et engagée une seule fois. |
 | ADM-02 | [MES-026](../missions/MES-026.md) · Un administrateur configure un atelier et libère un OF sans SQL manuel. |

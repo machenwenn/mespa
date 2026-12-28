@@ -236,6 +236,10 @@ class IndustrialOperation:
     fixed_segments: tuple[FixedSegment, ...]
     invalid_reason: dict | None
     workforce_needs: tuple[WorkforceNeed, ...]
+    priority_class: str = "standard"
+    priority_class_rank: int = 99
+    reference_segments: tuple[FixedSegment, ...] = ()
+    zones: tuple[int, int] | None = None
 
     @property
     def production_seconds(self) -> int:
@@ -280,6 +284,8 @@ class IndustrialProblem:
     engagement_allowed: bool
     unsupported_constraints: tuple[str, ...]
     expected: dict | None = None
+    orders: tuple[dict, ...] = ()
+    reference_objective: dict = field(default_factory=dict)
 
     @classmethod
     def from_dict(cls, data: dict) -> "IndustrialProblem":
@@ -370,15 +376,41 @@ class IndustrialProblem:
             due = raw.get("due")
             if due is not None:
                 due = _integer(due, f"operations[{index}].due")
-            weight = raw.get("weight")
-            if isinstance(weight, bool) or not isinstance(weight, (int, float)) or weight <= 0:
-                raise ValueError(f"poids positif requis pour {operation_id}")
+            weight = _integer(raw.get("weight"), f"poids de {operation_id}", 1)
+            if weight > 1_000_000:
+                raise ValueError(f"poids borné requis pour {operation_id}")
+            priority_class = raw.get("priorityClass", "standard")
+            if not isinstance(priority_class, str) or not priority_class:
+                raise ValueError(f"classe de priorité invalide pour {operation_id}")
+            priority_class_rank = _integer(raw.get("priorityClassRank", 99), f"rang de classe de {operation_id}", 0)
+            zones = None
+            if raw.get("zones") is not None:
+                frozen = _integer(raw["zones"].get("frozenUntilSeconds"), f"gel de {operation_id}", 0)
+                limited = _integer(raw["zones"].get("limitedUntilSeconds"), f"zone limitée de {operation_id}", 1)
+                if limited <= frozen:
+                    raise ValueError(f"bornes de stabilité non ordonnées pour {operation_id}")
+                zones = (frozen, limited)
             eligible = tuple(_identifier(value, f"slot éligible de {operation_id}") for value in raw.get("eligibleSlotIds", []))
             if not eligible or len(set(eligible)) != len(eligible):
                 raise ValueError(f"slots éligibles requis et uniques pour {operation_id}")
             for slot_id in eligible:
                 if slot_id not in slot_map:
                     raise ValueError(f"slot {slot_id} absent pour {operation_id}")
+            reference_segments = tuple(
+                fixed_segment(value, f"segment de référence de {operation_id}")
+                for value in raw.get("referenceSegments", [])
+            )
+            for segment in reference_segments:
+                slot = slot_map.get(segment.slot_id)
+                if (
+                    segment.operation_id != operation_id
+                    or segment.order_id != order_id
+                    or segment.slot_id not in eligible
+                    or slot is None
+                    or slot.resource_id != segment.resource_id
+                    or segment.end > horizon
+                ):
+                    raise ValueError(f"segment de référence incohérent pour {operation_id}")
             predecessors = []
             for raw_predecessor in raw.get("predecessors", []):
                 minimum = _integer(raw_predecessor.get("minDelaySeconds"), f"délai minimal de {operation_id}", 0)
@@ -410,6 +442,7 @@ class IndustrialProblem:
                     raise ValueError(f"segment fixe incohérent pour {operation_id}")
             needs = validate_needs(raw.get("workforceNeeds", []), operation_id)
             validate_fixed_phases(fixed, needs, operation_id)
+            validate_fixed_phases(reference_segments, needs, operation_id)
             setup_key = raw.get("setupKey")
             if setup_key is not None:
                 setup_key = _identifier(setup_key, f"setupKey de {operation_id}")
@@ -431,9 +464,26 @@ class IndustrialProblem:
                 fixed_segments=fixed,
                 invalid_reason=invalid_reason,
                 workforce_needs=needs,
+                priority_class=priority_class,
+                priority_class_rank=priority_class_rank,
+                reference_segments=reference_segments,
+                zones=zones,
             )
             operations.append(operation)
             operation_map[operation_id] = operation
+
+        operations_by_order = {}
+        for operation in operations:
+            operations_by_order.setdefault(operation.order_id, []).append(operation)
+        for order_id, group in operations_by_order.items():
+            first = group[0]
+            if any(
+                operation.due != first.due
+                or operation.weight != first.weight
+                or operation.priority_class != first.priority_class
+                for operation in group[1:]
+            ):
+                raise ValueError(f"critères incohérents entre opérations de {order_id}")
 
         visiting = set()
         visited = set()
@@ -524,6 +574,27 @@ class IndustrialProblem:
         expected = data.get("expected")
         if expected is not None and not isinstance(expected, dict):
             raise ValueError("expected invalide")
+        raw_orders = data.get("orders", [])
+        if not isinstance(raw_orders, list):
+            raise ValueError("orders invalide")
+        order_ids = set()
+        for order in raw_orders:
+            if not isinstance(order, dict):
+                raise ValueError("OF industriel invalide")
+            order_id = _identifier(order.get("id"), "orders.id")
+            if order_id in order_ids:
+                raise ValueError(f"OF dupliqué {order_id}")
+            order_ids.add(order_id)
+            _integer(order.get("score"), f"score de {order_id}", 0)
+            _integer(order.get("weight"), f"poids de {order_id}", 1)
+            _integer(order.get("startingRank"), f"rang de {order_id}", 1)
+            _identifier(order.get("priorityClass"), f"classe de {order_id}")
+            _integer(order.get("priorityClassRank"), f"rang de classe de {order_id}", 0)
+            if not isinstance(order.get("criteria"), list) or not isinstance(order.get("urgency"), dict):
+                raise ValueError(f"explications incomplètes pour {order_id}")
+        reference_objective = data.get("referenceObjective", {})
+        if not isinstance(reference_objective, dict):
+            raise ValueError("referenceObjective invalide")
         return cls(
             case_id=case_id,
             horizon=horizon,
@@ -538,6 +609,8 @@ class IndustrialProblem:
             engagement_allowed=data["engagementAllowed"],
             unsupported_constraints=tuple(sorted(unsupported_set)),
             expected=expected,
+            orders=tuple(raw_orders),
+            reference_objective=reference_objective,
         )
 
 
@@ -621,6 +694,14 @@ class IndustrialSolution:
     solve_time_sec: float = 0.0
     bound: float | None = None
     optimality_gap: float | None = None
+    objective: tuple[dict, ...] = ()
+    level_reached: int = 0
+    order_explanations: tuple[dict, ...] = ()
+    stability: tuple[dict, ...] = ()
+    max_tardiness: int = 0
+    late_urgent_orders: int = 0
+    limited_moves: int = 0
+    absolute_shift_seconds: int = 0
 
     def to_dict(self) -> dict:
         placed = sum(1 for state in self.operation_states if state.placed)
@@ -639,9 +720,17 @@ class IndustrialSolution:
             "operationStates": [state.to_dict() for state in self.operation_states],
             "unplaced": list(self.unplaced),
             "workforce": list(self.workforce),
+            "objective": list(self.objective),
+            "levelReached": self.level_reached,
+            "orderExplanations": list(self.order_explanations),
+            "stability": list(self.stability),
             "indicators": {
                 "incompleteOrders": self.incomplete_orders,
                 "weightedTardinessSeconds": self.weighted_tardiness,
+                "maxTardinessSeconds": self.max_tardiness,
+                "lateUrgentOrders": self.late_urgent_orders,
+                "limitedMoves": self.limited_moves,
+                "absoluteShiftSeconds": self.absolute_shift_seconds,
                 "setupSeconds": self.setup_seconds,
                 "makespan": self.makespan,
                 "placedOperations": placed,

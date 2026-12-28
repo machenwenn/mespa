@@ -43,6 +43,8 @@ export const AUDIT_ACTIONS = [
   'simulation.created',
   'simulation.applied',
   'simulation.discarded',
+  'profile.published',
+  'profile.publish.refused',
   'version.restored',
   'export',
 ] as const

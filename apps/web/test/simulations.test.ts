@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Pool } from 'pg'
 import { NextRequest } from 'next/server'
 
-import { SimulationAccepted, validerSimulationInputCourante } from '@mespa/contracts'
+import { DEFAULT_OBJECTIVE_LEVELS, DEFAULT_PRIORITY_CRITERIA, initialSchedulingProfile, ProfilePreviewResponse, ProfileListResponse, PublishProfileResponse, SimulationAccepted, validerSimulationInputCourante } from '@mespa/contracts'
 import {
   creerGammePubliee,
   creerOF,
@@ -17,6 +17,8 @@ import {
 
 import { POST as creerSimulation } from '../app/api/v1/simulations/route'
 import { POST as previsualiserSimulation } from '../app/api/v1/simulations/[id]/preview/route'
+import { GET as listerProfilsHttp, POST as publierProfilHttp } from '../app/api/v1/sections/[id]/profiles/route'
+import { POST as apercevoirProfilHttp } from '../app/api/v1/sections/[id]/profiles/preview/route'
 
 vi.mock('../lib/db', () => ({ getPool: () => pool }))
 
@@ -101,6 +103,9 @@ interface MondeHttp {
   orderId: string
   operationId: string
   slotId: string
+  articleRevisionId: string
+  routingId: string
+  reference: Date
 }
 
 async function creerMondeHttp(): Promise<MondeHttp> {
@@ -112,8 +117,8 @@ async function creerMondeHttp(): Promise<MondeHttp> {
     const profile = await client.query<{ id: string }>(
       `INSERT INTO scheduling_profile (
          section_id, code, version, priorities, objective, frozen_until_seconds, limited_until_seconds
-       ) VALUES ($1, 'PROFIL-HTTP', 1, '[]', $2, 0, 0) RETURNING id`,
-      [sectionId, JSON.stringify({ levels: [{ name: 'weightedTardiness', weight: 1 }] })],
+       ) VALUES ($1, 'PROFIL-HTTP', 1, $2, $3, 0, 1) RETURNING id`,
+      [sectionId, JSON.stringify(DEFAULT_PRIORITY_CRITERIA), JSON.stringify({ levels: DEFAULT_OBJECTIVE_LEVELS })],
     )
     const calendar = await client.query<{ id: string }>(
       'INSERT INTO calendar (site_id, label) VALUES ($1, $2) RETURNING id',
@@ -189,7 +194,14 @@ async function creerMondeHttp(): Promise<MondeHttp> {
     unite: 'piece',
     versionCalcul: '1',
   }, { at: reference })
-  return { ...base, orderId: order.id, operationId: release.operationIds[0]! }
+  return {
+    ...base,
+    orderId: order.id,
+    operationId: release.operationIds[0]!,
+    articleRevisionId: gamme.articleRevisionId,
+    routingId: gamme.routingId,
+    reference,
+  }
 }
 
 function requeteCreation(monde: MondeHttp, cle: string, label = 'Simulation HTTP') {
@@ -242,5 +254,133 @@ avecBase('SNP-02 · parcours HTTP positif et contrats consommateurs', () => {
       [monde.sectionId],
     )
     expect(simulations.rows[0]!.n).toBe(1)
+  })
+})
+
+function requeteProfil(monde: MondeHttp, method: string, body?: unknown, key?: string) {
+  return new NextRequest(`http://mespa.invalid/api/v1/sections/${monde.sectionId}/profiles`, {
+    method,
+    headers: {
+      'content-type': 'application/json',
+      'x-mespa-user': monde.userId,
+      ...(key ? { 'idempotency-key': key } : {}),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  })
+}
+
+async function creerSecondOFHttp(monde: MondeHttp): Promise<string> {
+  const older = await creerOF(pool, monde.sectionId, {
+    quantity: 1,
+    unit: 'piece',
+    articleRevisionId: monde.articleRevisionId,
+    dueAt: new Date(monde.reference.getTime() + 3_600_000),
+    ref: { source: 'ERP-FICTIF', number: `PRI-HTTP-${crypto.randomUUID()}`, observedAt: monde.reference },
+  })
+  await libererOF(pool, older.id, {
+    routingId: monde.routingId,
+    gammeRevision: 'REV-HTTP',
+    gammeVersion: 1,
+    quantite: 1,
+    unite: 'piece',
+    versionCalcul: '1',
+  }, { at: monde.reference })
+  await pool.query(
+    `UPDATE work_order SET created_at = $2, due_at = $3,
+       urgency_declared = TRUE, urgency_motive = 'Urgence fictive HTTP PRI-02',
+       urgency_author_id = $4, urgency_valid_until = $3, urgency_weight = 1
+     WHERE id = $1`,
+    [monde.orderId, monde.reference, new Date(monde.reference.getTime() + 3_600_000), monde.userId],
+  )
+  await pool.query(
+    'UPDATE work_order SET created_at = $2 WHERE id = $1',
+    [older.id, new Date(monde.reference.getTime() - 86_400_000)],
+  )
+  return older.id
+}
+
+function profilInverseHttp() {
+  const profile = initialSchedulingProfile('PROFIL-HTTP')
+  profile.zones = { frozenUntilSeconds: 0, limitedUntilSeconds: 1 }
+  profile.priorities = profile.priorities.map(criterion => {
+    if (criterion.code === 'urgency') return { ...criterion, rank: 6, weight: 1 }
+    if (criterion.code === 'seniority') return { ...criterion, rank: 3, weight: 10 }
+    return criterion
+  })
+  return profile
+}
+
+avecBase('PRI-02 · publication HTTP, droits et rejeu', () => {
+  it('refuse sans droit puis publie une version immuable sans réécriture', async () => {
+    const monde = await creerMondeHttp()
+    const params = { params: Promise.resolve({ id: monde.sectionId }) }
+    const initialList = await listerProfilsHttp(requeteProfil(monde, 'GET'), params)
+    expect(initialList.status).toBe(200)
+    expect(ProfileListResponse.parse(await initialList.json()).profiles).toHaveLength(1)
+
+    const candidate = profilInverseHttp()
+    const command = {
+      schemaVersion: 1,
+      baseProfileId: monde.profileId,
+      reason: 'Inversion fictive HTTP PRI-02',
+      profile: candidate,
+    }
+    const forbidden = await publierProfilHttp(requeteProfil(monde, 'POST', command, crypto.randomUUID()), params)
+    expect(forbidden.status).toBe(403)
+    expect((await pool.query('SELECT count(*)::int AS n FROM scheduling_profile WHERE section_id = $1', [monde.sectionId])).rows[0]!.n).toBe(1)
+
+    await pool.query("UPDATE user_role SET role_code = 'admin' WHERE user_id = $1", [monde.userId])
+    const key = crypto.randomUUID()
+    const published = await publierProfilHttp(requeteProfil(monde, 'POST', command, key), params)
+    expect(published.status).toBe(201)
+    const view = PublishProfileResponse.parse(await published.json())
+    expect(view).toMatchObject({ version: 2, parentProfileId: monde.profileId, publishedBy: monde.userId })
+    const replay = await publierProfilHttp(requeteProfil(monde, 'POST', command, key), params)
+    expect(replay.status).toBe(201)
+    expect((await replay.json()).rejoue).toBe(true)
+    const stale = await publierProfilHttp(requeteProfil(monde, 'POST', command, crypto.randomUUID()), params)
+    expect(stale.status).toBe(412)
+    const finalList = await listerProfilsHttp(requeteProfil(monde, 'GET'), params)
+    expect(ProfileListResponse.parse(await finalList.json()).profiles.map(profile => profile.version)).toEqual([1, 2])
+  })
+})
+
+avecBase('PRI-02 · aperçu HTTP de deux OF persistés', () => {
+  it('inverse le gagnant sans photographie nouvelle et borne le corps', async () => {
+    const monde = await creerMondeHttp()
+    const olderId = await creerSecondOFHttp(monde)
+    const workOrderIds = [monde.orderId, olderId]
+    const before = await pool.query<{ n: number }>('SELECT count(*)::int AS n FROM simulation_input')
+    const preview = async (body: unknown) => apercevoirProfilHttp(new NextRequest(
+      `http://mespa.invalid/api/v1/sections/${monde.sectionId}/profiles/preview`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-mespa-user': monde.userId },
+        body: JSON.stringify(body),
+      },
+    ), { params: Promise.resolve({ id: monde.sectionId }) })
+    const common = { schemaVersion: 1, workOrderIds, referenceDate: monde.reference.toISOString(), horizonSeconds: 7200 }
+    const initialResponse = await preview({ ...common, profileId: monde.profileId })
+    expect(initialResponse.status).toBe(200)
+    const initial = ProfilePreviewResponse.parse(await initialResponse.json())
+    expect(initial.firstOrderId).toBe(monde.orderId)
+    expect(initial.profileVersion).toBe(1)
+    const invertedResponse = await preview({ ...common, profile: profilInverseHttp() })
+    expect(invertedResponse.status).toBe(200)
+    const inverted = ProfilePreviewResponse.parse(await invertedResponse.json())
+    expect(inverted.firstOrderId).toBe(olderId)
+    expect(inverted.profileId).toBeNull()
+    expect(inverted.departingCriteria.length).toBeGreaterThan(0)
+    expect((await pool.query<{ n: number }>('SELECT count(*)::int AS n FROM simulation_input')).rows[0]!.n).toBe(before.rows[0]!.n)
+
+    const oversized = await apercevoirProfilHttp(new NextRequest(
+      `http://mespa.invalid/api/v1/sections/${monde.sectionId}/profiles/preview`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'content-length': '65537', 'x-mespa-user': monde.userId },
+        body: '{}',
+      },
+    ), { params: Promise.resolve({ id: monde.sectionId }) })
+    expect(oversized.status).toBe(422)
   })
 })
