@@ -18,6 +18,7 @@ const ROUTES_ATTENDUES = [
   '/api/v1/work-orders/{id}/release',
   '/api/v1/sections/{id}/plan',
   '/api/v1/operations/{id}/move',
+  '/api/v1/operations/{id}/assign',
   '/api/v1/operations/{id}/locks',
   '/api/v1/locks/{id}',
   '/api/v1/simulations',

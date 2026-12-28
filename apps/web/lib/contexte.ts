@@ -69,6 +69,13 @@ export async function construireContexteSection(
     })),
   }))
 
+  const segmentsByOperation = new Map<string, PlanSegment[]>()
+  for (const segment of segmentsActifs) {
+    const segments = segmentsByOperation.get(segment.operationId) ?? []
+    segments.push(segment)
+    segmentsByOperation.set(segment.operationId, segments)
+  }
+  const verrousByOperation = new Map(verrous.map(verrou => [verrou.operationId, verrou]))
   const operations: PlanOperation[] = projection.operations.map(operation => {
     const predecessors = operation.predecessors.map(predecessor => ({
       id: predecessor.id,
@@ -78,7 +85,7 @@ export async function construireContexteSection(
     const bornesTerminees = predecessors
       .filter(predecessor => predecessor.completedEndSeconds !== undefined)
       .map(predecessor => predecessor.completedEndSeconds! + predecessor.minDelaySeconds)
-    const segmentsOperation = segmentsActifs.filter(segment => segment.operationId === operation.operationId)
+    const segmentsOperation = segmentsByOperation.get(operation.operationId) ?? []
     const segmentInitial = segmentsOperation[0]
     const phaseDurations = segmentsOperation.length > 0 && segmentsOperation.every(segment => segment.phases)
       ? segmentsOperation.reduce<{ setup: number; startup: number; run: number; unallocated: number }>((total, segment) => ({
@@ -88,7 +95,7 @@ export async function construireContexteSection(
           unallocated: total.unallocated + segment.phases!.unallocated,
         }), { setup: 0, startup: 0, run: 0, unallocated: 0 })
       : { setup: operation.setupSeconds, startup: operation.startupSeconds, run: operation.runSeconds, unallocated: 0 }
-    const verrou = verrous.find(candidate => candidate.operationId === operation.operationId)
+    const verrou = verrousByOperation.get(operation.operationId)
     return {
       id: operation.operationId,
       orderId: operation.orderId,

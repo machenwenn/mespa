@@ -4,7 +4,7 @@
 
 import { z } from 'zod'
 
-import { CorrelationId, IdempotencyKey, IsoTimestamp, PageQuery, SchemaVersion, Uuid } from './common.js'
+import { CorrelationId, IdempotencyKey, IsoTimestamp, SchemaVersion, Uuid } from './common.js'
 import { AllocatedPhaseSeconds, OrderExplanation, SchedulingProfileDefinition, SimulationOutput } from './aps.js'
 import { JOB_STATES, SIMULATION_CYCLES } from './codes.js'
 
@@ -39,16 +39,22 @@ export const MoveOperation = z.strictObject({
   schemaVersion: SchemaVersion,
   startAt: IsoTimestamp,
   lock: z.boolean().default(false),
-  reason: z.string().min(1),
+  reason: z.string().trim().min(1).max(1000),
 })
 
 export const CreateLock = z.strictObject({
   schemaVersion: SchemaVersion,
-  operationId: Uuid,
-  slotId: Uuid.optional(),
+  reason: z.string().trim().min(1).max(1000),
+})
+
+export const RemoveLock = CreateLock
+
+export const AssignOperation = z.strictObject({
+  schemaVersion: SchemaVersion,
+  slotId: Uuid,
   startAt: IsoTimestamp,
-  endAt: IsoTimestamp,
-  reason: z.string().min(1),
+  lock: z.boolean().default(false),
+  reason: z.string().trim().min(1).max(1000),
 })
 
 const HypothesisLabel = {
@@ -309,6 +315,18 @@ export const MoveResult = z.strictObject({
   planVersion: z.int().nonnegative(),
   segments: z.array(SegmentView),
   correlationId: CorrelationId,
+  deltaSeconds: z.int().optional(),
+  rejoue: z.boolean().default(false),
+})
+
+export const AssignResult = MoveResult
+
+export const LockResult = z.strictObject({
+  schemaVersion: SchemaVersion,
+  lockId: Uuid,
+  planVersion: z.int().nonnegative(),
+  correlationId: CorrelationId,
+  rejoue: z.boolean().default(false),
 })
 
 /** Projection fenêtrée d'un plan avec ETag, curseur, version et horodatage. */
@@ -331,6 +349,104 @@ export const PlanOperationProjection = z.strictObject({
     completedAt: IsoTimestamp.nullable(),
   })),
   earliestStartSeconds: z.number().optional(),
+})
+
+export const GanttWindowView = z.strictObject({
+  startAt: IsoTimestamp,
+  endAt: IsoTimestamp,
+})
+
+export const GanttExceptionView = GanttWindowView.extend({
+  id: Uuid,
+  slotId: Uuid,
+  kind: z.enum(['closure', 'maintenance']),
+  label: z.string().min(1),
+})
+
+export const GanttSlotView = z.strictObject({
+  slotId: Uuid,
+  resourceId: Uuid,
+  resourceCode: z.string().min(1),
+  resourceKind: z.string().min(1),
+  label: z.string().min(1),
+  disabled: z.boolean(),
+  calendarKnown: z.boolean(),
+  windows: z.array(GanttWindowView),
+  exceptions: z.array(GanttExceptionView),
+})
+
+export const GanttSectionView = z.strictObject({
+  sectionId: Uuid,
+  siteId: Uuid,
+  code: z.string().min(1),
+  name: z.string().min(1),
+  timezone: z.string().min(1),
+})
+
+export const GanttLockView = z.strictObject({
+  lockId: Uuid,
+  operationId: Uuid,
+  slotId: Uuid.nullable(),
+  startAt: IsoTimestamp,
+  endAt: IsoTimestamp,
+  authorId: Uuid,
+  authorName: z.string().min(1),
+  motive: z.string().min(1),
+  planVersion: z.int().positive(),
+  createdAt: IsoTimestamp,
+})
+
+export const GanttZonesView = z.strictObject({
+  referenceAt: IsoTimestamp,
+  frozenUntilSeconds: z.int().nonnegative(),
+  limitedUntilSeconds: z.int().nonnegative(),
+})
+
+export const GanttSlotLoadView = z.strictObject({
+  slotId: Uuid,
+  loadSeconds: z.number().nonnegative(),
+  availableSeconds: z.number().nonnegative().nullable(),
+  capacityState: z.enum(['available', 'zero', 'unknown']),
+  utilizationRatio: z.number().nonnegative().nullable(),
+})
+
+export const GanttWorkforceIntervalView = z.strictObject({
+  poolId: Uuid,
+  poolCode: z.string().min(1),
+  startAt: IsoTimestamp,
+  endAt: IsoTimestamp,
+  demand: z.int().nonnegative().nullable(),
+  available: z.int().nonnegative().nullable(),
+  status: z.enum(['ok', 'over', 'zero', 'unknown']),
+})
+
+export const GanttDependencyView = z.strictObject({
+  operationId: Uuid,
+  predecessorOperationId: Uuid,
+  predecessorSectionId: Uuid,
+  external: z.boolean(),
+  delaySeconds: z.int().nonnegative(),
+  maxDelaySeconds: z.int().nonnegative().optional(),
+})
+
+export const GanttOperationDetailView = z.strictObject({
+  operationId: Uuid,
+  orderId: Uuid,
+  orderReference: z.string().nullable(),
+  quantity: z.number().positive(),
+  unit: z.string().min(1),
+  dueAt: IsoTimestamp.nullable(),
+  startedAt: IsoTimestamp.nullable(),
+  completedAt: IsoTimestamp.nullable(),
+  urgency: z.boolean(),
+  segmentCount: z.int().nonnegative(),
+  waitingReasons: z.array(z.strictObject({ code: z.string().min(1), detail: z.string().min(1) })),
+  progress: z.strictObject({
+    quantityConforme: z.number().nonnegative().nullable(),
+    remainingSeconds: z.int().nonnegative().nullable(),
+    motive: z.string().min(1),
+    at: IsoTimestamp,
+  }).nullable(),
 })
 
 export const PlanProjection = z.strictObject({
@@ -364,9 +480,36 @@ export const PlanProjection = z.strictObject({
   })).default([]),
   totalRemainingSeconds: z.int().nonnegative().default(0),
   nextCursor: z.string().min(1).optional(),
+  from: IsoTimestamp.optional(),
+  to: IsoTimestamp.optional(),
+  referenceAt: IsoTimestamp.optional(),
+  section: GanttSectionView.optional(),
+  resources: z.array(GanttSlotView).optional(),
+  locks: z.array(GanttLockView).optional(),
+  zones: GanttZonesView.optional(),
+  slotLoads: z.array(GanttSlotLoadView).optional(),
+  workforceCurve: z.array(GanttWorkforceIntervalView).optional(),
+  dependencies: z.array(GanttDependencyView).optional(),
+  operationDetails: z.array(GanttOperationDetailView).optional(),
+  permissions: z.array(z.string().min(1)).optional(),
+  unplacedTotal: z.int().nonnegative().optional(),
+  unplacedNextCursor: z.string().min(1).optional(),
+  operationComplete: z.boolean().optional(),
+  warnings: z.array(z.string().min(1)).optional(),
+  sourceRevision: z.string().regex(/^[0-9a-f]{64}$/).optional(),
 })
 
-export const PlanQuery = PageQuery
+export const PlanQuery = z.strictObject({
+  from: IsoTimestamp.optional(),
+  to: IsoTimestamp.optional(),
+  cursor: z.string().min(1).max(512).optional(),
+  limit: z.coerce.number().int().min(1).max(1000).default(200),
+  includeCompleted: z.enum(['true', 'false']).optional(),
+  operationId: Uuid.optional(),
+  search: z.string().trim().max(200).optional(),
+  unplacedCursor: z.string().min(1).max(512).optional(),
+  unplacedLimit: z.coerce.number().int().min(1).max(100).default(50),
+})
 
 export const EventsQuery = z.strictObject({
   lastEventId: z.string().min(1).optional(),
@@ -375,7 +518,7 @@ export const EventsQuery = z.strictObject({
 /** Événement SSE : identifiant durable ordonné, type et version de contrat (REQ-SSE-001). */
 export const SseEvent = z.strictObject({
   id: z.string().min(1),
-  event: z.enum(['plan.committed', 'lock.changed', 'simulation.stale', 'job.progress', 'job.finished']),
+  event: z.enum(['plan.committed', 'lock.changed', 'simulation.stale', 'job.progress', 'job.finished', 'plan.reset']),
   schemaVersion: SchemaVersion,
   data: z.record(z.string(), z.unknown()),
 })
@@ -392,6 +535,9 @@ export const VersionSummary = z.strictObject({
 
 export type CreateWorkOrder = z.infer<typeof CreateWorkOrder>
 export type MoveOperation = z.infer<typeof MoveOperation>
+export type AssignOperation = z.infer<typeof AssignOperation>
+export type CreateLock = z.infer<typeof CreateLock>
+export type RemoveLock = z.infer<typeof RemoveLock>
 export type CreateSimulation = z.infer<typeof CreateSimulation>
 export type PublishProfile = z.infer<typeof PublishProfile>
 export type PreviewProfile = z.infer<typeof PreviewProfile>
@@ -409,4 +555,7 @@ export type SimulationAccepted = z.infer<typeof SimulationAccepted>
 export type PlanProjection = z.infer<typeof PlanProjection>
 export type PlanOperationProjection = z.infer<typeof PlanOperationProjection>
 export type MoveResult = z.infer<typeof MoveResult>
+export type AssignResult = z.infer<typeof AssignResult>
+export type LockResult = z.infer<typeof LockResult>
+export type PlanQuery = z.infer<typeof PlanQuery>
 export type SseEvent = z.infer<typeof SseEvent>

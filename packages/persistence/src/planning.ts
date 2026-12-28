@@ -9,6 +9,7 @@ import {
 } from '@mespa/application'
 import { fingerprint } from '@mespa/contracts'
 import {
+  commanderAffectationInitiale,
   commanderDeplacement,
   previsualiserRestauration as verifierRestauration,
   repartirPhasesOperation,
@@ -57,6 +58,12 @@ interface CommandeBase {
   correlationId: string
   cleIdempotence: string
   motif: string
+}
+
+export type ContextePlanningSource = ContextePlanification | ((client: PoolClient) => Promise<ContextePlanification>)
+
+async function resoudreContexte(source: ContextePlanningSource, client: PoolClient): Promise<ContextePlanification> {
+  return typeof source === 'function' ? source(client) : source
 }
 
 export interface TraceRefus {
@@ -525,13 +532,14 @@ export interface CommandeDeplacement extends CommandeBase {
   versionAttendue: number
   /** Option explicite : poser un verrou dans la même transaction (REQ-GANTT-003). */
   verrou?: { motif: string } | null
-  contexte: ContextePlanification
+  contexte: ContextePlanningSource
 }
 
 export interface ResultatDeplacement {
   version: number
   segments: SegmentCommande[]
   correlationId: string
+  deltaSeconds?: number
   rejoue: boolean
 }
 
@@ -578,12 +586,13 @@ export async function deplacerOperation(pool: Pool, c: CommandeDeplacement): Pro
       )
     }
 
-    const origine = c.contexte.origineUtcMs
+    const source = await resoudreContexte(c.contexte, client)
+    const origine = source.origineUtcMs
     const actifs = await lireSegmentsActifs(client, c.sectionId, origine)
     const verrous = await lireVerrousActifs(client, c.sectionId, origine)
     const slotIds = [...new Set(actifs.map(s => s.slotId))]
-    const exceptions = await lireExceptionsChevauchantes(client, slotIds, origine, origine + c.contexte.horizonSeconds * 1000)
-    const contexte = preparerContexte(c.contexte, exceptions, verrous)
+    const exceptions = await lireExceptionsChevauchantes(client, slotIds, origine, origine + source.horizonSeconds * 1000)
+    const contexte = preparerContexte(source, exceptions, verrous)
 
     const resultat = commanderDeplacement(contexte, actifs, c.operationId, relatif(origine, c.nouveauDebut))
     if (!resultat.ok) {
@@ -676,9 +685,150 @@ export async function deplacerOperation(pool: Pool, c: CommandeDeplacement): Pro
       version: nouvelleVersion,
       segments: resultat.segments.map(s => versDto(origine, s)),
       correlationId: c.correlationId,
+      deltaSeconds: resultat.deltaSeconds,
       rejoue: false,
     }
     await enregistrerRecu(client, c.acteurId, c.cleIdempotence, 'plan.move', contenu, {
+      version: dto.version,
+      segments: dto.segments,
+      correlationId: dto.correlationId,
+      deltaSeconds: dto.deltaSeconds,
+    })
+    return dto
+  })
+}
+
+export interface CommandeAffectationInitiale extends CommandeBase {
+  operationId: string
+  slotId: string
+  nouveauDebut: Date
+  versionAttendue: number
+  verrou?: { motif: string } | null
+  contexte: ContextePlanningSource
+}
+
+export async function affecterOperationInitiale(pool: Pool, c: CommandeAffectationInitiale): Promise<ResultatDeplacement> {
+  const trace: TraceRefus = {
+    acteurId: c.acteurId,
+    action: 'plan.assigned',
+    entity: 'plan',
+    entityId: c.sectionId,
+    scope: `section:${c.sectionId}`,
+    correlationId: c.correlationId,
+  }
+  return executerCommande(pool, trace, async client => {
+    const contenu = {
+      sectionId: c.sectionId,
+      operationId: c.operationId,
+      slotId: c.slotId,
+      nouveauDebut: c.nouveauDebut.toISOString(),
+      versionAttendue: c.versionAttendue,
+      verrou: c.verrou ? { motif: c.verrou.motif } : null,
+      motif: c.motif,
+    }
+    const rejeu = await verifierRecu(client, c.acteurId, c.cleIdempotence, 'plan.assign', contenu)
+    if (rejeu) return { ...(rejeu as Omit<ResultatDeplacement, 'rejoue'>), rejoue: true }
+    await controlerDroit(client, c.acteurId, 'planning.move', c.sectionId)
+    if (c.verrou) await controlerDroit(client, c.acteurId, 'planning.lock', c.sectionId)
+    const courante = await verrouillerSection(client, c.sectionId)
+    const rejeuApresVerrou = await verifierRecu(client, c.acteurId, c.cleIdempotence, 'plan.assign', contenu)
+    if (rejeuApresVerrou) return { ...(rejeuApresVerrou as Omit<ResultatDeplacement, 'rejoue'>), rejoue: true }
+    const versionCourante = courante?.version ?? 0
+    if (versionCourante !== c.versionAttendue) {
+      throw new ErreurCommandePlanning('VERSION_STALE', `version attendue ${c.versionAttendue}, version courante ${versionCourante}`)
+    }
+    const source = await resoudreContexte(c.contexte, client)
+    const origine = source.origineUtcMs
+    const actifs = await lireSegmentsActifs(client, c.sectionId, origine)
+    const verrous = await lireVerrousActifs(client, c.sectionId, origine)
+    await controlerOperationsEngageables(client, [c.operationId])
+    const slotIds = [...new Set([...actifs.map(segment => segment.slotId), c.slotId])]
+    const exceptions = await lireExceptionsChevauchantes(client, slotIds, origine, origine + source.horizonSeconds * 1000)
+    const contexte = preparerContexte(source, exceptions, verrous)
+    const resultat = commanderAffectationInitiale(
+      contexte,
+      actifs,
+      c.operationId,
+      c.slotId,
+      relatif(origine, c.nouveauDebut),
+    )
+    if (!resultat.ok) {
+      throw new ErreurCommandePlanning('CONFLICT', 'affectation initiale refusée par les contraintes du plan', resultat.violations, { recoveryAction: 'recalculate' })
+    }
+    const nouvelleVersion = versionCourante + 1
+    const inserted = await client.query<{ id: string }>(
+      `INSERT INTO plan_version (section_id, version, parent_version_id, source, actor_id, motive)
+       VALUES ($1, $2, $3, 'manual', $4, $5) RETURNING id`,
+      [c.sectionId, nouvelleVersion, courante?.id ?? null, c.acteurId, c.motif],
+    )
+    const versionId = inserted.rows[0]!.id
+    for (const segment of resultat.segments) {
+      await insererSegmentVersion(client, versionId, origine, segment)
+    }
+    await client.query(
+      'INSERT INTO plan_change (version_id, operation_id, before_segments, after_segments) VALUES ($1, $2, $3, $4)',
+      [versionId, c.operationId, JSON.stringify([]), JSON.stringify([versDto(origine, resultat.created)])],
+    )
+    await client.query('DELETE FROM plan_segment_active WHERE section_id = $1', [c.sectionId])
+    for (const segment of resultat.segments) {
+      await insererSegmentActif(client, c.sectionId, versionId, origine, segment)
+    }
+    let verrouId: string | null = null
+    if (c.verrou) {
+      const pose = validerPoseVerrou(contexte, resultat.segments, verrous, c.operationId, c.verrou.motif)
+      if (!pose.ok) throw new ErreurCommandePlanning('CONFLICT', pose.reason)
+      const lock = await client.query<{ id: string }>(
+        `INSERT INTO manual_lock (section_id, operation_id, slot_id, start_at, end_at, author_id, motive, plan_version_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+        [c.sectionId, c.operationId, pose.perimetre.slotId ?? null,
+          absolu(origine, pose.perimetre.startSeconds), absolu(origine, pose.perimetre.endSeconds),
+          c.acteurId, c.verrou.motif, versionId],
+      )
+      verrouId = lock.rows[0]!.id
+      await appendAudit(client, {
+        actorId: c.acteurId,
+        action: 'lock.added',
+        entity: 'lock',
+        entityId: verrouId,
+        scope: `section:${c.sectionId}`,
+        correlationId: c.correlationId,
+        result: 'ok',
+        motive: c.verrou.motif,
+        payload: { operationId: c.operationId, version: nouvelleVersion },
+      })
+      await appendOutbox(client, c.sectionId, 'lock.changed', {
+        schemaVersion: 1,
+        planVersion: nouvelleVersion,
+        scope: 'section',
+        operationId: c.operationId,
+        lockId: verrouId,
+        action: 'added',
+      })
+    }
+    await appendAudit(client, {
+      actorId: c.acteurId,
+      action: 'plan.assigned',
+      entity: 'plan',
+      entityId: c.sectionId,
+      scope: `section:${c.sectionId}`,
+      correlationId: c.correlationId,
+      result: 'ok',
+      motive: c.motif,
+      payload: { operationId: c.operationId, slotId: c.slotId, version: nouvelleVersion },
+    })
+    await appendOutbox(client, c.sectionId, 'plan.committed', {
+      schemaVersion: 1,
+      planVersion: nouvelleVersion,
+      scope: 'section',
+      sectionId: c.sectionId,
+    })
+    const dto: ResultatDeplacement = {
+      version: nouvelleVersion,
+      segments: resultat.segments.map(segment => versDto(origine, segment)),
+      correlationId: c.correlationId,
+      rejoue: false,
+    }
+    await enregistrerRecu(client, c.acteurId, c.cleIdempotence, 'plan.assign', contenu, {
       version: dto.version,
       segments: dto.segments,
       correlationId: dto.correlationId,
@@ -690,14 +840,14 @@ export async function deplacerOperation(pool: Pool, c: CommandeDeplacement): Pro
 export interface CommandeVerrou extends CommandeBase {
   operationId: string
   versionAttendue: number
-  contexte: ContextePlanification
+  contexte: ContextePlanningSource
 }
 
 /**
  * Pose d'un verrou (REQ-GANTT-004) : auteur, horodatage, motif, périmètre et version
  * memorisés. Le verrou référence la version courante sans en créer de nouvelle.
  */
-export async function poserVerrou(pool: Pool, c: CommandeVerrou): Promise<{ lockId: string; version: number }> {
+export async function poserVerrou(pool: Pool, c: CommandeVerrou): Promise<{ lockId: string; version: number; rejoue: boolean }> {
   const trace: TraceRefus = {
     acteurId: c.acteurId,
     action: 'lock.added',
@@ -709,22 +859,23 @@ export async function poserVerrou(pool: Pool, c: CommandeVerrou): Promise<{ lock
   return executerCommande(pool, trace, async client => {
     const contenu = { sectionId: c.sectionId, operationId: c.operationId, motif: c.motif, versionAttendue: c.versionAttendue }
     const rejeu = await verifierRecu(client, c.acteurId, c.cleIdempotence, 'plan.lock', contenu)
-    if (rejeu) return rejeu as { lockId: string; version: number }
+    if (rejeu) return { ...(rejeu as { lockId: string; version: number }), rejoue: true }
 
     await controlerDroit(client, c.acteurId, 'planning.lock', c.sectionId)
     const courante = await verrouillerSection(client, c.sectionId)
     if (!courante) throw new ErreurCommandePlanning('NOT_FOUND', 'aucun plan engagé sur cette section')
     const rejeuApresVerrou = await verifierRecu(client, c.acteurId, c.cleIdempotence, 'plan.lock', contenu)
-    if (rejeuApresVerrou) return rejeuApresVerrou as { lockId: string; version: number }
+    if (rejeuApresVerrou) return { ...(rejeuApresVerrou as { lockId: string; version: number }), rejoue: true }
     if (courante.version !== c.versionAttendue) {
       throw new ErreurCommandePlanning('VERSION_STALE', `version attendue ${c.versionAttendue}, version courante ${courante.version}`)
     }
     if (!c.motif.trim()) throw new ErreurCommandePlanning('INVALID_CONTENT', 'motif obligatoire pour poser un verrou')
 
-    const origine = c.contexte.origineUtcMs
+    const source = await resoudreContexte(c.contexte, client)
+    const origine = source.origineUtcMs
     const actifs = await lireSegmentsActifs(client, c.sectionId, origine)
     const verrous = await lireVerrousActifs(client, c.sectionId, origine)
-    const pose = validerPoseVerrou(c.contexte, actifs, verrous, c.operationId, c.motif)
+    const pose = validerPoseVerrou(source, actifs, verrous, c.operationId, c.motif)
     if (!pose.ok) throw new ErreurCommandePlanning('CONFLICT', pose.reason)
 
     const lock = await client.query<{ id: string }>(
@@ -761,7 +912,7 @@ export async function poserVerrou(pool: Pool, c: CommandeVerrou): Promise<{ lock
       lockId,
       action: 'added',
     })
-    const resultat = { lockId, version: courante.version }
+    const resultat = { lockId, version: courante.version, rejoue: false }
     await enregistrerRecu(client, c.acteurId, c.cleIdempotence, 'plan.lock', contenu, resultat)
     return resultat
   })
@@ -773,6 +924,7 @@ export interface CommandeRetraitVerrou {
   correlationId: string
   cleIdempotence: string
   motif: string
+  versionAttendue?: number
 }
 
 /** Retrait d'un verrou par une personne habilitée, avec motif et audit (REQ-GANTT-004). */
@@ -786,7 +938,7 @@ export async function retirerVerrou(pool: Pool, c: CommandeRetraitVerrou): Promi
     correlationId: c.correlationId,
   }
   return executerCommande(pool, trace, async client => {
-    const contenu = { verrouId: c.verrouId, motif: c.motif }
+    const contenu = { verrouId: c.verrouId, motif: c.motif, versionAttendue: c.versionAttendue }
     const rejeu = await verifierRecu(client, c.acteurId, c.cleIdempotence, 'plan.lock.remove', contenu)
     if (rejeu) return rejeu as { verrouId: string; sectionId: string }
 
@@ -801,6 +953,9 @@ export async function retirerVerrou(pool: Pool, c: CommandeRetraitVerrou): Promi
     if (!courante) throw new ErreurCommandePlanning('NOT_FOUND', 'aucun plan engagé sur cette section')
     const rejeuApresVerrou = await verifierRecu(client, c.acteurId, c.cleIdempotence, 'plan.lock.remove', contenu)
     if (rejeuApresVerrou) return rejeuApresVerrou as { verrouId: string; sectionId: string }
+    if (c.versionAttendue !== undefined && courante.version !== c.versionAttendue) {
+      throw new ErreurCommandePlanning('VERSION_STALE', `version attendue ${c.versionAttendue}, version courante ${courante.version}`)
+    }
 
     const r = await client.query<{
       id: string

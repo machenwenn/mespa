@@ -7,6 +7,7 @@ Contrat cible. Les schémas et routes du lot 1 sont alignés sur [MES-020](../mi
 | POST `/work-orders` et `/work-orders/{id}/release` | `work-order.create` puis `work-order.release` | Créer puis figer la gamme |
 | GET `/sections/{id}/plan?from=…&to=…&cursor=…` | `planning.read` | Projection fenêtrée avec ETag, curseur, version et horodatage |
 | POST `/operations/{id}/move` | `planning.move` | Translation stricte. Exiger aussi `planning.lock` si verrou demandé |
+| POST `/operations/{id}/assign` | `planning.move` | Affectation initiale distincte, slot éligible et fin calculée par le serveur ; exiger aussi `planning.lock` si verrou demandé |
 | POST `/operations/{id}/locks` et DELETE `/locks/{id}` | `planning.lock` | Ajouter ou retirer selon la portée et le motif |
 | POST `/simulations` | `aps.simulate` | 202, identifiants de simulation et de job, URL de suivi |
 | GET `/sections/{id}/profiles` | `aps.profile.read` | Versions immuables et métadonnées de publication autorisées |
@@ -23,6 +24,18 @@ Contrat cible. Les schémas et routes du lot 1 sont alignés sur [MES-020](../mi
 La projection de plan expose aussi `operations`, `unplaced`, `diagnostics` et `totalRemainingSeconds`. Chaque segment peut porter `phases` (`setup`, `startup`, `run`, `unallocated`) pour revalider les cumuls humains ; ces données sont relues depuis la persistance, jamais acceptées dans le corps d'un déplacement. Les opérations sont lues depuis les instantanés figés, jamais reconstituées depuis le corps client. `includeCompleted=true` rend l'historique des OF terminés consultable avec le même droit de lecture. Un segment historique non résolu porte `orderId: null` et reste inventorié dans `legacy_operation_inventory`.
 
 ## Contrats du lot 2
+
+### Gantt interactif, déplacements et SSE · GNT-02
+
+La projection `GET /sections/{id}/plan` est limitée à 90 jours et lit uniquement la version active. `limit` vaut 200 par défaut et 1 000 au maximum ; `cursor` pagine les segments par `(startAt, operationId, slotId)`. `operationId` prépare tous les segments de l’opération, y compris hors écran, et `operationComplete` indique la fin de cette lecture. `search` est borné à 200 caractères. Les non-places ont leurs propres `unplacedCursor` et `unplacedLimit` (100 au maximum). `sourceRevision` empreinte section, ressources, calendriers, effectifs, opérations, références et verrous : tout changement pendant une pagination produit `REVISION_STALE` et impose une nouvelle lecture.
+
+La réponse expose les ressources et leurs exceptions, les verrous, les zones, les dépendances en lecture seule, le détail des OF et opérations, `slotLoads` et `workforceCurve`. Les charges et besoins sont coupés à la fenêtre sans modifier les segments. `availableSeconds:null` et `capacityState:"unknown"` signifient une capacité absente, jamais une capacité infinie ou une valeur inventée ; une plage vide produit `zero`.
+
+`POST /operations/{id}/move` accepte exactement `schemaVersion`, `startAt`, `lock` et `reason` (1 000 caractères au maximum). `POST /operations/{id}/assign` accepte exactement `schemaVersion`, `slotId`, `startAt`, `lock` et `reason`. La section est dérivée de l’opération par le serveur. La translation conserve tous les segments et leur géométrie ; l’affectation initiale vérifie l’éligibilité et calcule fin et phases depuis la charge figée. Les deux commandes exigent session, CSRF, `If-Match: "plan-N"` et `Idempotency-Key` UUID. Un succès retourne `MoveResult` avec la version réellement créée ; un rejeu identique retourne `rejoue:true`.
+
+`POST /operations/{id}/locks` et `DELETE /locks/{id}` utilisent les mêmes préconditions et un motif. La pose conserve auteur, périmètre et version sans créer de version de plan ; le retrait est audité. Les erreurs `CONFLICT` portent les violations stables dans `violations`, notamment `LOCK_CONFLICT` et `CALENDAR_CAPACITY`. Après 409 ou 412, le client relit l’état courant, conserve l’intention et exige une nouvelle confirmation distincte.
+
+Le flux `GET /sections/{id}/events` lit l’outbox sans la consommer pour chaque abonné. Il accepte `Last-Event-ID` ou `lastEventId`, envoie un signal de vie toutes les 15 s et interroge les nouveautés toutes les 2 s, avec rattrapage borné à 50 ms après une page de 100 événements. Un curseur invalide ou expiré produit `plan.reset`. Le navigateur déduplique, reporte le rendu pendant un glissement, gère `offline`/`online` et utilise au plus six replis périodiques de 10 s avant de continuer à tenter le SSE. Les choix sont tracés dans l’[ADR 0041](../decisions/0041-gantt-interactif.md) et la [preuve GNT-02](../recette/MES-027-preuve.md).
 
 ### Administration et accès local · ADM-02
 
@@ -108,7 +121,7 @@ Content-Type: application/json
 If-Match: "plan-18"
 Idempotency-Key: 073d2bf3-8bf2-409c-90ab-95e4116ddc70
 
-{"startAt":"2027-01-11T09:00:00+01:00","lock":true,"reason":"Créneau confirmé avec l’atelier"}
+{"schemaVersion":1,"startAt":"2027-01-11T09:00:00+01:00","lock":true,"reason":"Créneau confirmé avec l’atelier"}
 ```
 
 Exemple hors en-têtes de session et CSRF. Schéma strict. Refuser toute propriété inconnue. La réponse fournit la nouvelle version, les segments résultants et la corrélation. Pour l’application, le corps contient `workOrderIds`, `previewToken` et `reason`. La clé d’idempotence est liée à l’acteur, à la commande et au contenu canonique. Rejouer la réponse pour une requête identique encore autorisée. Une même clé avec un contenu différent produit 409.

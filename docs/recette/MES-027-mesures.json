@@ -1,0 +1,81 @@
+{
+  "mission": "MES-027",
+  "case": "GNT-02",
+  "origin": "2027-01-07T23:00:00.000Z",
+  "timezone": "Europe/Paris",
+  "commit": "working-tree",
+  "functional": {
+    "convergenceMs": 1921,
+    "initialLocalBounds": [
+      "08:00–10:00",
+      "11:00–12:00"
+    ],
+    "keyboardLocalBounds": [
+      "09:00–11:00",
+      "12:00–13:00"
+    ],
+    "mouseLocalBounds": [
+      "09:00–11:00",
+      "12:00–13:00"
+    ],
+    "keyboardStarts": [
+      "2027-01-11T08:00:00.000Z",
+      "2027-01-11T11:00:00.000Z"
+    ],
+    "mouseStarts": [
+      "2027-01-11T08:00:00.000Z",
+      "2027-01-11T11:00:00.000Z"
+    ],
+    "closureStatus": 409,
+    "concurrentLockStatus": 409,
+    "reconnection": true,
+    "abandonedWithoutWrite": true,
+    "initialAssignment": {
+      "startAt": "2027-01-12T05:00:00.000Z",
+      "endAt": "2027-01-12T06:00:00.000Z"
+    },
+    "noCalendarStatus": 409,
+    "noCalendarRetryStatus": 409,
+    "partiallyVisible": true,
+    "partialClipPx": 40,
+    "partialVisiblePx": 248,
+    "returnedVersions": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "finalVersion": 5,
+    "pageErrors": []
+  },
+  "vue": {
+    "profile": "VUE",
+    "segments": 5000,
+    "resources": 200,
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "fixturePreparationMs": 31198,
+    "loadMs": 7522,
+    "zoomMs": 37,
+    "moveResponseMs": 4477,
+    "moveMs": 12174,
+    "translatedOperation": {
+      "operationId": "a774c95f-1477-4d22-9800-03290adfa0e1",
+      "startAt": "2027-01-11T08:00:00.000Z",
+      "proposedStartAt": "2027-01-15T00:00:00.000Z"
+    },
+    "domSegments": 362,
+    "domRows": 15,
+    "finalVersion": 2,
+    "pageErrors": []
+  },
+  "environment": {
+    "node": "v22.24.0",
+    "platform": "linux x64",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz",
+    "chromium": "161.0.8219.4",
+    "postgresql": "17.12 (Debian 17.12-0+deb13u1)"
+  }
+}
