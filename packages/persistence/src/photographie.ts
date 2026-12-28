@@ -15,7 +15,10 @@ import {
   calculerChargesOperations,
   fenetresOuvertes,
   fusionner,
+  normalizeWindows,
+  subtractWindow,
   VERSION_REGLE_CHARGE,
+  verifyPersistedSolution,
   type CalendarException as CalendarExceptionDomaine,
   type ContextePlanification,
   type PhaseSeconds,
@@ -206,7 +209,7 @@ function conflict(message: string): never {
   throw new ErreurCommandePlanning('CONFLICT', message)
 }
 
-function validerPhotographieCommandable(payload: unknown): SimulationInput {
+export function validerPhotographieCommandable(payload: unknown): SimulationInput {
   try {
     return validerSimulationInputCourante(payload)
   } catch (erreur) {
@@ -1494,10 +1497,18 @@ export function contexteDomainDepuisPhotographie(input: SimulationInput): Contex
   const slots = new Map<string, { id: string; windows: { start: number; end: number }[] }>()
   for (const resource of input.resources) {
     for (const slot of resource.slots) {
-      slots.set(slot.id, {
-        id: slot.id,
-        windows: (slot.windows ?? []).map(window => ({ start: relatifPhoto(window.from), end: relatifPhoto(window.to) })),
-      })
+      let windows = normalizeWindows((slot.windows ?? []).map(window => ({
+        start: relatifPhoto(window.from),
+        end: relatifPhoto(window.to),
+      })), input.horizonSeconds)
+      for (const hypothesis of input.parameters.hypotheses) {
+        if (hypothesis.resourceId !== resource.id || !hypothesis.startAt || !hypothesis.endAt) continue
+        const start = relatifPhoto(hypothesis.startAt)
+        const end = relatifPhoto(hypothesis.endAt)
+        if (hypothesis.kind === 'breakdown') windows = subtractWindow(windows, start, end, input.horizonSeconds)
+        if (hypothesis.kind === 'overtime') windows = normalizeWindows([...windows, { start, end }], input.horizonSeconds)
+      }
+      slots.set(slot.id, { id: slot.id, windows })
     }
   }
   const segmentsActifs: PlanSegment[] = (input.activeSegments ?? []).map(segment => ({
@@ -1576,29 +1587,23 @@ export function contexteDomainDepuisPhotographie(input: SimulationInput): Contex
   }
 }
 
-export function assurerResultatSimulationEngageable(payload: unknown): void {
-  const resultat = payload as {
-    format?: unknown
-    verified?: unknown
-    complete?: unknown
-    engageable?: unknown
-    status?: unknown
-    unsupportedConstraints?: unknown
-  } | null
-  if (resultat?.format !== 'mespa-industrial-v1') {
-    throw new ErreurCommandePlanning('CONFLICT', 'le format simplifié historique ne peut pas être engagé depuis une photographie industrielle')
+export function assurerResultatSimulationEngageable(payload: unknown, input?: SimulationInput, checkedAt = new Date()): void {
+  if (!input) {
+    throw new ErreurCommandePlanning('CONFLICT', 'la photographie originale est requise pour vérifier le résultat industriel')
   }
+  const verification = verifyPersistedSolution({ input, result: payload, checkedAt })
   if (
-    resultat.verified !== true ||
-    resultat.complete !== true ||
-    resultat.engageable !== true ||
-    !['OPTIMAL', 'FEASIBLE'].includes(String(resultat.status)) ||
-    !Array.isArray(resultat.unsupportedConstraints) ||
-    resultat.unsupportedConstraints.length > 0
+    verification.decision !== 'ACCEPTED' ||
+    !verification.physicalValid ||
+    !verification.complete ||
+    !verification.engagementCandidate ||
+    !['OPTIMAL', 'FEASIBLE'].includes(verification.solverStatus)
   ) {
+    const codes = verification.violations.map(violation => violation.code)
+    const stale = codes.some(code => ['CONTROLLER_VERSION_STALE', 'FINGERPRINT_MISMATCH'].includes(code))
     throw new ErreurCommandePlanning(
-      'CONFLICT',
-      'résultat industriel incomplet ou non vérifié : engagement interdit tant que MES-023 et MES-024 ne sont pas intégrés',
+      stale ? 'VERSION_STALE' : 'CONFLICT',
+      `résultat industriel refusé par ${verification.controllerVersion} : ${codes.join(', ') || 'preuve absente ou candidat incomplet'}`,
     )
   }
 }
@@ -1625,7 +1630,7 @@ function phasesDeResultat(value: unknown, duration: number, index: number): Phas
 }
 
 export function segmentsDeResultatIndustriel(input: SimulationInput, payload: unknown): SegmentEntree[] {
-  assurerResultatSimulationEngageable(payload)
+  assurerResultatSimulationEngageable(payload, input)
   const resultat = payload as {
     segments?: unknown
     operationStates?: unknown

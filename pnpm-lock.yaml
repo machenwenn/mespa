@@ -323,6 +323,10 @@ importers:
         version: 3.2.7(@types/node@22.15.30)(supports-color@7.2.0)(tsx@4.23.16)
 
   packages/domain:
+    dependencies:
+      '@mespa/contracts':
+        specifier: workspace:*
+        version: link:../contracts
     devDependencies:
       '@types/node':
         specifier: 22.15.30
@@ -364,6 +368,9 @@ importers:
 
   solver/adapter:
     dependencies:
+      '@mespa/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@mespa/domain':
         specifier: workspace:*
         version: link:../../packages/domain

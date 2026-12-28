@@ -151,7 +151,7 @@ export function decoderResultatIndustriel(value: unknown): ResultatIndustriel {
   if (typeof result.complete !== 'boolean' || typeof result.engageable !== 'boolean' || typeof result.verified !== 'boolean') {
     throw new Error('indicateurs de résultat booléens requis')
   }
-  if (result.verificationScope !== 'supported-constraints') throw new Error('portée de vérification invalide')
+  if (!['supported-constraints', 'original-snapshot'].includes(String(result.verificationScope))) throw new Error('portée de vérification invalide')
   if (!Array.isArray(result.segments) || !Array.isArray(result.reservations) || !Array.isArray(result.operationStates) || !Array.isArray(result.unplaced)) {
     throw new Error('segments, réservations, états et motifs requis')
   }

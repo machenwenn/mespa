@@ -979,6 +979,7 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
             "allowPartial": problem.allow_partial,
             "model": "mespa-industrial-v1",
             "objective": [objective_pass["name"] for objective_pass in passes],
+            "profile": problem.profile,
             **({"deterministicTimeBudget": deterministic_budget} if deterministic_budget is not None else {}),
         },
         unsupported_constraints=problem.unsupported_constraints,

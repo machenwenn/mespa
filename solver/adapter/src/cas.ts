@@ -1,3 +1,5 @@
+import type { SolutionVerification } from '@mespa/contracts'
+
 // Cas sérialisé échangé avec le solveur isolé (solver/prototype, ADR 0006).
 // Temps en secondes relatives à l'origine du cas ; aucune entrée ne devient
 // une commande shell (le cas transite par un fichier temporaire).
@@ -274,7 +276,8 @@ export interface ResultatIndustriel {
   solutionKind: 'COMPLETE' | 'PARTIAL' | 'INFEASIBLE' | 'UNKNOWN'
   complete: boolean
   engageable: boolean
-  verificationScope: 'supported-constraints'
+  verificationScope: 'supported-constraints' | 'original-snapshot'
+  verification?: SolutionVerification
   segments: SegmentIndustriel[]
   reservations: SegmentIndustriel[]
   operationStates: EtatOperationIndustrielle[]
@@ -308,7 +311,7 @@ export type StatutEntree = 'INPUT_REJECTED' | 'FAILED' | 'CANCELLED'
 
 export type SortieAdaptateur<T = ResultatSolveur> =
   | { ok: true; resultat: T }
-  | { ok: false; statut: StatutEntree; detail: string }
+  | { ok: false; statut: StatutEntree; detail: string; resultatBrut?: unknown; verification?: SolutionVerification }
 
 function entier(value: unknown, label: string, minimum = Number.MIN_SAFE_INTEGER): number {
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum) {

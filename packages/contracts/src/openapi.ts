@@ -2,6 +2,8 @@
 // Les schémas de corps sont maintenus à la main ici et validés contre les schémas Zod
 // par les tests : toute divergence fait échouer la suite contracts.
 
+import { VERIFICATION_CODES } from './verification.js'
+
 export const API_VERSION = 'v1'
 
 export interface OpenApiDocument {
@@ -372,7 +374,90 @@ export function buildOpenApi(): OpenApiDocument {
             statusUrl: { type: 'string', minLength: 1 },
           },
         },
-        SimulationView: { type: 'object' },
+        VerificationInterval: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['start', 'end'],
+          properties: { start: { type: 'integer' }, end: { type: 'integer' } },
+        },
+        VerificationViolation: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['code', 'entity', 'entityId', 'detail'],
+          properties: {
+            code: { type: 'string', enum: [...VERIFICATION_CODES] },
+            entity: { type: 'string', enum: ['input', 'result', 'operation', 'order', 'slot', 'workforcePool', 'lock', 'segment', 'objective', 'indicator', 'profile'] },
+            entityId: { type: 'string', minLength: 1 },
+            operationId: { type: 'string', format: 'uuid' },
+            orderId: { type: 'string', format: 'uuid' },
+            slotId: { type: 'string', format: 'uuid' },
+            poolId: { type: 'string', format: 'uuid' },
+            interval: { $ref: '#/components/schemas/VerificationInterval' },
+            expected: {},
+            observed: {},
+            detail: { type: 'string', minLength: 1 },
+          },
+        },
+        SolutionVerification: {
+          type: 'object',
+          additionalProperties: false,
+          required: [
+            'schemaVersion', 'controllerVersion', 'decision', 'physicalValid', 'complete', 'solverStatus',
+            'optimalityDeclared', 'optimalityCertified', 'engagementCandidate', 'checkedAt',
+            'inputFingerprint', 'resultFingerprint', 'correlationId', 'violations',
+          ],
+          properties: {
+            schemaVersion: { const: 1 },
+            controllerVersion: { type: 'string', minLength: 1 },
+            decision: { type: 'string', enum: ['ACCEPTED', 'REJECTED'] },
+            physicalValid: { type: 'boolean' },
+            complete: { type: 'boolean' },
+            solverStatus: { type: 'string', enum: ['OPTIMAL', 'FEASIBLE', 'INFEASIBLE', 'UNKNOWN'] },
+            optimalityDeclared: { type: 'boolean' },
+            optimalityCertified: { const: false },
+            engagementCandidate: { type: 'boolean' },
+            checkedAt: { type: 'string', format: 'date-time' },
+            inputFingerprint: { type: 'string', pattern: '^[0-9a-f]{64}$' },
+            resultFingerprint: { type: 'string', pattern: '^[0-9a-f]{64}$' },
+            correlationId: { type: 'string', format: 'uuid' },
+            violations: { type: 'array', items: { $ref: '#/components/schemas/VerificationViolation' } },
+          },
+        },
+        SimulationView: {
+          type: 'object',
+          additionalProperties: false,
+          required: [
+            'schemaVersion', 'simulationId', 'sectionId', 'cycle', 'label', 'parentSimulationId',
+            'createdAt', 'updatedAt', 'resultat', 'correlationId',
+          ],
+          properties: {
+            schemaVersion: { const: 1 },
+            simulationId: { type: 'string', format: 'uuid' },
+            sectionId: { type: 'string', format: 'uuid' },
+            cycle: { type: 'string', enum: ['DRAFT', 'APPLIED', 'DISCARDED', 'STALE'] },
+            label: { type: 'string' },
+            parentSimulationId: { type: ['string', 'null'], format: 'uuid' },
+            createdAt: { type: 'string', format: 'date-time' },
+            updatedAt: { type: 'string', format: 'date-time' },
+            resultat: {
+              type: ['object', 'null'],
+              required: ['solverStatus', 'payload', 'createdAt'],
+              properties: {
+                solverStatus: { type: 'string', enum: ['OPTIMAL', 'FEASIBLE', 'INFEASIBLE', 'UNKNOWN'] },
+                payload: {
+                  type: 'object',
+                  required: ['verificationScope', 'verification'],
+                  properties: {
+                    verificationScope: { type: 'string', enum: ['supported-constraints', 'original-snapshot'] },
+                    verification: { $ref: '#/components/schemas/SolutionVerification' },
+                  },
+                },
+                createdAt: { type: 'string', format: 'date-time' },
+              },
+            },
+            correlationId: { type: 'string', format: 'uuid' },
+          },
+        },
         JobView: { type: 'object' },
         MoveResult: { type: 'object' },
         PlanProjection: {

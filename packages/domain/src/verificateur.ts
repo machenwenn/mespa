@@ -145,3 +145,11 @@ export function planEngageable(input: PlanInput, unplaced: { operationId: string
 }
 
 export type { PlageEffectif }
+
+export {
+  SOLUTION_CONTROLLER_VERSION,
+  solutionResultFingerprint,
+  verifyOriginalSolution,
+  verifyPersistedSolution,
+} from './verification-original.js'
+export { normalizeWindows, subtractWindow } from './verification-shared.js'
