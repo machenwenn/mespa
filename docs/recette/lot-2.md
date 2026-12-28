@@ -32,7 +32,7 @@ Graine proposée 42, origine UTC `2027-01-11T00:00:00Z`, fuseau `Europe/Paris`. 
 | OPT-04 | [Contraintes machines et précédences CP-SAT](../missions/MES-021.md) | Le solveur respecte les créneaux, alternatives, dépendances et réglages voisins. |
 | HUM-02 | [Personnel par phase et par plage](../missions/MES-022.md) | Les plafonds 8, 5 et 2 restent locaux à chaque plage et à chaque groupe. |
 | PRI-02 | [Priorités, stabilité et objectifs explicables](../missions/MES-023.md) · [Preuve locale en revue](MES-023-preuve.md) | Les urgences respectent les protections et chaque compromis est quantifiable. |
-| VER-02 | [Vérification indépendante des solutions](../missions/MES-024.md) | Le contrôleur bloque tout plan qui enfreint une contrainte de la photographie d’origine. |
+| VER-02 | [Vérification indépendante des solutions](../missions/MES-024.md) · [Preuve locale en revue](MES-024-preuve.md) | Le contrôleur bloque tout plan qui enfreint une contrainte de la photographie d’origine. |
 | ENG-02 | [Engagement depuis le résultat persisté](../missions/MES-025.md) | La sélection exacte est revalidée en base et engagée une seule fois. |
 | ADM-02 | [Administration, accès local et saisie d’atelier](../missions/MES-026.md) | Un administrateur configure un atelier et libère un OF sans SQL manuel. |
 | GNT-02 | [Gantt interactif, déplacements et SSE](../missions/MES-027.md) | Deux sessions convergent après une translation stricte, un conflit et une reconnexion. |

@@ -48,7 +48,7 @@ Une passe par classe peut donc produire plus de cinq passes techniques sans chan
 
 La référence déterministe fournit `referenceValue` pour chaque passe, y compris zéro pour une classe dont tous les OF sont complets. Les indicateurs comptent séparément les OF incomplets et les secondes de retard. Les explications par OF exposent score, critères, rangs de départ et optimisé, placement, écart à la référence, retard et contrainte active. Les pénalités de stabilité sont détaillées par opération. Les causes non démontrées sont étiquetées `hypothesis`, jamais présentées comme des contraintes vérifiées.
 
-Python et Node recalculent indépendamment les objectifs, indicateurs, stabilité et explications. Cette vérification reste limitée au format industriel et à `supported-constraints` ; la confrontation complète à la photographie originale demeure MES-024.
+Python et Node recalculent indépendamment les objectifs, indicateurs, stabilité et explications. Cette vérification du prototype reste limitée au format industriel et à `supported-constraints` ; l’ADR 0038 ajoute la confrontation complète à la photographie originale avant toute consommation engageable.
 
 ## Persistance et API
 
@@ -66,4 +66,4 @@ En cas de régression applicative, suspendre les calculs et publications affect�
 
 ## Preuves et condition de révision
 
-Le [rapport PRI-02](../recette/MES-023-preuve.md) consigne les défauts reproduits, les deux profils fictifs, le détail chiffré de l'arbitrage, les bornes, les tests Python/TypeScript, PostgreSQL/HTTP, le `down/up` et les contrôles communs. Réviser cette décision si l'atelier modifie les coefficients ou seuils, si le plafonnement masque des ex æquo métier, si le coût des passes dépasse le budget ou lors de la vérification originale complète MES-024.
+Le [rapport PRI-02](../recette/MES-023-preuve.md) consigne les défauts reproduits, les deux profils fictifs, le détail chiffré de l'arbitrage, les bornes, les tests Python/TypeScript, PostgreSQL/HTTP, le `down/up` et les contrôles communs. Réviser cette décision si l'atelier modifie les coefficients ou seuils, si le plafonnement masque des ex æquo métier, si le coût des passes dépasse le budget ou lors de l’intégration de la vérification originale MES-024 et de l’ADR 0038.

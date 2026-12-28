@@ -14,7 +14,7 @@ Commencer par [les règles communes et le message de lancement](missions/README.
 | MES-021 | MES-020 | [Contraintes machines et précédences CP-SAT](missions/MES-021.md) | OPT-04 · Le solveur respecte les créneaux, alternatives, dépendances et réglages voisins. |
 | MES-022 | MES-021 | [Personnel par phase et par plage](missions/MES-022.md) | HUM-02 · Les plafonds 8, 5 et 2 restent locaux à chaque plage et à chaque groupe. |
 | MES-023 | MES-022 | [Priorités, stabilité et objectifs explicables](missions/MES-023.md) | PRI-02 · [preuve technique locale en revue](recette/MES-023-preuve.md) · Les urgences respectent les protections et chaque compromis est quantifiable. |
-| MES-024 | MES-023 | [Vérification indépendante des solutions](missions/MES-024.md) | VER-02 · Le contrôleur bloque tout plan qui enfreint une contrainte de la photographie d’origine. |
+| MES-024 | MES-023 | [Vérification indépendante des solutions](missions/MES-024.md) | VER-02 · [preuve technique locale en revue](recette/MES-024-preuve.md) · Le contrôleur bloque tout plan qui enfreint une contrainte de la photographie d’origine. |
 | MES-025 | MES-024 | [Engagement depuis le résultat persisté](missions/MES-025.md) | ENG-02 · La sélection exacte est revalidée en base et engagée une seule fois. |
 | MES-026 | MES-018, MES-019 | [Administration, accès local et saisie d’atelier](missions/MES-026.md) | ADM-02 · Un administrateur configure un atelier et libère un OF sans SQL manuel. |
 | MES-027 | MES-020, MES-026 | [Gantt interactif, déplacements et SSE](missions/MES-027.md) | GNT-02 · Deux sessions convergent après une translation stricte, un conflit et une reconnexion. |
