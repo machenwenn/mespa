@@ -44,7 +44,13 @@ Le format `mespa-industrial-v1` est distinct des petits cas historiques et sans 
 
 Les segments retournés sont ordonnés, indexés et porteurs de leur ressource et de leurs phases. `allowPartial` rend le placement partiel explicite et les OF incomplets précèdent le retard dans l'objectif. `solutionKind` distingue optimum complet, optimum partiel, impossibilité dure et recherche indéterminée, séparément du statut CP-SAT et de la borne.
 
-Les contraintes non modélisées à ce jalon sont listées dans `unsupportedConstraints`, notamment les effectifs par phase et les restes sans répartition démontrable. La preuve porte uniquement sur `supported-constraints`. L'engagement est interdit avant MES-022 à MES-024. Le modèle et les règles de retour arrière sont actés dans l'[ADR 0035](../decisions/0035-contraintes-cpsat.md).
+À la clôture de MES-021, les contraintes non modélisées sont listées dans `unsupportedConstraints`, notamment les effectifs par phase et les restes sans répartition démontrable. La preuve porte uniquement sur `supported-constraints`. Le modèle et les règles de retour arrière sont actés dans l'[ADR 0035](../decisions/0035-contraintes-cpsat.md).
+
+### Déclinaison industrielle MES-022
+
+Les intervalles optionnels de phase sont synchronisés avec les fragments et le slot. Une cumulative par groupe utilise des indisponibilités fixes égales à la différence entre le plafond maximal et la capacité locale ; les trous de calendrier bloquent toute demande positive. Les capacités nulles, besoins nuls et données inconnues restent distincts. Les réservations fixes portent leurs phases et participent une seule fois au cumul.
+
+La sortie `workforce` expose par groupe le pic et, par intervalle élémentaire, la demande, la part déjà engagée, la disponibilité, le déficit et le caractère contraignant. Les motifs `WORKFORCE_CAPACITY` et `WORKFORCE_UNKNOWN` identifient le groupe et la phase. Python et Node recalculent ces projections depuis les entrées. Un besoin agrégé positif sans phases est refusé au lieu d'être appliqué à tout le segment ; un besoin nul explicite ne consomme aucune capacité. `workforce-phases` n'est plus déclaré non pris en charge ; les autres limites explicites demeurent. L'engagement reste interdit avant MES-023 et MES-024 selon l'[ADR 0036](../decisions/0036-personnel-phases.md).
 
 ## REQ-APS-006 à 008 · Scénarios et explications
 

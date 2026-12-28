@@ -28,7 +28,11 @@ function base(partial: Partial<PlanInput>): Omit<PlanInput, 'segments'> {
 describe('HUM-01 · la référence déterministe place deux travaux à 6 h et le troisième à 7 h', () => {
   it('respecte l’effectif de deux personnes sur trois machines', () => {
     const ops = ['t1', 't2', 't3'].map(id => op({
-      id, slotIds: [`S-${id}`], workforce: [{ poolId: 'equipe', count: 1 }],
+      id,
+      slotIds: [`S-${id}`],
+      phaseDurations: { setup: 0, startup: 0, run: H, unallocated: 0 },
+      workforce: [{ poolId: 'equipe', count: 1 }],
+      workforcePhases: [{ poolId: 'equipe', setup: 0, startup: 0, run: 1 }],
       createdSeconds: 0,
     }))
     const input = base({

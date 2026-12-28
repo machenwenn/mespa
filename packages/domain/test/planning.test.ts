@@ -102,12 +102,24 @@ describe('GNT-01 · commande de déplacement manuel (translation stricte)', () =
     expect(libre.ok).toBe(true)
   })
 
-  it('revalide les effectifs agrégés du plan recomposé (un seul opérateur)', () => {
-    const segments = [seg('a', 80 * H, 81 * H, 'S1'), seg('b', 90 * H, 91 * H, 'S2')]
+  it('revalide les effectifs par phase du plan recomposé (un seul opérateur)', () => {
+    const phases = { setup: 0, startup: 0, run: H, unallocated: 0 }
+    const segments = [
+      { ...seg('a', 80 * H, 81 * H, 'S1'), phases },
+      { ...seg('b', 90 * H, 91 * H, 'S2'), phases },
+    ]
     const ctx = contexte({
       operations: [
-        op({ id: 'a', slotIds: ['S1'], workforce: [{ poolId: 'equipe', count: 1 }] }),
-        op({ id: 'b', slotIds: ['S2'], workforce: [{ poolId: 'equipe', count: 1 }] }),
+        op({
+          id: 'a', slotIds: ['S1'], phaseDurations: phases,
+          workforce: [{ poolId: 'equipe', count: 1 }],
+          workforcePhases: [{ poolId: 'equipe', setup: 0, startup: 0, run: 1 }],
+        }),
+        op({
+          id: 'b', slotIds: ['S2'], phaseDurations: phases,
+          workforce: [{ poolId: 'equipe', count: 1 }],
+          workforcePhases: [{ poolId: 'equipe', setup: 0, startup: 0, run: 1 }],
+        }),
       ],
       slots: [
         { id: 'S1', windows: [{ start: 0, end: 200 * H }] },

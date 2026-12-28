@@ -173,7 +173,7 @@ export async function resoudre(casBrut: unknown, options: OptionsSolveur = {}): 
 
 /**
  * Vérification indépendante (domaine) d'une solution du solveur :
- * capacité machine, horizon, capacité humaine agrégée.
+ * capacité machine, horizon et besoin historique traduit explicitement en phase run.
  */
 export function verifierAssignations(cas: CasSolveur, resultat: Pick<ResultatSolveur, 'assignments' | 'status'>) {
   const slots = Array.from({ length: cas.machineCount }, (_, i) => ({
@@ -190,7 +190,9 @@ export function verifierAssignations(cas: CasSolveur, resultat: Pick<ResultatSol
       minDelaySeconds: 0,
       slotIds: slots.map(s => s.id),
       setupSeconds: 0,
+      phaseDurations: { setup: 0, startup: 0, run: j.duration, unallocated: 0 },
       workforce: j.workers ? [{ poolId: 'workforce', count: j.workers }] : [],
+      workforcePhases: j.workers ? [{ poolId: 'workforce', setup: 0, startup: 0, run: j.workers }] : [],
       started: false,
       urgent: false,
       createdSeconds: 0,
@@ -201,6 +203,7 @@ export function verifierAssignations(cas: CasSolveur, resultat: Pick<ResultatSol
       slotId: a.machine,
       start: a.start + 0,
       end: a.end,
+      phases: { setup: 0, startup: 0, run: a.end - a.start, unallocated: 0 },
     })),
     workforcePools: cas.workforce
       ? [{ poolId: 'workforce', start: 0, end: cas.horizon, headcount: cas.workforce.capacity }]

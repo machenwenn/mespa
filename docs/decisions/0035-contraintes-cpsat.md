@@ -47,6 +47,10 @@ Les capacités humaines par phase, l’allocation inconnue des restes, les profi
 
 Le worker fixe `engagementAllowed = false`. La lecture de résultat, la prévisualisation et l’application refusent tout format simplifié, résultat incomplet, contrainte non prise en charge ou preuve absente sur une photographie v2 courante. Les anciens résultats restent consultables mais ne peuvent pas contourner ce refus.
 
+## Mise à jour MES-022
+
+L'[ADR 0036](0036-personnel-phases.md) lève uniquement la limite `workforce-phases` : les besoins par phase et groupe sont désormais modélisés par des intervalles optionnels et des cumuls à capacité locale, avec explications et double vérification. Les restes sans répartition, les profils de priorité et les déplacements en zone limitée restent explicitement non pris en charge selon le cas. `engagementAllowed` demeure `false` et l'engagement attend MES-023 et MES-024.
+
 ## Compatibilité et retour arrière
 
 Les exemples historiques et leurs contrats de sortie sont inchangés. Les nouveaux champs de photographie sont additifs et facultatifs à la lecture ; leur absence est refusée uniquement lorsqu’une exécution industrielle aurait besoin d’inventer une donnée. Aucune migration historique n’est réécrite.

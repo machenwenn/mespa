@@ -5,6 +5,7 @@
 import type { PlanInput, PlanOperation, PlanSegment } from './plan.js'
 import { comparerPriorite, ORDRE_INITIAL, type ContextePriorite } from './priorites.js'
 import { segmentCoveredBy, slotWindows, verifierPlan } from './verificateur.js'
+import { repartirPhasesOperation } from './workforce.js'
 
 export interface ResultatReference {
   segments: PlanSegment[]
@@ -21,6 +22,17 @@ function candidatsDebut(input: PlanInput, slotId: string, earliest: number): num
   for (const s of input.segments) {
     // Toutes les fins de segments, pas seulement celles du même slot : l'effectif est transverse.
     if (s.end > earliest) points.add(s.end)
+    if (s.phases) {
+      let curseur = s.start
+      for (const phase of ['setup', 'startup', 'run', 'unallocated'] as const) {
+        curseur += s.phases[phase]
+        if (curseur > earliest && curseur < s.end) points.add(curseur)
+      }
+    }
+  }
+  for (const plage of input.workforcePools) {
+    if (plage.start > earliest) points.add(plage.start)
+    if (plage.end > earliest) points.add(plage.end)
   }
   return [...points].sort((a, b) => a - b)
 }
@@ -44,13 +56,17 @@ function essaisPlacementSlot(input: PlanInput, op: PlanOperation, slotId: string
       if (reste <= 0) break
     }
     if (reste > 0) return null
-    if (segs.every(s => s.end <= input.horizonSeconds)) return segs
+    if (segs.every(s => s.end <= input.horizonSeconds)) {
+      const reparti = repartirPhasesOperation(op, segs)
+      return reparti.ok ? reparti.segments : null
+    }
     return null
   }
   const fin = debut + op.durationSeconds
   if (fin > input.horizonSeconds) return null
   if (!segmentCoveredBy({ start: debut, end: fin }, windows)) return null
-  return [{ operationId: op.id, slotId, start: debut, end: fin }]
+  const reparti = repartirPhasesOperation(op, [{ operationId: op.id, slotId, start: debut, end: fin }])
+  return reparti.ok ? reparti.segments : null
 }
 
 /**

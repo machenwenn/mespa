@@ -16,6 +16,20 @@ export interface BesoinHumain {
   count: number
 }
 
+export interface PhaseSeconds {
+  setup: number
+  startup: number
+  run: number
+  unallocated: number
+}
+
+export interface BesoinHumainPhase {
+  poolId: string
+  setup: number
+  startup: number
+  run: number
+}
+
 export interface PlanPredecessor {
   id: string
   minDelaySeconds: number
@@ -35,10 +49,11 @@ export interface PlanOperation {
   setupKey?: string
   setupSeconds: number
   workforce: BesoinHumain[]
-  workforcePhases?: { poolId: string; setup: number; startup: number; run: number }[]
+  workforcePhases?: BesoinHumainPhase[]
+  phaseDurations?: PhaseSeconds
   pauseRule?: 'AUCUNE' | 'PAUSES_EXCLUES'
   started: boolean
-  startedSegment?: { slotId: string; start: number; end: number }
+  startedSegment?: { slotId: string; start: number; end: number; phases?: PhaseSeconds }
   locked?: { slotId?: string; start: number; end: number }
   dueSeconds?: number
   urgent?: boolean
@@ -50,6 +65,7 @@ export interface PlanSegment {
   slotId: string
   start: number
   end: number
+  phases?: PhaseSeconds
 }
 
 export interface PlageEffectif {
@@ -92,7 +108,29 @@ export interface Violation {
   code: CodeViolation
   operationId?: string
   slotId?: string
+  poolId?: string
+  start?: number
+  end?: number
+  demand?: number
+  available?: number
+  deficit?: number
   detail: string
+}
+
+export interface WorkforceIntervalProjection {
+  start: number
+  end: number
+  demand: number
+  committed: number
+  available: number | null
+  deficit: number | null
+  binding: boolean
+}
+
+export interface WorkforceGroupProjection {
+  poolId: string
+  peak: number
+  intervals: WorkforceIntervalProjection[]
 }
 
 export interface ResultatVerification {

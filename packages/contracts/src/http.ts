@@ -5,7 +5,7 @@
 import { z } from 'zod'
 
 import { CorrelationId, IdempotencyKey, IsoTimestamp, PageQuery, SchemaVersion, Uuid } from './common.js'
-import { SimulationOutput } from './aps.js'
+import { AllocatedPhaseSeconds, SimulationOutput } from './aps.js'
 import { JOB_STATES, SIMULATION_CYCLES } from './codes.js'
 
 /** En-têtes communs exigés sur les commandes. */
@@ -147,6 +147,7 @@ export const MoveResult = z.strictObject({
       slotId: Uuid,
       startAt: IsoTimestamp,
       endAt: IsoTimestamp,
+      phases: AllocatedPhaseSeconds.optional(),
     }),
   ),
   correlationId: CorrelationId,
@@ -187,6 +188,7 @@ export const PlanProjection = z.strictObject({
       slotId: Uuid,
       startAt: IsoTimestamp,
       endAt: IsoTimestamp,
+      phases: AllocatedPhaseSeconds.optional(),
     }),
   ),
   operations: z.array(PlanOperationProjection).default([]),

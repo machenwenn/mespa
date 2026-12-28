@@ -21,6 +21,7 @@ import {
   annulerJob,
   creerJob,
   creerPool,
+  creerPoolEffectif,
   creerSection,
   creerSimulation,
   creerSite,
@@ -65,7 +66,7 @@ async function creerSectionTest(): Promise<string> {
 }
 
 /** Photographie d'entrée minimale et valide pour les tests. */
-function entreeSimulation(sectionId: string, suffixe = '') {
+function entreeSimulation(sectionId: string, suffixe = ''): SimulationInput {
   const ref = `2027-01-11T08:00:00+01:00`
   const workOrderId = crypto.randomUUID()
   const slotId = crypto.randomUUID()
@@ -469,5 +470,66 @@ avecBase('CHG-02 · worker persistant et solveur réel', () => {
     expect(job?.lastError).toContain('quantity-reference-not-positive')
     const resultat = await enTransaction(pool, client => lireResultatSimulation(client, simulationId))
     expect(resultat).toBeUndefined()
+  })
+})
+
+avecBase('HUM-02 · worker persistant et solveur réel', () => {
+  it('place deux tâches puis la troisième avec deux personnes et persiste les explications', async () => {
+    const sectionId = await creerSectionTest()
+    const poolId = await enTransaction(pool, client => creerPoolEffectif(client, sectionId, 'EQUIPE-HUM-02'))
+    const entree = entreeSimulation(sectionId, 'HUM-02')
+    const reference = entree.referenceDate
+    const fin = '2027-01-11T12:00:00+01:00'
+    entree.horizonSeconds = 4 * 3600
+    entree.sections[0]!.priorities = []
+    entree.operations = Array.from({ length: 3 }, (_, index) => ({
+      ...entree.operations[0]!,
+      id: crypto.randomUUID(),
+      label: `Tâche HUM-02 ${index + 1}`,
+      eligibleSlotIds: [crypto.randomUUID()],
+      workforceNeeds: [{ poolId, setup: 0, startup: 0, run: 1 }],
+    }))
+    entree.resources = entree.operations.map((operation, index) => ({
+      id: crypto.randomUUID(),
+      sectionId,
+      code: `M-HUM-${index + 1}`,
+      slots: [{
+        id: operation.eligibleSlotIds[0]!,
+        label: `Slot HUM ${index + 1}`,
+        windows: [{ from: reference, to: fin }],
+      }],
+    }))
+    entree.workforcePools = [{
+      id: poolId,
+      sectionId,
+      code: 'EQUIPE-HUM-02',
+      windows: [{ from: reference, to: fin, headcount: 2 }],
+    }]
+    const { simulationId, jobId } = await soumettreSimulation(pool, { sectionId, payload: entree })
+
+    const issue = await traiterProchainJob(pool, 'worker-hum-02', {
+      budgetSeconds: 10,
+      pythonPath: process.env.MESPA_PYTHON,
+    })
+    expect(issue).toEqual({ jobId, issue: 'succeeded' })
+    const resultat = await enTransaction(pool, client => lireResultatSimulation(client, simulationId))
+    const payload = resultat?.payload as {
+      status: string
+      complete: boolean
+      unsupportedConstraints: string[]
+      segments: { start: number; end: number; phases: { run: number } }[]
+      workforce: { poolId: string; peak: number; intervals: { start: number; end: number; demand: number; available: number | null; deficit: number | null }[] }[]
+    }
+    expect(payload.status).toBe('OPTIMAL')
+    expect(payload.complete).toBe(true)
+    expect(payload.unsupportedConstraints).toEqual([])
+    expect(payload.segments.map(segment => segment.start).sort((a, b) => a - b)).toEqual([0, 0, 3600])
+    expect(payload.segments.every(segment => segment.end - segment.start === 3600 && segment.phases.run === 3600)).toBe(true)
+    expect(payload.workforce).toHaveLength(1)
+    expect(payload.workforce[0]).toMatchObject({ poolId, peak: 2 })
+    expect(payload.workforce[0]!.intervals).toEqual([
+      { start: 0, end: 3600, demand: 2, committed: 0, available: 2, deficit: 0, binding: true },
+      { start: 3600, end: 7200, demand: 1, committed: 0, available: 2, deficit: 0, binding: false },
+    ])
   })
 })

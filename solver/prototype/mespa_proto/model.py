@@ -199,6 +199,7 @@ class FixedSegment:
     end: int
     setup_key: str | None
     setup_seconds: int
+    phases: PhaseSeconds | None = None
 
 
 @dataclass(frozen=True)
@@ -328,7 +329,32 @@ class IndustrialProblem:
                 end=end,
                 setup_key=setup_key,
                 setup_seconds=_integer(raw.get("setupSeconds"), f"{label}.setupSeconds", 0),
+                phases=PhaseSeconds.from_dict(raw["phases"], f"{label}.phases") if raw.get("phases") is not None else None,
             )
+
+        def validate_needs(raw_needs: list, label: str) -> tuple[WorkforceNeed, ...]:
+            needs = tuple(
+                WorkforceNeed(
+                    pool_id=_identifier(value.get("poolId"), f"groupe de {label}"),
+                    setup=_integer(value.get("setup"), f"besoin setup de {label}", 0),
+                    startup=_integer(value.get("startup"), f"besoin startup de {label}", 0),
+                    run=_integer(value.get("run"), f"besoin run de {label}", 0),
+                )
+                for value in raw_needs
+            )
+            pool_ids = [need.pool_id for need in needs]
+            if len(set(pool_ids)) != len(pool_ids):
+                raise ValueError(f"groupe dupliqué pour {label}")
+            return needs
+
+        def validate_fixed_phases(segments: tuple[FixedSegment, ...], needs: tuple[WorkforceNeed, ...], label: str) -> None:
+            positive = any(need.setup + need.startup + need.run > 0 for need in needs)
+            for segment in segments:
+                if (positive and segment.phases is None) or (
+                    segment.phases is not None
+                    and (segment.phases.total != segment.end - segment.start or segment.phases.setup != segment.setup_seconds)
+                ):
+                    raise ValueError(f"répartition de phases absente ou incohérente pour {label}")
 
         operations = []
         operation_map = {}
@@ -382,15 +408,8 @@ class IndustrialProblem:
                     or segment.end > horizon
                 ):
                     raise ValueError(f"segment fixe incohérent pour {operation_id}")
-            needs = tuple(
-                WorkforceNeed(
-                    pool_id=_identifier(value.get("poolId"), f"groupe de {operation_id}"),
-                    setup=_integer(value.get("setup"), f"besoin setup de {operation_id}", 0),
-                    startup=_integer(value.get("startup"), f"besoin startup de {operation_id}", 0),
-                    run=_integer(value.get("run"), f"besoin run de {operation_id}", 0),
-                )
-                for value in raw.get("workforceNeeds", [])
-            )
+            needs = validate_needs(raw.get("workforceNeeds", []), operation_id)
+            validate_fixed_phases(fixed, needs, operation_id)
             setup_key = raw.get("setupKey")
             if setup_key is not None:
                 setup_key = _identifier(setup_key, f"setupKey de {operation_id}")
@@ -441,18 +460,20 @@ class IndustrialProblem:
                 raise ValueError(f"réservation {index} hors ressource ou horizon")
             if not isinstance(raw.get("external"), bool):
                 raise ValueError(f"origine de réservation invalide pour {segment.operation_id}")
+            needs = validate_needs(raw.get("workforceNeeds", []), f"réservation {segment.operation_id}")
+            validate_fixed_phases((segment,), needs, f"réservation {segment.operation_id}")
             reservations.append(Reservation(
-                **asdict(segment),
+                operation_id=segment.operation_id,
+                order_id=segment.order_id,
+                slot_id=segment.slot_id,
+                resource_id=segment.resource_id,
+                start=segment.start,
+                end=segment.end,
+                setup_key=segment.setup_key,
+                setup_seconds=segment.setup_seconds,
+                phases=segment.phases,
                 external=raw["external"],
-                workforce_needs=tuple(
-                    WorkforceNeed(
-                        pool_id=_identifier(value.get("poolId"), f"groupe de réservation {segment.operation_id}"),
-                        setup=_integer(value.get("setup"), f"besoin setup de réservation {segment.operation_id}", 0),
-                        startup=_integer(value.get("startup"), f"besoin startup de réservation {segment.operation_id}", 0),
-                        run=_integer(value.get("run"), f"besoin run de réservation {segment.operation_id}", 0),
-                    )
-                    for value in raw.get("workforceNeeds", [])
-                ),
+                workforce_needs=needs,
             ))
 
         setup_rules = tuple(
@@ -477,6 +498,12 @@ class IndustrialProblem:
         for plage in workforce_pools:
             if plage.end <= plage.start:
                 raise ValueError(f"plage d'effectif invalide pour {plage.pool_id}")
+        pool_ids = {plage.pool_id for plage in workforce_pools}
+        for pool_id in pool_ids:
+            windows = sorted((plage for plage in workforce_pools if plage.pool_id == pool_id), key=lambda plage: (plage.start, plage.end))
+            for previous, current in zip(windows, windows[1:]):
+                if current.start < previous.end:
+                    raise ValueError(f"chevauchement ambigu des plages d'effectif pour {pool_id}")
         parameters = data.get("parameters")
         if not isinstance(parameters, dict):
             raise ValueError("parameters requis")
@@ -491,10 +518,6 @@ class IndustrialProblem:
         unsupported_set = set(unsupported)
         if any(operation.phases.unallocated > 0 for operation in operations):
             unsupported_set.add("remaining-phase-allocation")
-        if any(need.setup + need.startup + need.run > 0 for operation in operations for need in operation.workforce_needs) or any(
-            need.setup + need.startup + need.run > 0 for reservation in reservations for need in reservation.workforce_needs
-        ):
-            unsupported_set.add("workforce-phases")
         profile = data.get("profile")
         if profile is not None and not isinstance(profile, dict):
             raise ValueError("profile invalide")
@@ -593,6 +616,7 @@ class IndustrialSolution:
     makespan: int
     parameters: dict
     unsupported_constraints: tuple[str, ...]
+    workforce: tuple[dict, ...]
     wall_time_sec: float = 0.0
     solve_time_sec: float = 0.0
     bound: float | None = None
@@ -614,6 +638,7 @@ class IndustrialSolution:
             "reservations": [segment.to_dict() for segment in self.reservations],
             "operationStates": [state.to_dict() for state in self.operation_states],
             "unplaced": list(self.unplaced),
+            "workforce": list(self.workforce),
             "indicators": {
                 "incompleteOrders": self.incomplete_orders,
                 "weightedTardinessSeconds": self.weighted_tardiness,

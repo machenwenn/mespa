@@ -59,6 +59,7 @@ export async function GET(req: NextRequest, { params }: Params): Promise<NextRes
         slotId: segment.slotId,
         startAt: segment.startAt,
         endAt: segment.endAt,
+        phases: segment.phases,
         startSec: Math.floor((new Date(segment.startAt).getTime() - origineUtcMs) / 1000),
         endSec: Math.floor((new Date(segment.endAt).getTime() - origineUtcMs) / 1000),
       }))
@@ -69,6 +70,7 @@ export async function GET(req: NextRequest, { params }: Params): Promise<NextRes
         slotId: segment.slotId,
         startAt: segment.startAt,
         endAt: segment.endAt,
+        phases: segment.phases,
       }))
 
     const placedIds = new Set((courante?.segments ?? []).map(segment => segment.operationId))

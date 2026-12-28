@@ -1,4 +1,4 @@
-import { verifierPlan, type PlanInput, type PlanOperation, type PlanSegment } from '@mespa/domain'
+import { analyserEffectifsPlan, verifierPlan, type PlanInput, type PlanOperation, type PlanSegment } from '@mespa/domain'
 
 import {
   FORMAT_INDUSTRIEL,
@@ -48,6 +48,37 @@ function decodeSegment(value: unknown, label: string): SegmentIndustriel {
     phases: segment.phases === null ? null : phaseSeconds(segment.phases, `${label}.phases`),
     fixed: segment.fixed,
   }
+}
+
+function decoderWorkforce(value: unknown): ResultatIndustriel['workforce'] {
+  if (!Array.isArray(value)) throw new Error('projections du personnel absentes')
+  return value.map((group, groupIndex) => {
+    if (!group || typeof group !== 'object') throw new Error(`workforce[${groupIndex}] invalide`)
+    const candidate = group as Record<string, unknown>
+    if (typeof candidate.poolId !== 'string' || !candidate.poolId || !Array.isArray(candidate.intervals)) {
+      throw new Error(`workforce[${groupIndex}] incomplet`)
+    }
+    const peak = integer(candidate.peak, `workforce[${groupIndex}].peak`)
+    if (peak < 0) throw new Error(`workforce[${groupIndex}].peak négatif`)
+    const intervals = candidate.intervals.map((value, index) => {
+      if (!value || typeof value !== 'object') throw new Error(`workforce[${groupIndex}].intervals[${index}] invalide`)
+      const interval = value as Record<string, unknown>
+      const start = integer(interval.start, 'workforce.start')
+      const end = integer(interval.end, 'workforce.end')
+      const demand = integer(interval.demand, 'workforce.demand')
+      const committed = integer(interval.committed, 'workforce.committed')
+      if (end <= start || demand < 0 || committed < 0 || committed > demand || typeof interval.binding !== 'boolean') {
+        throw new Error(`intervalle du personnel invalide pour ${candidate.poolId}`)
+      }
+      const available = interval.available === null ? null : integer(interval.available, 'workforce.available')
+      const deficit = interval.deficit === null ? null : integer(interval.deficit, 'workforce.deficit')
+      if ((available !== null && available < 0) || (deficit !== null && deficit < 0) || (available === null) !== (deficit === null)) {
+        throw new Error(`capacité du personnel invalide pour ${candidate.poolId}`)
+      }
+      return { start, end, demand, committed, available, deficit, binding: interval.binding }
+    })
+    return { poolId: candidate.poolId, peak, intervals }
+  })
 }
 
 export function decoderResultatIndustriel(value: unknown): ResultatIndustriel {
@@ -106,7 +137,8 @@ export function decoderResultatIndustriel(value: unknown): ResultatIndustriel {
   if (!result.indicators || typeof result.indicators !== 'object' || !result.timing || typeof result.timing !== 'object') {
     throw new Error('indicateurs ou timing absents')
   }
-  return { ...value, segments, reservations, operationStates, unplaced } as unknown as ResultatIndustriel
+  const workforce = decoderWorkforce(result.workforce)
+  return { ...value, segments, reservations, operationStates, unplaced, workforce } as unknown as ResultatIndustriel
 }
 
 function totalPhases(phases: PhaseSeconds): number {
@@ -173,9 +205,11 @@ function customViolations(cas: CasIndustriel, result: ResultatIndustriel): strin
       violations.push(`phases d’état incohérentes pour ${operation.id}`)
     }
     if (fixed) {
-      const expected = operation.fixedSegments.map(segment => `${segment.slotId}:${segment.start}:${segment.end}`).sort()
-      const observed = segments.map(segment => `${segment.slotId}:${segment.start}:${segment.end}`).sort()
-      if (JSON.stringify(expected) !== JSON.stringify(observed) || segments.some(segment => !segment.fixed || segment.phases !== null)) {
+      const cleFixe = (segment: { slotId: string; start: number; end: number; phases: PhaseSeconds | null | undefined }) =>
+        `${segment.slotId}:${segment.start}:${segment.end}:${JSON.stringify(segment.phases ?? null)}`
+      const expected = operation.fixedSegments.map(segment => cleFixe({ ...segment, phases: segment.phases ?? null })).sort()
+      const observed = segments.map(segment => cleFixe(segment)).sort()
+      if (JSON.stringify(expected) !== JSON.stringify(observed) || segments.some(segment => !segment.fixed)) {
         violations.push(`segments fixes modifiés pour ${operation.id}`)
       }
       if (segments.reduce((sum, segment) => sum + segment.end - segment.start, 0) < state.durationSeconds) {
@@ -205,8 +239,10 @@ function customViolations(cas: CasIndustriel, result: ResultatIndustriel): strin
       }
     }
   }
-  const expectedReservations = cas.reservations.map(segment => `${segment.operationId}:${segment.slotId}:${segment.start}:${segment.end}`).sort()
-  const observedReservations = result.reservations.map(segment => `${segment.operationId}:${segment.slotId}:${segment.start}:${segment.end}`).sort()
+  const cleReservation = (segment: { operationId: string; slotId: string; start: number; end: number; phases?: PhaseSeconds | null }) =>
+    `${segment.operationId}:${segment.slotId}:${segment.start}:${segment.end}:${JSON.stringify(segment.phases ?? null)}`
+  const expectedReservations = cas.reservations.map(segment => cleReservation(segment)).sort()
+  const observedReservations = result.reservations.map(segment => cleReservation(segment)).sort()
   if (JSON.stringify(expectedReservations) !== JSON.stringify(observedReservations)) violations.push('réservations modifiées ou absentes')
 
   const envelopes: { slotId: string; start: number; end: number; id: string; setupKey?: string; operation?: OperationIndustrielle; reservation?: CasIndustriel['reservations'][number] }[] = []
@@ -286,8 +322,10 @@ export function verifierResultatIndustriel(cas: CasIndustriel, result: ResultatI
       earliestStartSeconds: fixed ? undefined : operation.release,
       minDelaySeconds: 0,
       slotIds: operation.eligibleSlotIds,
-      setupSeconds: 0,
+      setupSeconds: state?.setupSeconds ?? operation.phases.setup,
+      phaseDurations: state?.placed ? state.phases : operation.phases,
       workforce: [],
+      workforcePhases: operation.workforceNeeds,
       started: operation.started,
       createdSeconds: 0,
     }
@@ -295,6 +333,12 @@ export function verifierResultatIndustriel(cas: CasIndustriel, result: ResultatI
   const reservationIds = [...new Set(cas.reservations.map(reservation => reservation.operationId))]
   for (const operationId of reservationIds) {
     const segments = cas.reservations.filter(reservation => reservation.operationId === operationId)
+    const phaseDurations = segments.every(segment => segment.phases) ? segments.reduce<PhaseSeconds>((total, segment) => ({
+      setup: total.setup + segment.phases!.setup,
+      startup: total.startup + segment.phases!.startup,
+      run: total.run + segment.phases!.run,
+      unallocated: total.unallocated + segment.phases!.unallocated,
+    }), { setup: 0, startup: 0, run: 0, unallocated: 0 }) : undefined
     operations.push({
       id: operationId,
       orderId: segments[0]!.orderId,
@@ -302,8 +346,10 @@ export function verifierResultatIndustriel(cas: CasIndustriel, result: ResultatI
       interruptible: true,
       minDelaySeconds: 0,
       slotIds: [...new Set(segments.map(segment => segment.slotId))],
-      setupSeconds: 0,
+      setupSeconds: phaseDurations?.setup ?? 0,
+      phaseDurations,
       workforce: [],
+      workforcePhases: segments[0]!.workforceNeeds ?? [],
       started: true,
       createdSeconds: 0,
     })
@@ -313,16 +359,25 @@ export function verifierResultatIndustriel(cas: CasIndustriel, result: ResultatI
     slotId: segment.slotId,
     start: segment.start,
     end: segment.end,
+    phases: segment.phases ?? undefined,
   }))
   const input: PlanInput = {
     horizonSeconds: cas.horizon,
     operations,
     slots: cas.slots.map(slot => ({ id: slot.id, windows: slot.windows })),
     segments,
-    workforcePools: [],
+    workforcePools: cas.workforcePools,
     zones: { frozenUntilSeconds: 0, limitedUntilSeconds: 0 },
     nowSeconds: 0,
   }
-  const domain = verifierPlan(input).violations.map(violation => `${violation.code}:${violation.operationId ?? violation.slotId ?? ''}:${violation.detail}`)
-  return [...domain, ...customViolations(cas, result)]
+  const domain = verifierPlan(input).violations.map(violation => `${violation.code}:${violation.operationId ?? violation.slotId ?? violation.poolId ?? ''}:${violation.detail}`)
+  const committed = new Set([
+    ...cas.reservations.map(reservation => reservation.operationId),
+    ...cas.operations.filter(operation => operation.fixedRequired || operation.fixedSegments.length > 0).map(operation => operation.id),
+  ])
+  const expectedWorkforce = analyserEffectifsPlan(input, committed).groups
+  const workforce = JSON.stringify(expectedWorkforce) === JSON.stringify(result.workforce)
+    ? []
+    : ['projections du personnel incohérentes avec les entrées originales']
+  return [...domain, ...customViolations(cas, result), ...workforce]
 }

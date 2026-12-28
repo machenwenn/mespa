@@ -15,18 +15,20 @@ import type { Pool, PoolClient } from 'pg'
 import { enTransaction } from './db.js'
 import { assurerResultatSimulationEngageable, contexteDomainDepuisPhotographie, relirePhotographieSimulationDansTransaction, type ContextePhotographie } from './photographie.js'
 import {
-  absolu,
   appendAudit,
   appendOutbox,
   controlerDroit,
   controlerOperationsEngageables,
   enregistrerRecu,
   ErreurCommandePlanning,
+  insererSegmentActif,
+  insererSegmentVersion,
   lireExceptionsChevauchantes,
   lireSegmentsActifs,
   lireVerrousActifs,
   preparerContexte,
   relatif,
+  segmentEntreeVersDomaine,
   tracerRefus,
   traduireErreurPg,
   versDto,
@@ -183,12 +185,7 @@ export async function previsualiserApplicationSimulation(
     const actifs = photographie?.segmentsActifs ?? await lireSegmentsActifs(client, simulation.sectionId, origine)
     const verrous = photographie ? [] : await lireVerrousActifs(client, simulation.sectionId, origine)
 
-    const proposes: PlanSegment[] = c.segmentsProposes.map(s => ({
-      operationId: s.operationId,
-      slotId: s.slotId,
-      start: relatif(origine, s.startAt),
-      end: relatif(origine, s.endAt),
-    }))
+    const proposes: PlanSegment[] = c.segmentsProposes.map(segment => segmentEntreeVersDomaine(origine, segment))
     await controlerOperationsEngageables(client, proposes.map(segment => segment.operationId), c.workOrderIds)
 
     const exceptions = photographie ? [] : await lireExceptionsChevauchantes(
@@ -350,6 +347,7 @@ export async function appliquerSimulation(
         slotId: s.slotId,
         start: relatif(origine, new Date(s.startAt)),
         end: relatif(origine, new Date(s.endAt)),
+        phases: s.phases,
       }))
       const segmentsSection = segmentsRecomposes.filter(segment => !photographie?.externalOperationIds.has(segment.operationId))
       await controlerOperationsEngageables(
@@ -398,11 +396,8 @@ export async function appliquerSimulation(
       )
       const versionId = v.rows[0]!.id
 
-      for (const s of segmentsSection) {
-        await client.query(
-          'INSERT INTO plan_segment (version_id, operation_id, slot_id, start_at, end_at) VALUES ($1, $2, $3, $4, $5)',
-          [versionId, s.operationId, s.slotId, absolu(origine, s.start), absolu(origine, s.end)],
-        )
+      for (const segment of segmentsSection) {
+        await insererSegmentVersion(client, versionId, origine, segment)
       }
 
       // Modifications avant/après pour les opérations sélectionnées.
@@ -424,12 +419,8 @@ export async function appliquerSimulation(
 
       // Projection active remplacée dans la même transaction.
       await client.query('DELETE FROM plan_segment_active WHERE section_id = $1', [simulation.section_id])
-      for (const s of segmentsSection) {
-        await client.query(
-          `INSERT INTO plan_segment_active (section_id, version_id, operation_id, slot_id, start_at, end_at)
-           VALUES ($1, $2, $3, $4, $5, $6)`,
-          [simulation.section_id, versionId, s.operationId, s.slotId, absolu(origine, s.start), absolu(origine, s.end)],
-        )
+      for (const segment of segmentsSection) {
+        await insererSegmentActif(client, simulation.section_id, versionId, origine, segment)
       }
 
       // Consommation du jeton et trace des OF appliqués.

@@ -32,4 +32,19 @@ describe('HUM-01 · effectif agrégé', () => {
     const r = verifierEffectif(pool, [demande(6)], [])
     expect(r).toMatchObject({ ok: false, reason: 'WORKFORCE_UNKNOWN', besoin: 1 })
   })
+
+  it('refuse les effectifs invalides et les plages chevauchantes', () => {
+    expect(verifierEffectif(pool, [demande(6)], [{ poolId: pool, startUtcMs: 6 * H, endUtcMs: 18 * H, headcount: 1.5 }])).toMatchObject({
+      ok: false,
+      reason: 'WORKFORCE_UNKNOWN',
+    })
+    expect(verifierEffectif(pool, [demande(6)], [{ poolId: pool, startUtcMs: 6 * H, endUtcMs: 18 * H, headcount: -1 }])).toMatchObject({
+      ok: false,
+      reason: 'WORKFORCE_UNKNOWN',
+    })
+    expect(verifierEffectif(pool, [demande(6)], [
+      { poolId: pool, startUtcMs: 6 * H, endUtcMs: 12 * H, headcount: 1 },
+      { poolId: pool, startUtcMs: 11 * H, endUtcMs: 18 * H, headcount: 2 },
+    ])).toMatchObject({ ok: false, reason: 'WORKFORCE_UNKNOWN' })
+  })
 })

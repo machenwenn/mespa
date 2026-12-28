@@ -43,6 +43,22 @@ export type ResultatEffectif =
 
 /** Vérifie, par intervalle entre changements, que les besoins cumulés d'un groupe tiennent. */
 export function verifierEffectif(poolId: string, demandes: DemandeHumaine[], plages: PlagePool[]): ResultatEffectif {
+  const invalide = (atUtcMs: number): ResultatEffectif => ({
+    ok: false,
+    reason: 'WORKFORCE_UNKNOWN',
+    atUtcMs,
+    besoin: demandes.filter(demande => demande.poolId === poolId).reduce((sum, demande) => sum + demande.count, 0),
+    dispo: 0,
+  })
+  if (demandes.some(demande => demande.poolId === poolId && (!Number.isSafeInteger(demande.count) || demande.count < 0))) {
+    return invalide(0)
+  }
+  const declarees = plages.filter(plage => plage.poolId === poolId).sort((a, b) => a.startUtcMs - b.startUtcMs)
+  for (let index = 0; index < declarees.length; index += 1) {
+    const plage = declarees[index]!
+    if (!Number.isSafeInteger(plage.headcount) || plage.headcount < 0 || plage.endUtcMs <= plage.startUtcMs) return invalide(plage.startUtcMs)
+    if (index > 0 && plage.startUtcMs < declarees[index - 1]!.endUtcMs) return invalide(plage.startUtcMs)
+  }
   const points = bornes(poolId, demandes, plages)
   for (let i = 0; i + 1 < points.length; i++) {
     const debut = points[i]!

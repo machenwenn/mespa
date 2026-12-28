@@ -35,6 +35,10 @@ L'empreinte métier exclut les hypothèses, la corrélation et les identifiants 
 
 `ResourceSlot.initialSetupKey` et `ExternalCommitmentInput.resourceId` sont des ajouts facultifs à la lecture pour ne pas inventer l'état initial de réglage ou la correspondance slot/ressource lors d'une exécution industrielle. Depuis MES-021, les effets temporels des hypothèses sont projetés par le format `mespa-industrial-v1` ; les limites d'engagement sont documentées dans l'[ADR 0035](../../docs/decisions/0035-contraintes-cpsat.md), qui complète l'[ADR 0034](../../docs/decisions/0034-photographie-aps.md).
 
+## Personnel par phase (MES-022)
+
+`AllocatedPhaseSeconds` conserve `setup`, `startup`, `run` et `unallocated` sur les segments d'entrée, de sortie et d'historique. Les valider et les empreintes refusent les groupes dupliqués, capacités invalides et chevauchements ambigus. `WorkforceGroupExplanation` expose les pics et intervalles de demande, occupation engagée, disponibilité et déficit. Les champs sont additifs à la lecture ; une exécution avec besoins humains exige les phases nécessaires, sans valeur de substitution. Les limites d'engagement sont précisées dans l'[ADR 0036](../../docs/decisions/0036-personnel-phases.md).
+
 ## Commandes
 
 ```sh

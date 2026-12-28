@@ -35,8 +35,8 @@ function resultat() {
     }],
     unplaced: [],
     segments: [
-      { index: 0, operationId: OPERATION, slotId: SLOT, resourceId: RESOURCE, start: 0, end: 7_200, fixed: false },
-      { index: 1, operationId: OPERATION, slotId: SLOT, resourceId: RESOURCE, start: 10_800, end: 14_400, fixed: false },
+      { index: 0, operationId: OPERATION, slotId: SLOT, resourceId: RESOURCE, start: 0, end: 7_200, phases: { setup: 0, startup: 0, run: 7_200, unallocated: 0 }, fixed: false },
+      { index: 1, operationId: OPERATION, slotId: SLOT, resourceId: RESOURCE, start: 10_800, end: 14_400, phases: { setup: 0, startup: 0, run: 3_600, unallocated: 0 }, fixed: false },
     ],
   }
 }
@@ -50,12 +50,14 @@ describe('OPT-04 · consommation du résultat industriel', () => {
         slotId: SLOT,
         startAt: new Date('2027-01-11T08:00:00Z'),
         endAt: new Date('2027-01-11T10:00:00Z'),
+        phases: { setup: 0, startup: 0, run: 7_200, unallocated: 0 },
       },
       {
         operationId: OPERATION,
         slotId: SLOT,
         startAt: new Date('2027-01-11T11:00:00Z'),
         endAt: new Date('2027-01-11T12:00:00Z'),
+        phases: { setup: 0, startup: 0, run: 3_600, unallocated: 0 },
       },
     ])
   })

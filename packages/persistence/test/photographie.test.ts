@@ -107,7 +107,7 @@ function etape(
     pauseRule: 'AUCUNE',
     setupKey: 'SERIE-SNP',
     slotIds: [slotId],
-    workforce: [{ poolId, setup: 1, startup: 1, run: 0 }],
+    workforce: [{ poolId, setup: 0, startup: 0, run: 1 }],
     predecessors: predecessors.map(predecessor => ({
       code: predecessor.code,
       delaySeconds: predecessor.delaySeconds,
@@ -225,7 +225,7 @@ async function creerMonde(): Promise<Monde> {
   }, { at: REFERENCE })
 
   const otherStep = etape('OP-B', 1, 3_600, base.otherSlotId, base.poolId)
-  otherStep.workforce.push({ poolId: base.externalPoolId, setup: 9, startup: 9, run: 9 })
+  otherStep.workforce.push({ poolId: base.externalPoolId, setup: 0, startup: 0, run: 9 })
   const otherGamme = await creerGammePubliee(pool, {
     siteId: base.siteId,
     articleCode: 'ARTICLE-SNP-B',
@@ -261,6 +261,7 @@ async function creerMonde(): Promise<Monde> {
       slotId: base.otherSlotId,
       startAt: new Date(REFERENCE.getTime() + 3_600_000),
       endAt: new Date(REFERENCE.getTime() + 7_200_000),
+      phases: { setup: 0, startup: 0, run: 3_600, unallocated: 0 },
     }],
     contexte: {
       origineUtcMs: REFERENCE.getTime(),
@@ -273,10 +274,11 @@ async function creerMonde(): Promise<Monde> {
         minDelaySeconds: 0,
         slotIds: [base.otherSlotId],
         setupSeconds: 0,
-        workforce: [{ poolId: base.poolId, count: 0 }, { poolId: base.externalPoolId, count: 9 }],
+        phaseDurations: { setup: 0, startup: 0, run: 3_600, unallocated: 0 },
+        workforce: [{ poolId: base.poolId, count: 1 }, { poolId: base.externalPoolId, count: 9 }],
         workforcePhases: [
-          { poolId: base.poolId, setup: 1, startup: 1, run: 0 },
-          { poolId: base.externalPoolId, setup: 9, startup: 9, run: 9 },
+          { poolId: base.poolId, setup: 0, startup: 0, run: 1 },
+          { poolId: base.externalPoolId, setup: 0, startup: 0, run: 9 },
         ],
         started: false,
         createdSeconds: 0,
@@ -378,9 +380,10 @@ avecBase('SNP-02 · photographie APS serveur', () => {
       poolIds: [monde.poolId],
     })
     expect(input.externalCommitments![0]!.workforceNeeds).toEqual([
-      { poolId: monde.poolId, setup: 1, startup: 1, run: 0 },
+      { poolId: monde.poolId, setup: 0, startup: 0, run: 1 },
     ])
     expect(input.externalCommitments![0]!.workforceNeeds).not.toContainEqual(expect.objectContaining({ poolId: monde.externalPoolId }))
+    expect(input.externalCommitments![0]!.phases).toEqual({ setup: 0, startup: 0, run: 3_600, unallocated: 0 })
     expect(input.sourceRevision).toEqual({ planVersion: 0, planVersionId: null })
     expect(input.resources[0]!.slots[0]!.windows!.length).toBeGreaterThan(0)
     expect(input.resources[0]!.slots[0]!.initialSetupKey).toBe('SERIE-SNP')
