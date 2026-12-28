@@ -19,6 +19,7 @@ const ROUTES_ATTENDUES = [
   '/api/v1/simulations/{id}/discard',
   '/api/v1/sections/{id}/versions',
   '/api/v1/versions/{id}/restore-preview',
+  '/api/v1/versions/{id}/restore',
   '/api/v1/sections/{id}/events',
   '/api/v1/jobs/{id}',
 ]

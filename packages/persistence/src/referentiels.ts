@@ -3,6 +3,9 @@
 
 import type { PoolClient } from 'pg'
 
+import { ErreurCommandePlanning } from './erreurs.js'
+import { verrouillerPerimetreSections } from './verrous.js'
+
 export interface SiteRow {
   id: string
   code: string
@@ -53,6 +56,13 @@ export interface PlageEffectif {
 }
 
 export async function declarerEffectif(client: PoolClient, poolId: string, plages: PlageEffectif[]): Promise<void> {
+  const sections = await client.query<{ section_id: string }>(
+    `SELECT section_id FROM workforce_pool WHERE id = $1
+     UNION
+     SELECT section_id FROM workforce_pool_section WHERE pool_id = $1`,
+    [poolId],
+  )
+  await verrouillerPerimetreSections(client, sections.rows.map(row => row.section_id))
   const ordered = [...plages].sort((a, b) => a.startAt.getTime() - b.startAt.getTime())
   for (let index = 0; index < ordered.length; index += 1) {
     const plage = ordered[index]!
@@ -89,6 +99,8 @@ export async function creerCalendrier(
   label: string,
   exceptions: { kind: 'closure' | 'maintenance'; startAt: Date; endAt: Date; label: string }[],
 ): Promise<string> {
+  const sections = await client.query<{ id: string }>('SELECT id FROM section WHERE site_id = $1 ORDER BY id', [siteId])
+  await verrouillerPerimetreSections(client, sections.rows.map(row => row.id))
   const r = await client.query<{ id: string }>(
     'INSERT INTO calendar (site_id, label) VALUES ($1, $2) RETURNING id',
     [siteId, label],
@@ -101,6 +113,57 @@ export async function creerCalendrier(
     )
   }
   return calendarId
+}
+
+export async function ajouterExceptionCalendrier(
+  client: PoolClient,
+  calendarId: string,
+  exception: { kind: 'closure' | 'maintenance'; startAt: Date; endAt: Date; label: string },
+): Promise<string> {
+  if (exception.endAt <= exception.startAt || !exception.label.trim()) {
+    throw new ErreurCommandePlanning('INVALID_CONTENT', 'exception de calendrier invalide')
+  }
+  const sections = await client.query<{ section_id: string }>(
+    `SELECT r.section_id FROM calendar_assignment a
+     JOIN resource r ON r.id = a.resource_id WHERE a.calendar_id = $1
+     UNION
+     SELECT wp.section_id FROM calendar_assignment a
+     JOIN workforce_pool wp ON wp.id = a.pool_id WHERE a.calendar_id = $1
+     UNION
+     SELECT wps.section_id FROM calendar_assignment a
+     JOIN workforce_pool_section wps ON wps.pool_id = a.pool_id WHERE a.calendar_id = $1`,
+    [calendarId],
+  )
+  await verrouillerPerimetreSections(client, sections.rows.map(row => row.section_id))
+  const conflict = await client.query<{ operation_id: string }>(
+    `SELECT psa.operation_id FROM plan_segment_active psa
+     WHERE psa.start_at < $3 AND psa.end_at > $2
+       AND (
+         EXISTS (
+           SELECT 1 FROM calendar_assignment a
+           JOIN resource_slot sl ON sl.resource_id = a.resource_id
+           WHERE a.calendar_id = $1 AND sl.id = psa.slot_id
+             AND a.from_at < $3 AND a.to_at > $2
+         )
+         OR EXISTS (
+           SELECT 1 FROM calendar_assignment a
+           JOIN work_order_operation_workforce wof ON wof.pool_id = a.pool_id
+           WHERE a.calendar_id = $1 AND wof.operation_id = psa.operation_id
+             AND a.from_at < $3 AND a.to_at > $2
+         )
+       )
+     LIMIT 1`,
+    [calendarId, exception.startAt, exception.endAt],
+  )
+  if (conflict.rows[0]) {
+    throw new ErreurCommandePlanning('CONFLICT', 'exception incompatible avec un segment actif : déplacement ou recalcul requis')
+  }
+  const inserted = await client.query<{ id: string }>(
+    `INSERT INTO calendar_exception (calendar_id, kind, start_at, end_at, label)
+     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+    [calendarId, exception.kind, exception.startAt, exception.endAt, exception.label],
+  )
+  return inserted.rows[0]!.id
 }
 
 export async function lireExceptionsCalendrier(client: PoolClient, calendarId: string) {

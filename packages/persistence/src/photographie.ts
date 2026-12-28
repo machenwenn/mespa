@@ -1385,6 +1385,7 @@ export async function soumettreSimulationServeur(
 export async function relirePhotographieSimulationDansTransaction(
   client: PoolClient,
   simulationId: string,
+  acteurId?: string,
 ): Promise<{ originale: SimulationInput; courante: PhotographieConstruite }> {
   const simulation = await lireSimulation(client, simulationId)
   if (!simulation) throw new ErreurCommandePlanning('NOT_FOUND', `simulation ${simulationId} introuvable`)
@@ -1394,7 +1395,7 @@ export async function relirePhotographieSimulationDansTransaction(
   const section = originale.sections[0]!
   const construction: ConstructionPhotographie = {
     sectionId: simulation.sectionId,
-    acteurId: simulation.authorId ?? '',
+    acteurId: acteurId ?? simulation.authorId ?? '',
     correlationId: originale.correlationId,
     referenceDate: new Date(originale.referenceDate),
     horizonSeconds: originale.horizonSeconds,
@@ -1437,8 +1438,12 @@ export interface ContextePhotographie {
   externalOperationIds: Set<string>
 }
 
-export function contexteDomainDepuisPhotographie(input: SimulationInput): ContextePhotographie {
+export function contexteDomainDepuisPhotographie(
+  input: SimulationInput,
+  checkedAt = new Date(input.referenceDate),
+): ContextePhotographie {
   const referenceMs = Date.parse(input.referenceDate)
+  const checkedMs = checkedAt.getTime()
   const relatifPhoto = (valeur: string) => (Date.parse(valeur) - referenceMs) / 1000
   const orders = new Map(input.workOrders.map(order => [order.id, order]))
   const operations = new Map<string, PlanOperation>()
@@ -1489,7 +1494,7 @@ export function contexteDomainDepuisPhotographie(input: SimulationInput): Contex
         end: relatifPhoto(lock.endAt),
       } : undefined,
       dueSeconds: operation.deadline ? relatifPhoto(operation.deadline) : undefined,
-      urgent: order.urgency?.declared === true && (!order.urgency.validUntil || Date.parse(order.urgency.validUntil) > referenceMs),
+      urgent: order.urgency?.declared === true && (!order.urgency.validUntil || Date.parse(order.urgency.validUntil) > checkedMs),
       createdSeconds: relatifPhoto(order.createdAt),
     })
   }
@@ -1580,7 +1585,7 @@ export function contexteDomainDepuisPhotographie(input: SimulationInput): Contex
         headcount: window.headcount,
       }))),
       zones: section.zones!,
-      nowSeconds: 0,
+      nowSeconds: (checkedMs - referenceMs) / 1000,
     },
     segmentsActifs,
     externalOperationIds,
@@ -1629,8 +1634,8 @@ function phasesDeResultat(value: unknown, duration: number, index: number): Phas
   return phases as PhaseSeconds
 }
 
-export function segmentsDeResultatIndustriel(input: SimulationInput, payload: unknown): SegmentEntree[] {
-  assurerResultatSimulationEngageable(payload, input)
+export function segmentsDeResultatIndustriel(input: SimulationInput, payload: unknown, checkedAt = new Date()): SegmentEntree[] {
+  assurerResultatSimulationEngageable(payload, input, checkedAt)
   const resultat = payload as {
     segments?: unknown
     operationStates?: unknown
@@ -1708,6 +1713,7 @@ export function segmentsDeResultatIndustriel(input: SimulationInput, payload: un
 export async function lireSegmentsResultatSimulationDansTransaction(
   client: PoolClient,
   simulationId: string,
+  checkedAt = new Date(),
 ): Promise<SegmentEntree[]> {
   const result = await client.query<{
     payload: unknown
@@ -1730,7 +1736,7 @@ export async function lireSegmentsResultatSimulationDansTransaction(
     throw new ErreurCommandePlanning('CONFLICT', 'aucun résultat vérifié ne peut être prévisualisé')
   }
   const input = validerPhotographieCommandable(row.input_payload)
-  return segmentsDeResultatIndustriel(input, row.payload)
+  return segmentsDeResultatIndustriel(input, row.payload, checkedAt)
 }
 
 export async function verifierHypothesesEffectives(client: PoolClient, input: SimulationInput): Promise<void> {

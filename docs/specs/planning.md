@@ -35,6 +35,12 @@ Un verrou mémorise auteur, horodatage, motif, périmètre et version. Une perso
 5. Écrire atomiquement la sélection confirmée, la version du planning, l’audit, le résultat de commande et les événements de sortie. Au premier conflit, tout annuler. Répondre 409 pour obsolescence métier et 412 pour précondition HTTP échouée. Conserver une trace du refus hors de la transaction annulée.
 6. Un nouvel essai identique restitue le résultat initial. Après application partielle, la proposition initiale est consommée avec la liste exacte des OF appliqués. Pour le reliquat, créer une nouvelle variante sur la nouvelle référence.
 
+## Protocole ENG-02 · Résultat persisté et révisions vivantes
+
+Depuis MES-025, la prévisualisation et l’application relisent le résultat exact et reconstruisent la photographie vivante avec le même client PostgreSQL. Le jeton lie l’acteur, la sélection canonique, le résultat, le profil, les empreintes, le résumé affiché et une expiration. Le plan recomposé est contrôlé par MES-024 ; toute exclusion est refusée sans jeton et tout reliquat exige une variante explicite.
+
+L’ordre de verrouillage est documenté dans l’[ADR 0039](../decisions/0039-engagement-resultat-persiste.md) : reçu et droits, simulation ou cible, sections triées, groupes partagés triés, versions triées. Les chemins de déplacement, maintenance, personnel, avancement, verrou, profil et restauration participent au même protocole. Une version HTTP périmée produit 412, une révision métier 409, une commande invalide 422 et une précondition absente 428. Le reçu est recherché avant le refus d’un jeton consommé et les droits sont revérifiés avant sa restitution.
+
 ## REQ-HIST-001 · Historique
 
 Chaque version conserve son parent, sa portée, les modifications avant et après, sa source manuelle ou APS, le profil utilisé, l’acteur, l’heure et le motif. Permettre lecture à date, comparaison et export autorisé. Restaurer en créant une proposition fondée sur une ancienne version puis une nouvelle version validée avec les contraintes actuelles. Aucun effacement de l’historique ni réécriture du réalisé. La restauration d’une base relève de la procédure d’exploitation.

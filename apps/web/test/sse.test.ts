@@ -49,6 +49,7 @@ beforeEach(async () => {
   await pool.query('DELETE FROM plan_change')
   await pool.query('DELETE FROM plan_segment')
   await pool.query('DELETE FROM manual_lock')
+  await pool.query('DELETE FROM plan_restore_preview')
   await pool.query('DELETE FROM plan_version')
   await pool.query('DELETE FROM command_receipt')
 })

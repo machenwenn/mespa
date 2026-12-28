@@ -116,7 +116,7 @@ jobs:
           MESPA_PYTHON: python3
 
   persistence:
-    name: OF-01/PRO-01/CAL-01/GNT-01/TX-01/HIS-01 sur PostgreSQL reel (MES-010/011)
+    name: OF-01 à ENG-02 sur PostgreSQL et CP-SAT reels (MES-010 à 025)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -138,13 +138,20 @@ jobs:
           node-version: '24'
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - run: pnpm -r --filter './packages/**' --if-present build
+      - run: pnpm -r --filter './packages/**' --filter './solver/**' --if-present build
+      - run: python3 -m pip install --user -r solver/prototype/requirements.txt
       - run: node scripts/migrate.mjs up
         env:
           DATABASE_URL: postgres://mespa:mespa@localhost:5432/mespa
       - run: pnpm --filter @mespa/persistence test
         env:
           DATABASE_URL: postgres://mespa:mespa@localhost:5432/mespa
+          MESPA_PYTHON: python3
+      - run: pnpm --filter @mespa/web test
+        env:
+          DATABASE_URL: postgres://mespa:mespa@localhost:5432/mespa
+          MESPA_PYTHON: python3
+          NEXT_TELEMETRY_DISABLED: 1
 
   worker:
     name: JOB-01/SIM-01/CHG-02 sur PostgreSQL et solveur reels
