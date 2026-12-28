@@ -14,7 +14,9 @@ from .model import (
     IndustrialSegment,
     IndustrialSolution,
     PhaseSeconds,
+    Window,
 )
+from .workforce import project_workforce, static_workforce_reasons
 
 
 @dataclass
@@ -27,6 +29,15 @@ class WorkInterval:
     last: object
     window_start: int
     window_end: int
+
+
+@dataclass
+class PhaseInterval:
+    phase: str
+    presence: object
+    start: object
+    end: object
+    size: object
 
 
 @dataclass
@@ -78,6 +89,13 @@ def _constant_bool(model: cp_model.CpModel, value: bool, name: str):
 
 
 def _phase_segments(operation: IndustrialOperation, slot_id: str, resource_id: str, work: list[tuple[int, int]], setup: int) -> list[IndustrialSegment]:
+    merged: list[tuple[int, int]] = []
+    for start, end in work:
+        if merged and merged[-1][1] == start:
+            merged[-1] = (merged[-1][0], end)
+        else:
+            merged.append((start, end))
+    work = merged
     remaining = {
         "setup": setup,
         "startup": operation.phases.startup,
@@ -155,6 +173,7 @@ def _unplaced_reasons(problem: IndustrialProblem, operation: IndustrialOperation
     static = _static_reason(problem, operation)
     if static:
         reasons.append(static)
+    reasons.extend(static_workforce_reasons(problem, operation))
     for predecessor in operation.predecessors:
         predecessor_state = states.get(predecessor.operation_id)
         if predecessor_state is not None and not predecessor_state.placed and predecessor.completed_end_seconds is None:
@@ -197,6 +216,61 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
     presences = {}
     nodes_by_slot = {slot.id: [] for slot in problem.slots}
     envelopes_by_slot = {slot.id: [] for slot in problem.slots}
+    workforce_intervals: dict[str, list] = {}
+    workforce_demands: dict[str, list[int]] = {}
+
+    def register_demand(pool_id: str, interval, count: int) -> None:
+        if count <= 0:
+            return
+        workforce_intervals.setdefault(pool_id, []).append(interval)
+        workforce_demands.setdefault(pool_id, []).append(count)
+
+    def fixed_phase_totals(segments: tuple[FixedSegment, ...], label: str) -> PhaseSeconds | None:
+        if all(segment.phases is None for segment in segments):
+            return None
+        totals = {"setup": 0, "startup": 0, "run": 0, "unallocated": 0}
+        for segment in segments:
+            if segment.phases is None or segment.phases.total != segment.end - segment.start:
+                raise ValueError(f"répartition de phases absente ou incohérente pour {label}")
+            for phase in ("setup", "startup", "run", "unallocated"):
+                totals[phase] += getattr(segment.phases, phase)
+        return PhaseSeconds(**totals)
+
+    def register_fixed_demands(segments: tuple[FixedSegment, ...], needs, label: str) -> None:
+        for segment in segments:
+            if segment.phases is None:
+                continue
+            cursor = segment.start
+            for phase in ("setup", "startup", "run", "unallocated"):
+                duration = getattr(segment.phases, phase)
+                start = cursor
+                end = cursor + duration
+                cursor = end
+                if duration == 0 or phase == "unallocated":
+                    continue
+                for need in needs:
+                    count = getattr(need, phase)
+                    if count <= 0:
+                        continue
+                    interval = model.NewIntervalVar(start, duration, end, f"fixed_{label}_{need.pool_id}_{phase}_{start}")
+                    register_demand(need.pool_id, interval, count)
+
+    capacity_points = sorted({
+        point
+        for window in problem.workforce_pools
+        for point in (window.start, window.end)
+    })
+
+    def work_windows(slot, interruptible: bool) -> list[Window]:
+        if not interruptible:
+            return list(slot.windows)
+        result = []
+        for window in slot.windows:
+            cuts = [window.start, *(point for point in capacity_points if window.start < point < window.end), window.end]
+            for start, end in zip(cuts, cuts[1:]):
+                if end > start:
+                    result.append(Window(start, end))
+        return result
 
     for operation in problem.operations:
         if operation.invalid_reason:
@@ -237,6 +311,13 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
             node = Node(operation.id, presence, start, end, operation.setup_key, setup, operation=operation)
             nodes_by_slot[fixed_slot].append(node)
             envelopes_by_slot[fixed_slot].append(model.NewIntervalVar(start, last - first, end, f"envelope_{operation.id}"))
+            totals = fixed_phase_totals(operation.fixed_segments, operation.id)
+            if totals is not None:
+                model.Add(setup == totals.setup)
+                for phase in ("startup", "run", "unallocated"):
+                    if getattr(totals, phase) != getattr(operation.phases, phase):
+                        raise ValueError(f"total de phase {phase} incohérent pour {operation.id}")
+                register_fixed_demands(operation.fixed_segments, operation.workforce_needs, operation.id)
         else:
             presence = model.NewBoolVar(f"placed_{operation.id}")
             start = model.NewIntVar(operation.release, problem.horizon, f"start_{operation.id}")
@@ -251,6 +332,8 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
                 model.Add(presence == 0)
             operation_presences = {}
             operation_work = []
+            operation_phase_intervals: list[PhaseInterval] = []
+            phase_sizes_by_slot: dict[str, dict[str, list]] = {}
             for slot_id in operation.eligible_slot_ids:
                 slot = slots[slot_id]
                 on_slot = model.NewBoolVar(f"on_{operation.id}_{slot_id}")
@@ -260,7 +343,8 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
                 envelope = model.NewOptionalIntervalVar(start, size, end, on_slot, f"envelope_{operation.id}_{slot_id}")
                 envelopes_by_slot[slot_id].append(envelope)
                 nodes_by_slot[slot_id].append(Node(operation.id, on_slot, start, end, operation.setup_key, setup, operation=operation))
-                for window_index, window in enumerate(slot.windows):
+                phase_sizes_by_slot[slot_id] = {phase: [] for phase in ("setup", "startup", "run", "unallocated")}
+                for window_index, window in enumerate(work_windows(slot, operation.interruptible)):
                     window_start = max(0, window.start)
                     window_end = min(problem.horizon, window.end)
                     if window_end <= window_start:
@@ -288,6 +372,44 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
                     model.Add(start == work_start).OnlyEnforceIf(first)
                     model.Add(end == work_end).OnlyEnforceIf(last)
                     operation_work.append(WorkInterval(work_presence, work_start, work_end, work_size, first, last, window_start, window_end))
+                    work_phase_sizes = []
+                    for phase in ("setup", "startup", "run", "unallocated"):
+                        maximum_phase = maximum_setup if phase == "setup" else getattr(operation.phases, phase)
+                        if maximum_phase == 0:
+                            continue
+                        phase_presence = model.NewBoolVar(f"phase_{operation.id}_{slot_id}_{window_index}_{phase}")
+                        model.Add(phase_presence <= work_presence)
+                        phase_start = model.NewIntVar(window_start, window_end, f"phase_start_{operation.id}_{slot_id}_{window_index}_{phase}")
+                        phase_end = model.NewIntVar(window_start, window_end, f"phase_end_{operation.id}_{slot_id}_{window_index}_{phase}")
+                        phase_size = model.NewIntVar(0, maximum_phase, f"phase_size_{operation.id}_{slot_id}_{window_index}_{phase}")
+                        model.Add(phase_size >= 1).OnlyEnforceIf(phase_presence)
+                        model.Add(phase_size == 0).OnlyEnforceIf(phase_presence.Not())
+                        model.Add(phase_start >= work_start).OnlyEnforceIf(phase_presence)
+                        model.Add(phase_end <= work_end).OnlyEnforceIf(phase_presence)
+                        phase_interval = model.NewOptionalIntervalVar(
+                            phase_start,
+                            phase_size,
+                            phase_end,
+                            phase_presence,
+                            f"phase_iv_{operation.id}_{slot_id}_{window_index}_{phase}",
+                        )
+                        item = PhaseInterval(phase, phase_presence, phase_start, phase_end, phase_size)
+                        operation_phase_intervals.append(item)
+                        phase_sizes_by_slot[slot_id][phase].append(phase_size)
+                        work_phase_sizes.append(phase_size)
+                        for need in operation.workforce_needs:
+                            register_demand(need.pool_id, phase_interval, getattr(need, phase, 0))
+                    model.Add(work_size == sum(work_phase_sizes))
+                for phase in ("setup", "startup", "run", "unallocated"):
+                    total = sum(phase_sizes_by_slot[slot_id][phase])
+                    target = setup if phase == "setup" else getattr(operation.phases, phase)
+                    model.Add(total == target).OnlyEnforceIf(on_slot)
+                    model.Add(total == 0).OnlyEnforceIf(on_slot.Not())
+            phase_rank = {phase: index for index, phase in enumerate(("setup", "startup", "run", "unallocated"))}
+            for earlier in operation_phase_intervals:
+                for later in operation_phase_intervals:
+                    if phase_rank[earlier.phase] < phase_rank[later.phase]:
+                        model.Add(earlier.end <= later.start).OnlyEnforceIf([earlier.presence, later.presence])
             model.Add(sum(operation_presences.values()) == presence)
             presences[operation.id] = operation_presences
             work_intervals[operation.id] = operation_work
@@ -318,6 +440,45 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
         end = model.NewIntVar(reservation.end, reservation.end, f"reservation_end_{reservation.operation_id}_{reservation.start}")
         nodes_by_slot[reservation.slot_id].append(Node(reservation.operation_id, presence, start, end, reservation.setup_key, setup, reservation=reservation))
         envelopes_by_slot[reservation.slot_id].append(model.NewIntervalVar(start, reservation.end - reservation.start, end, f"reservation_iv_{reservation.operation_id}_{reservation.start}"))
+        totals = fixed_phase_totals((reservation,), f"réservation {reservation.operation_id}")
+        if totals is not None:
+            if totals.setup != reservation.setup_seconds:
+                raise ValueError(f"réglage incohérent pour la réservation {reservation.operation_id}")
+            register_fixed_demands((reservation,), reservation.workforce_needs, f"réservation {reservation.operation_id}")
+
+    workforce_pool_ids = {window.pool_id for window in problem.workforce_pools}
+    workforce_pool_ids.update(need.pool_id for operation in problem.operations for need in operation.workforce_needs)
+    workforce_pool_ids.update(need.pool_id for reservation in problem.reservations for need in reservation.workforce_needs)
+    for pool_id in sorted(workforce_pool_ids):
+        intervals = workforce_intervals.get(pool_id, [])
+        demands = workforce_demands.get(pool_id, [])
+        if not intervals:
+            continue
+        windows = [window for window in problem.workforce_pools if window.pool_id == pool_id]
+        maximum_demand = max(
+            [getattr(need, phase) for operation in problem.operations for need in operation.workforce_needs if need.pool_id == pool_id for phase in ("setup", "startup", "run")]
+            + [getattr(need, phase) for reservation in problem.reservations for need in reservation.workforce_needs if need.pool_id == pool_id for phase in ("setup", "startup", "run")]
+            + [0]
+        )
+        capacity = max([window.headcount for window in windows] + ([maximum_demand] if not windows else [0]))
+        points = {0, problem.horizon}
+        for window in windows:
+            points.add(max(0, min(problem.horizon, window.start)))
+            points.add(max(0, min(problem.horizon, window.end)))
+        ordered = sorted(points)
+        for start, end in zip(ordered, ordered[1:]):
+            if end <= start:
+                continue
+            middle = start + (end - start) / 2
+            covering = [window for window in windows if window.start <= middle < window.end]
+            local_capacity = covering[0].headcount if len(covering) == 1 else None
+            unavailable = capacity - local_capacity if local_capacity is not None else capacity
+            if unavailable <= 0:
+                continue
+            interval = model.NewIntervalVar(start, end - start, end, f"unavailable_{pool_id}_{start}")
+            intervals.append(interval)
+            demands.append(unavailable)
+        model.AddCumulative(intervals, demands, capacity)
 
     for operation in problem.operations:
         for predecessor in operation.predecessors:
@@ -452,7 +613,7 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
                         resource_id=segment.resource_id,
                         start=segment.start,
                         end=segment.end,
-                        phases=None,
+                        phases=segment.phases,
                         fixed=True,
                     ))
                 actual_phases = PhaseSeconds(setup_value, operation.phases.startup, operation.phases.run, operation.phases.unallocated)
@@ -510,7 +671,7 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
             resource_id=reservation.resource_id,
             start=reservation.start,
             end=reservation.end,
-            phases=None,
+            phases=reservation.phases,
             fixed=True,
         )
         for reservation in problem.reservations
@@ -537,6 +698,9 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
     bound = solver.BestObjectiveBound() if has_solution else None
     objective_value = solver.ObjectiveValue() if has_solution else None
     gap = abs(objective_value - bound) / max(1.0, abs(objective_value)) if has_solution else None
+    indexed_segments = _indexed(segments)
+    indexed_reservations = _indexed(reservation_segments)
+    workforce = project_workforce(problem, indexed_segments, indexed_reservations)
     return IndustrialSolution(
         case_id=problem.case_id,
         solver="ortools-cpsat",
@@ -545,8 +709,8 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
         solution_kind=solution_kind,
         complete=complete,
         engageable=engageable,
-        segments=_indexed(segments),
-        reservations=_indexed(reservation_segments),
+        segments=indexed_segments,
+        reservations=indexed_reservations,
         operation_states=tuple(states[operation.id] for operation in problem.operations),
         unplaced=tuple(unplaced),
         incomplete_orders=incomplete_count,
@@ -562,6 +726,7 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
             "objective": ["incompleteOrders", "weightedTardiness", "setupCost", "makespan"],
         },
         unsupported_constraints=problem.unsupported_constraints,
+        workforce=workforce,
         wall_time_sec=time.perf_counter() - started_wall,
         solve_time_sec=solve_time,
         bound=bound,

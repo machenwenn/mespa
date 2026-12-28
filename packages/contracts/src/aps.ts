@@ -104,6 +104,10 @@ export const PhaseDurations = z.strictObject({
   run: DurationSeconds,
 })
 
+export const AllocatedPhaseSeconds = PhaseDurations.extend({
+  unallocated: DurationSeconds,
+})
+
 export const QuantityConversion = z.strictObject({
   fromUnit: z.string().min(1),
   toUnit: z.string().min(1),
@@ -247,6 +251,7 @@ export const PlanSegment = z.strictObject({
   slotId: Uuid,
   startAt: IsoTimestamp,
   endAt: IsoTimestamp,
+  phases: AllocatedPhaseSeconds.optional(),
 })
 
 export const PlanVersionInput = z.strictObject({
@@ -274,6 +279,7 @@ export const ExternalCommitmentInput = z.strictObject({
   endAt: IsoTimestamp,
   durationSeconds: z.int().positive().optional(),
   workforceNeeds: z.array(WorkforceNeed).optional(),
+  phases: AllocatedPhaseSeconds.optional(),
   setupKey: z.string().min(1).optional(),
   setupSeconds: z.int().nonnegative().optional(),
   interruptible: z.boolean().optional(),
@@ -357,6 +363,7 @@ export const ProposedSegment = z.strictObject({
   slotId: Uuid,
   startAt: IsoTimestamp,
   endAt: IsoTimestamp,
+  phases: AllocatedPhaseSeconds.optional(),
 })
 
 /** Raison stable attachée à une opération, avec clé de traduction (REQ-APS-007). */
@@ -377,6 +384,7 @@ export const Indicators = z.strictObject({
   setupCount: z.int().nonnegative(),
   setupSeconds: z.number().nonnegative(),
   peakHeadcount: z.int().nonnegative(),
+  peakHeadcountByGroup: z.record(z.string(), z.int().nonnegative()).optional(),
   elapsedSeconds: z.number().nonnegative(),
   optimalityGap: z.number().nonnegative().optional(),
 })
@@ -386,6 +394,22 @@ export const ObjectiveContribution = z.strictObject({
   name: z.string().min(1),
   weight: z.number().positive(),
   value: z.number(),
+})
+
+export const WorkforceIntervalExplanation = z.strictObject({
+  start: z.int().nonnegative(),
+  end: z.int().positive(),
+  demand: z.int().nonnegative(),
+  committed: z.int().nonnegative(),
+  available: z.int().nonnegative().nullable(),
+  deficit: z.int().nonnegative().nullable(),
+  binding: z.boolean(),
+})
+
+export const WorkforceGroupExplanation = z.strictObject({
+  poolId: Uuid,
+  peak: z.int().nonnegative(),
+  intervals: z.array(WorkforceIntervalExplanation),
 })
 
 /** Sortie d'une simulation : statuts prouvés, explications et indicateurs. */
@@ -399,6 +423,7 @@ export const SimulationOutput = z.strictObject({
   solverStatus: SolverStatus,
   segments: z.array(ProposedSegment),
   unplaced: z.array(z.strictObject({ operationId: Uuid, reasons: z.array(Reason).min(1) })),
+  workforce: z.array(WorkforceGroupExplanation).optional(),
   indicators: Indicators,
   objective: z.array(ObjectiveContribution),
   bound: z.number().optional(),

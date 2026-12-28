@@ -53,10 +53,24 @@ export interface PlageEffectif {
 }
 
 export async function declarerEffectif(client: PoolClient, poolId: string, plages: PlageEffectif[]): Promise<void> {
-  for (const p of plages) {
+  const ordered = [...plages].sort((a, b) => a.startAt.getTime() - b.startAt.getTime())
+  for (let index = 0; index < ordered.length; index += 1) {
+    const plage = ordered[index]!
+    if (!Number.isFinite(plage.startAt.getTime()) || !Number.isFinite(plage.endAt.getTime()) ||
+      plage.endAt.getTime() <= plage.startAt.getTime() || !Number.isSafeInteger(plage.headcount) || plage.headcount < 0) {
+      throw new Error(`plage d’effectif invalide pour ${poolId}`)
+    }
+    if (index > 0 && plage.startAt.getTime() < ordered[index - 1]!.endAt.getTime()) {
+      throw new Error(`chevauchement ambigu des plages d’effectif pour ${poolId}`)
+    }
+    const existing = await client.query(
+      'SELECT 1 FROM staffing_window WHERE pool_id = $1 AND start_at < $3 AND end_at > $2 LIMIT 1',
+      [poolId, plage.startAt, plage.endAt],
+    )
+    if (existing.rowCount !== 0) throw new Error(`chevauchement ambigu des plages d’effectif pour ${poolId}`)
     await client.query(
       'INSERT INTO staffing_window (pool_id, start_at, end_at, headcount) VALUES ($1, $2, $3, $4)',
-      [poolId, p.startAt, p.endAt, p.headcount],
+      [poolId, plage.startAt, plage.endAt, plage.headcount],
     )
   }
 }

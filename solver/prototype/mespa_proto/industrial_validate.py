@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from .model import IndustrialProblem, IndustrialSolution, PhaseSeconds
+from .workforce import project_workforce
 
 
 def _covered(start: int, end: int, windows) -> bool:
@@ -77,9 +78,9 @@ def validate_industrial(problem: IndustrialProblem, solution: IndustrialSolution
             errors.append(f"phases d'état incohérentes pour {operation.id}")
         fixed = operation.fixed_required or bool(operation.fixed_segments)
         if fixed:
-            expected = sorted((segment.slot_id, segment.start, segment.end) for segment in operation.fixed_segments)
-            observed = sorted((segment.slot_id, segment.start, segment.end) for segment in segments)
-            if observed != expected or any(not segment.fixed or segment.phases is not None for segment in segments):
+            expected = sorted((segment.slot_id, segment.start, segment.end, repr(segment.phases)) for segment in operation.fixed_segments)
+            observed = sorted((segment.slot_id, segment.start, segment.end, repr(segment.phases)) for segment in segments)
+            if observed != expected or any(not segment.fixed for segment in segments):
                 errors.append(f"segments fixes modifiés pour {operation.id}")
             if sum(segment.end - segment.start for segment in segments) < state.duration_seconds:
                 errors.append(f"marge fixe insuffisante pour {operation.id}")
@@ -102,8 +103,8 @@ def validate_industrial(problem: IndustrialProblem, solution: IndustrialSolution
             if any(segment.slot_id != state.slot_id for segment in segments):
                 errors.append(f"opération répartie sur plusieurs slots pour {operation.id}")
 
-    expected_reservations = sorted((segment.operation_id, segment.slot_id, segment.start, segment.end) for segment in problem.reservations)
-    observed_reservations = sorted((segment.operation_id, segment.slot_id, segment.start, segment.end) for segment in solution.reservations)
+    expected_reservations = sorted((segment.operation_id, segment.slot_id, segment.start, segment.end, repr(segment.phases)) for segment in problem.reservations)
+    observed_reservations = sorted((segment.operation_id, segment.slot_id, segment.start, segment.end, repr(segment.phases)) for segment in solution.reservations)
     if observed_reservations != expected_reservations:
         errors.append("réservations modifiées ou absentes")
 
@@ -177,4 +178,23 @@ def validate_industrial(problem: IndustrialProblem, solution: IndustrialSolution
     )
     if solution.incomplete_orders != incomplete or solution.weighted_tardiness != tardiness:
         errors.append("indicateurs de retard ou d'OF incomplet incohérents")
+
+    expected_workforce = project_workforce(problem, solution.segments, solution.reservations)
+    if tuple(solution.workforce) != expected_workforce:
+        errors.append("projections du personnel incohérentes avec les entrées originales")
+    for group in solution.workforce:
+        for interval in group["intervals"]:
+            available = interval["available"]
+            demand = interval["demand"]
+            deficit = interval["deficit"]
+            if available is None:
+                errors.append(f"effectif inconnu pour {group['poolId']} sur [{interval['start']}, {interval['end']}[")
+                if deficit is not None:
+                    errors.append(f"déficit inconnu incohérent pour {group['poolId']}")
+            else:
+                expected_deficit = max(0, demand - available)
+                if deficit != expected_deficit:
+                    errors.append(f"déficit incohérent pour {group['poolId']}")
+                if demand > available:
+                    errors.append(f"effectif dépassé pour {group['poolId']} sur [{interval['start']}, {interval['end']}[")
     return errors

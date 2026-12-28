@@ -424,6 +424,8 @@ export interface OperationSectionLue {
   pauseRule: 'AUCUNE' | 'PAUSES_EXCLUES'
   setupKey?: string
   setupSeconds: number
+  startupSeconds: number
+  runSeconds: number
   slotIds: string[]
   workforcePhases: { poolId: string; setup: number; startup: number; run: number }[]
   predecessors: { id: string; delaySeconds: number; maxDelaySeconds?: number; completedAt: Date | null }[]
@@ -470,6 +472,8 @@ export async function lireProjectionOperations(
     pause_rule: 'AUCUNE' | 'PAUSES_EXCLUES'
     setup_key: string | null
     setup_seconds: string
+    startup_seconds: string
+    run_seconds: number
     started_at: Date | null
     completed_at: Date | null
     created_at: Date
@@ -479,7 +483,8 @@ export async function lireProjectionOperations(
             COALESCE(os.state, 'PENDING') AS operation_state,
             o.code, o.position, o.duration_seconds, os.remaining_seconds,
             progress.reste_a_faire AS progress_remaining_seconds,
-            o.interruptible, o.pause_rule, o.setup_key, o.setup_seconds,
+            o.interruptible, o.pause_rule, o.setup_key, o.setup_seconds, o.startup_seconds,
+            (o.duration_seconds - o.setup_seconds - o.startup_seconds)::int AS run_seconds,
             os.started_at, os.completed_at, w.created_at, w.due_at
      FROM work_order w
      JOIN operation_identity i ON i.work_order_id = w.id AND i.kind = 'STANDARD'
@@ -583,6 +588,8 @@ export async function lireProjectionOperations(
       pauseRule: row.pause_rule,
       setupKey: row.setup_key ?? undefined,
       setupSeconds: Number(row.setup_seconds),
+      startupSeconds: Number(row.startup_seconds),
+      runSeconds: row.run_seconds,
       slotIds,
       workforcePhases: workforceResult.rows.filter(besoin => besoin.operation_id === row.operation_id).map(besoin => ({
         poolId: besoin.pool_id,

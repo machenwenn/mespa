@@ -27,15 +27,24 @@ describe('HUM-01 · trois machines, deux personnes, trois travaux d’une heure 
   const ops = [op({ id: 't1', slotIds: ['S1'] }), op({ id: 't2', slotIds: ['S2'] }), op({ id: 't3', slotIds: ['S3'] })]
   const slots = ['S1', 'S2', 'S3'].map(id => ({ id, windows: [{ start: 0, end: 24 * H }] }))
   const pools = [{ poolId: 'equipe', start: 0, end: 24 * H, headcount: 2 }]
-  const avecEffectif = ops.map(o => ({ ...o, workforce: [{ poolId: 'equipe', count: 1 }] }))
+  const phases = { setup: 0, startup: 0, run: H, unallocated: 0 }
+  const avecEffectif = ops.map(o => ({
+    ...o,
+    phaseDurations: phases,
+    workforce: [{ poolId: 'equipe', count: 1 }],
+    workforcePhases: [{ poolId: 'equipe', setup: 0, startup: 0, run: 1 }],
+  }))
+  const segmentHumain = (operationId: string, slotId: string, start: number) => ({
+    operationId, slotId, start, end: start + H, phases,
+  })
 
   it('deux départs à 6 h et le troisième à 7 h sont valides', () => {
     const r = verifierPlan(input({
       operations: avecEffectif, slots, workforcePools: pools,
       segments: [
-        { operationId: 't1', slotId: 'S1', start: 6 * H, end: 7 * H },
-        { operationId: 't2', slotId: 'S2', start: 6 * H, end: 7 * H },
-        { operationId: 't3', slotId: 'S3', start: 7 * H, end: 8 * H },
+        segmentHumain('t1', 'S1', 6 * H),
+        segmentHumain('t2', 'S2', 6 * H),
+        segmentHumain('t3', 'S3', 7 * H),
       ],
     }))
     expect(r.ok).toBe(true)
@@ -45,9 +54,9 @@ describe('HUM-01 · trois machines, deux personnes, trois travaux d’une heure 
     const r = verifierPlan(input({
       operations: avecEffectif, slots, workforcePools: pools,
       segments: [
-        { operationId: 't1', slotId: 'S1', start: 6 * H, end: 7 * H },
-        { operationId: 't2', slotId: 'S2', start: 6 * H, end: 7 * H },
-        { operationId: 't3', slotId: 'S3', start: 6 * H, end: 7 * H },
+        segmentHumain('t1', 'S1', 6 * H),
+        segmentHumain('t2', 'S2', 6 * H),
+        segmentHumain('t3', 'S3', 6 * H),
       ],
     }))
     expect(r.ok).toBe(false)
@@ -57,7 +66,7 @@ describe('HUM-01 · trois machines, deux personnes, trois travaux d’une heure 
   it('une donnée d’effectif absente produit WORKFORCE_UNKNOWN', () => {
     const r = verifierPlan(input({
       operations: avecEffectif, slots, workforcePools: [],
-      segments: [{ operationId: 't1', slotId: 'S1', start: 6 * H, end: 7 * H }],
+      segments: [segmentHumain('t1', 'S1', 6 * H)],
     }))
     expect(r.violations.some(v => v.code === 'WORKFORCE_UNKNOWN')).toBe(true)
   })

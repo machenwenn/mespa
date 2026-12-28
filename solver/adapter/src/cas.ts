@@ -81,6 +81,7 @@ export interface SegmentFixeCas {
   resourceId: string
   start: number
   end: number
+  phases?: PhaseSeconds
   setupKey?: string
   setupSeconds: number
 }
@@ -184,6 +185,22 @@ export interface RaisonIndustrielle {
   params?: Record<string, string | number | boolean>
 }
 
+export interface WorkforceIntervalResult {
+  start: number
+  end: number
+  demand: number
+  committed: number
+  available: number | null
+  deficit: number | null
+  binding: boolean
+}
+
+export interface WorkforceGroupResult {
+  poolId: string
+  peak: number
+  intervals: WorkforceIntervalResult[]
+}
+
 export interface ResultatIndustriel {
   format: typeof FORMAT_INDUSTRIEL
   caseId: string
@@ -197,6 +214,7 @@ export interface ResultatIndustriel {
   reservations: SegmentIndustriel[]
   operationStates: EtatOperationIndustrielle[]
   unplaced: { operationId: string; reasons: RaisonIndustrielle[] }[]
+  workforce: WorkforceGroupResult[]
   indicators: {
     incompleteOrders: number
     weightedTardinessSeconds: number
@@ -243,6 +261,10 @@ function phases(value: unknown, label: string): PhaseSeconds {
   return resultat
 }
 
+function phaseTotal(value: PhaseSeconds): number {
+  return value.setup + value.startup + value.run + value.unallocated
+}
+
 function segmentFixe(value: unknown, label: string): SegmentFixeCas {
   if (!value || typeof value !== 'object') throw new Error(`${label} invalide`)
   const candidate = value as Record<string, unknown>
@@ -257,7 +279,31 @@ function segmentFixe(value: unknown, label: string): SegmentFixeCas {
     start,
     end,
     setupKey: candidate.setupKey === undefined ? undefined : identifier(candidate.setupKey, `${label}.setupKey`),
+    phases: candidate.phases === undefined || candidate.phases === null ? undefined : phases(candidate.phases, `${label}.phases`),
     setupSeconds: entier(candidate.setupSeconds, `${label}.setupSeconds`, 0),
+  }
+}
+
+function validerBesoins(besoins: BesoinHumainCas[], label: string): void {
+  const pools = new Set<string>()
+  for (const besoin of besoins) {
+    identifier(besoin.poolId, `groupe de ${label}`)
+    if (pools.has(besoin.poolId)) throw new Error(`groupe dupliqué ${besoin.poolId} pour ${label}`)
+    pools.add(besoin.poolId)
+    entier(besoin.setup, `besoin setup de ${label}`, 0)
+    entier(besoin.startup, `besoin startup de ${label}`, 0)
+    entier(besoin.run, `besoin run de ${label}`, 0)
+  }
+}
+
+function validerPhasesFixes(segments: SegmentFixeCas[], besoins: BesoinHumainCas[], label: string): void {
+  const besoinPositif = besoins.some(besoin => besoin.setup + besoin.startup + besoin.run > 0)
+  for (const segment of segments) {
+    if ((besoinPositif && !segment.phases) || (segment.phases && (
+      phaseTotal(segment.phases) !== segment.end - segment.start || segment.phases.setup !== segment.setupSeconds
+    ))) {
+      throw new Error(`répartition de phases absente ou incohérente pour ${label}`)
+    }
   }
 }
 
@@ -342,12 +388,8 @@ function chargerIndustriel(json: unknown): CasIndustriel {
         throw new Error(`segment fixe hors ressource ou horizon pour ${operation.id}`)
       }
     }
-    for (const besoin of operation.workforceNeeds) {
-      identifier(besoin.poolId, `groupe de ${operation.id}`)
-      entier(besoin.setup, `besoin setup de ${operation.id}`, 0)
-      entier(besoin.startup, `besoin startup de ${operation.id}`, 0)
-      entier(besoin.run, `besoin run de ${operation.id}`, 0)
-    }
+    validerBesoins(operation.workforceNeeds, operation.id)
+    validerPhasesFixes(operation.fixedSegments, operation.workforceNeeds, operation.id)
     operations.set(operation.id, operation)
   }
   const visiter = (operationId: string, pile: Set<string>, termines: Set<string>): void => {
@@ -369,12 +411,8 @@ function chargerIndustriel(json: unknown): CasIndustriel {
       throw new Error(`réservation ${index} hors ressource ou horizon`)
     }
     if (typeof reservation.external !== 'boolean') throw new Error(`origine de réservation invalide pour ${reservation.operationId}`)
-    for (const besoin of reservation.workforceNeeds ?? []) {
-      identifier(besoin.poolId, `groupe de réservation ${reservation.operationId}`)
-      entier(besoin.setup, `besoin setup de réservation ${reservation.operationId}`, 0)
-      entier(besoin.startup, `besoin startup de réservation ${reservation.operationId}`, 0)
-      entier(besoin.run, `besoin run de réservation ${reservation.operationId}`, 0)
-    }
+    validerBesoins(reservation.workforceNeeds ?? [], `réservation ${reservation.operationId}`)
+    validerPhasesFixes([reservation], reservation.workforceNeeds ?? [], `réservation ${reservation.operationId}`)
   }
   if (!Array.isArray(cas.setupRules)) throw new Error('setupRules requis')
   for (const rule of cas.setupRules) {
@@ -385,12 +423,22 @@ function chargerIndustriel(json: unknown): CasIndustriel {
     entier(rule.setupSeconds, 'setupRule.setupSeconds', 0)
   }
   if (!Array.isArray(cas.workforcePools)) throw new Error('workforcePools requis')
+  const pools = new Map<string, PlageEffectifCas[]>()
   for (const plage of cas.workforcePools) {
     identifier(plage.poolId, 'workforcePool.poolId')
     entier(plage.start, 'workforcePool.start')
     entier(plage.end, 'workforcePool.end')
     entier(plage.headcount, 'workforcePool.headcount', 0)
     if (plage.end <= plage.start) throw new Error(`plage d'effectif invalide pour ${plage.poolId}`)
+    const windows = pools.get(plage.poolId) ?? []
+    windows.push(plage)
+    pools.set(plage.poolId, windows)
+  }
+  for (const [poolId, windows] of pools) {
+    windows.sort((a, b) => a.start - b.start || a.end - b.end)
+    for (let index = 1; index < windows.length; index += 1) {
+      if (windows[index]!.start < windows[index - 1]!.end) throw new Error(`chevauchement ambigu des plages d'effectif pour ${poolId}`)
+    }
   }
   entier(cas.parameters?.seed, 'parameters.seed', 0)
   entier(cas.parameters?.threads, 'parameters.threads', 1)
@@ -403,10 +451,6 @@ function chargerIndustriel(json: unknown): CasIndustriel {
   }
   const unsupported = new Set(cas.unsupportedConstraints)
   if (cas.operations.some(operation => operation.phases.unallocated > 0)) unsupported.add('remaining-phase-allocation')
-  if (cas.operations.some(operation => operation.workforceNeeds.some(besoin => besoin.setup + besoin.startup + besoin.run > 0)) ||
-    cas.reservations.some(reservation => reservation.workforceNeeds?.some(besoin => besoin.setup + besoin.startup + besoin.run > 0))) {
-    unsupported.add('workforce-phases')
-  }
   return { ...cas, unsupportedConstraints: [...unsupported].sort() }
 }
 

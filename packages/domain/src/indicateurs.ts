@@ -4,6 +4,7 @@
 // si le dénominateur est nul.
 
 import type { PlanOperation, PlanSegment } from './plan.js'
+import { analyserEffectifsPlan } from './workforce.js'
 
 export interface IndicateursComparaison {
   /** Nombre d'OF dont au moins une opération n'est pas placée. */
@@ -132,30 +133,16 @@ export function calculerIndicateurs(entree: EntreeIndicateurs): IndicateursCompa
     chargeParSlot.set(s.slotId, (chargeParSlot.get(s.slotId) ?? 0) + Math.max(0, fin - debut))
   }
 
-  // Pic d'effectif simultané par groupe (balayage des intervalles entre changements).
-  const picEffectifParGroupe = new Map<string, number>()
-  const groupes = new Set(operations.flatMap(o => o.workforce.map(w => w.poolId)))
-  for (const poolId of groupes) {
-    const demandes = segmentsFenetre.flatMap(s => {
-      const op = operations.find(o => o.id === s.operationId)
-      const besoin = op?.workforce.find(w => w.poolId === poolId)
-      return besoin ? [{ start: s.start, end: s.end, count: besoin.count }] : []
-    })
-    if (demandes.length === 0) {
-      picEffectifParGroupe.set(poolId, 0)
-      continue
-    }
-    const points = [...new Set(demandes.flatMap(d => [d.start, d.end]))].sort((a, b) => a - b)
-    let pic = 0
-    for (let i = 0; i + 1 < points.length; i++) {
-      const milieu = (points[i]! + points[i + 1]!) / 2
-      const simultanie = demandes
-        .filter(d => d.start <= milieu && milieu < d.end)
-        .reduce((sum, d) => sum + d.count, 0)
-      pic = Math.max(pic, simultanie)
-    }
-    picEffectifParGroupe.set(poolId, pic)
-  }
+  const analyse = analyserEffectifsPlan({
+    horizonSeconds: fenetre.fin,
+    operations,
+    slots: [],
+    segments: segmentsFenetre,
+    workforcePools: [],
+    zones: { frozenUntilSeconds: 0, limitedUntilSeconds: 0 },
+    nowSeconds: entree.maintenantSeconds,
+  })
+  const picEffectifParGroupe = new Map(analyse.groups.map(group => [group.poolId, group.peak]))
 
   return {
     ofIncomplets,

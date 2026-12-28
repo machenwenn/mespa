@@ -15,11 +15,13 @@ import { fingerprint } from '@mespa/contracts'
 import {
   commanderDeplacement,
   previsualiserRestauration as verifierRestauration,
+  repartirPhasesOperation,
   soustraireExceptions,
   validerPoseVerrou,
   validerRetraitVerrou,
   verifierPlan,
   type ContextePlanification,
+  type PhaseSeconds,
   type PlanInput,
   type PlanSegment,
   type VerrouManuel,
@@ -57,6 +59,7 @@ export interface SegmentCommande {
   slotId: string
   startAt: string
   endAt: string
+  phases?: PhaseSeconds
 }
 
 export interface SegmentEntree {
@@ -64,6 +67,7 @@ export interface SegmentEntree {
   slotId: string
   startAt: Date
   endAt: Date
+  phases?: PhaseSeconds
 }
 
 interface CommandeBase {
@@ -99,13 +103,40 @@ export function absolu(origineUtcMs: number, secondes: number): Date {
   return new Date(origineUtcMs + secondes * 1000)
 }
 
+export function segmentEntreeVersDomaine(origineUtcMs: number, segment: SegmentEntree): PlanSegment {
+  return {
+    operationId: segment.operationId,
+    slotId: segment.slotId,
+    start: relatif(origineUtcMs, segment.startAt),
+    end: relatif(origineUtcMs, segment.endAt),
+    phases: segment.phases,
+  }
+}
+
 export function versDto(origineUtcMs: number, s: PlanSegment): SegmentCommande {
   return {
     operationId: s.operationId,
     slotId: s.slotId,
     startAt: absolu(origineUtcMs, s.start).toISOString(),
     endAt: absolu(origineUtcMs, s.end).toISOString(),
+    phases: s.phases,
   }
+}
+
+export async function insererSegmentVersion(client: PoolClient, versionId: string, origineUtcMs: number, segment: PlanSegment): Promise<void> {
+  await client.query(
+    `INSERT INTO plan_segment (version_id, operation_id, slot_id, start_at, end_at, phases)
+     VALUES ($1, $2, $3, $4, $5, $6)`,
+    [versionId, segment.operationId, segment.slotId, absolu(origineUtcMs, segment.start), absolu(origineUtcMs, segment.end), segment.phases ? JSON.stringify(segment.phases) : null],
+  )
+}
+
+export async function insererSegmentActif(client: PoolClient, sectionId: string, versionId: string, origineUtcMs: number, segment: PlanSegment): Promise<void> {
+  await client.query(
+    `INSERT INTO plan_segment_active (section_id, version_id, operation_id, slot_id, start_at, end_at, phases)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+    [sectionId, versionId, segment.operationId, segment.slotId, absolu(origineUtcMs, segment.start), absolu(origineUtcMs, segment.end), segment.phases ? JSON.stringify(segment.phases) : null],
+  )
 }
 
 // ---------------------------------------------------------------------------
@@ -284,8 +315,8 @@ async function executerCommande<T>(pool: Pool, trace: TraceRefus, fn: (client: P
 // ---------------------------------------------------------------------------
 
 export async function lireSegmentsActifs(client: PoolClient, sectionId: string, origineUtcMs: number): Promise<PlanSegment[]> {
-  const r = await client.query<{ operation_id: string; slot_id: string; start_at: Date; end_at: Date }>(
-    `SELECT operation_id, slot_id, start_at, end_at
+  const r = await client.query<{ operation_id: string; slot_id: string; start_at: Date; end_at: Date; phases: PhaseSeconds | null }>(
+    `SELECT operation_id, slot_id, start_at, end_at, phases
      FROM plan_segment_active WHERE section_id = $1 ORDER BY start_at`,
     [sectionId],
   )
@@ -294,12 +325,13 @@ export async function lireSegmentsActifs(client: PoolClient, sectionId: string, 
     slotId: row.slot_id,
     start: relatif(origineUtcMs, row.start_at),
     end: relatif(origineUtcMs, row.end_at),
+    phases: row.phases ?? undefined,
   }))
 }
 
 async function lireSegmentsVersion(client: PoolClient, versionId: string, origineUtcMs: number): Promise<PlanSegment[]> {
-  const r = await client.query<{ operation_id: string; slot_id: string; start_at: Date; end_at: Date }>(
-    `SELECT operation_id, slot_id, start_at, end_at
+  const r = await client.query<{ operation_id: string; slot_id: string; start_at: Date; end_at: Date; phases: PhaseSeconds | null }>(
+    `SELECT operation_id, slot_id, start_at, end_at, phases
      FROM plan_segment WHERE version_id = $1 ORDER BY start_at`,
     [versionId],
   )
@@ -308,6 +340,7 @@ async function lireSegmentsVersion(client: PoolClient, versionId: string, origin
     slotId: row.slot_id,
     start: relatif(origineUtcMs, row.start_at),
     end: relatif(origineUtcMs, row.end_at),
+    phases: row.phases ?? undefined,
   }))
 }
 
@@ -469,7 +502,7 @@ export async function engagerVersionInitiale(pool: Pool, c: CommandeEngagementIn
       sectionId: c.sectionId,
       motif: c.motif,
       segments: c.segments
-        .map(s => ({ operationId: s.operationId, slotId: s.slotId, startAt: s.startAt.toISOString(), endAt: s.endAt.toISOString() }))
+        .map(s => ({ operationId: s.operationId, slotId: s.slotId, startAt: s.startAt.toISOString(), endAt: s.endAt.toISOString(), phases: s.phases }))
         .sort((a, b) => a.startAt.localeCompare(b.startAt)),
     }
     const rejeu = await verifierRecu(client, c.acteurId, c.cleIdempotence, 'plan.init', contenu)
@@ -484,12 +517,20 @@ export async function engagerVersionInitiale(pool: Pool, c: CommandeEngagementIn
     if (courante) throw new ErreurCommandePlanning('CONFLICT', 'un plan est déjà engagé sur cette section')
 
     const origine = c.contexte.origineUtcMs
-    const segments = c.segments.map(s => ({
-      operationId: s.operationId,
-      slotId: s.slotId,
-      start: relatif(origine, s.startAt),
-      end: relatif(origine, s.endAt),
-    }))
+    const segmentsInitiaux = c.segments.map(segment => segmentEntreeVersDomaine(origine, segment))
+    const segmentsParOperation = new Map<string, PlanSegment[]>()
+    for (const segment of segmentsInitiaux) {
+      const segments = segmentsParOperation.get(segment.operationId) ?? []
+      segments.push(segment)
+      segmentsParOperation.set(segment.operationId, segments)
+    }
+    const segments = [...segmentsParOperation.values()].flatMap(segmentsOperation => {
+      const operation = c.contexte.operations.find(candidate => candidate.id === segmentsOperation[0]!.operationId)
+      if (!operation) return segmentsOperation
+      const reparti = repartirPhasesOperation(operation, segmentsOperation)
+      if (!reparti.ok) throw new ErreurCommandePlanning('INVALID_CONTENT', reparti.reason)
+      return reparti.segments
+    })
     await controlerOperationsEngageables(client, segments.map(segment => segment.operationId))
     const slotIds = [...new Set(segments.map(s => s.slotId))]
     const exceptions = await lireExceptionsChevauchantes(client, slotIds, origine, origine + c.contexte.horizonSeconds * 1000)
@@ -506,16 +547,9 @@ export async function engagerVersionInitiale(pool: Pool, c: CommandeEngagementIn
       [c.sectionId, c.acteurId, c.motif],
     )
     const versionId = v.rows[0]!.id
-    for (const s of c.segments) {
-      await client.query(
-        'INSERT INTO plan_segment (version_id, operation_id, slot_id, start_at, end_at) VALUES ($1, $2, $3, $4, $5)',
-        [versionId, s.operationId, s.slotId, s.startAt, s.endAt],
-      )
-      await client.query(
-        `INSERT INTO plan_segment_active (section_id, version_id, operation_id, slot_id, start_at, end_at)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
-        [c.sectionId, versionId, s.operationId, s.slotId, s.startAt, s.endAt],
-      )
+    for (const segment of segments) {
+      await insererSegmentVersion(client, versionId, origine, segment)
+      await insererSegmentActif(client, c.sectionId, versionId, origine, segment)
     }
     await appendAudit(client, {
       actorId: c.acteurId,
@@ -618,11 +652,8 @@ export async function deplacerOperation(pool: Pool, c: CommandeDeplacement): Pro
       [c.sectionId, nouvelleVersion, courante.id, c.acteurId, c.motif],
     )
     const versionId = v.rows[0]!.id
-    for (const s of resultat.segments) {
-      await client.query(
-        'INSERT INTO plan_segment (version_id, operation_id, slot_id, start_at, end_at) VALUES ($1, $2, $3, $4, $5)',
-        [versionId, s.operationId, s.slotId, absolu(origine, s.start), absolu(origine, s.end)],
-      )
+    for (const segment of resultat.segments) {
+      await insererSegmentVersion(client, versionId, origine, segment)
     }
     const avant = actifs.filter(s => s.operationId === c.operationId).map(s => versDto(origine, s))
     const apres = resultat.segments.filter(s => s.operationId === c.operationId).map(s => versDto(origine, s))
@@ -634,12 +665,8 @@ export async function deplacerOperation(pool: Pool, c: CommandeDeplacement): Pro
     // Projection active remplacée dans la même transaction ; la contrainte
     // d'exclusion interdit tout chevauchement, même sur un créneau vide (TX-01).
     await client.query('DELETE FROM plan_segment_active WHERE section_id = $1', [c.sectionId])
-    for (const s of resultat.segments) {
-      await client.query(
-        `INSERT INTO plan_segment_active (section_id, version_id, operation_id, slot_id, start_at, end_at)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
-        [c.sectionId, versionId, s.operationId, s.slotId, absolu(origine, s.start), absolu(origine, s.end)],
-      )
+    for (const segment of resultat.segments) {
+      await insererSegmentActif(client, c.sectionId, versionId, origine, segment)
     }
 
     let verrouId: string | null = null
@@ -964,7 +991,7 @@ export async function lireVersions(pool: Pool, sectionId: string): Promise<Versi
   }>(
     `SELECT v.id, v.version, v.parent_version_id, v.source, v.actor_id, v.motive, v.created_at,
             (SELECT json_agg(json_build_object('operationId', s.operation_id, 'slotId', s.slot_id,
-                       'startAt', s.start_at, 'endAt', s.end_at) ORDER BY s.start_at)
+                       'startAt', s.start_at, 'endAt', s.end_at, 'phases', s.phases) ORDER BY s.start_at)
                FROM plan_segment s WHERE s.version_id = v.id) AS segments,
             (SELECT json_agg(json_build_object('operationId', c.operation_id,
                        'before', c.before_segments, 'after', c.after_segments))

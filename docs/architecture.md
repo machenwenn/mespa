@@ -44,7 +44,7 @@ Le registre simple déclare nom stable, version, contrat, dépendances, permissi
 | Planning | PlanCommitment, PlanChange, ScheduledSegment, ManualLock. Conserver la projection active séparément des versions historiques. |
 | Plateforme | User, Role, Permission, Scope, AuditEvent, CommandReceipt, IntegrationOutboxMessage. Inbox à prévoir pour les flux entrants. |
 
-UUID internes, clés étrangères et contrôles SQL. Unités explicites, quantités décimales et durées en secondes. Unicité de (opération, index) sur les segments actifs. Vérifier la correspondance du couple ressource et slot. Interdire les chevauchements sur la projection active avec `btree_gist` et `EXCLUDE USING gist (capacity_slot_id WITH =, tstzrange(start_at, end_at, '[)') WITH &&)`. Exiger les colonnes non nulles et `end_at > start_at`. Les brouillons et archives n’occupent aucun slot. Protéger séparément la capacité agrégée du personnel.
+UUID internes, clés étrangères et contrôles SQL. Unités explicites, quantités décimales et durées en secondes. Unicité de (opération, index) sur les segments actifs. Vérifier la correspondance du couple ressource et slot. Interdire les chevauchements sur la projection active avec `btree_gist` et `EXCLUDE USING gist (capacity_slot_id WITH =, tstzrange(start_at, end_at, '[)') WITH &&)`. Exiger les colonnes non nulles et `end_at > start_at`. Les brouillons et archives n’occupent aucun slot. Protéger séparément la capacité agrégée du personnel. Depuis MES-022, les segments historisés et actifs conservent leurs phases et les plages d'effectif refusent tout chevauchement ambigu, afin que les commandes manuelles et APS recalculent les mêmes cumuls.
 
 ## Exécution du calcul
 

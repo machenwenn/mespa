@@ -431,3 +431,88 @@ describe('OPT-04 · projection industrielle depuis la photographie', () => {
     })
   })
 })
+
+describe('HUM-02 · projection du personnel par phase et par plage', () => {
+  const POOL = '88888888-8888-4888-8888-888888888888'
+
+  it('conserve les besoins nuls et les capacités 8, 5 et 2 sans les déclarer non prises en charge', () => {
+    const entree = entreeCharge()
+    entree.operations[0]!.workforceNeeds = [{ poolId: POOL, setup: 1, startup: 0, run: 0 }]
+    entree.workforcePools = [{
+      id: POOL,
+      sectionId: SECTION,
+      code: 'EQUIPE-A',
+      windows: [
+        { from: '2027-01-11T10:00:00Z', to: '2027-01-11T11:00:00Z', headcount: 2 },
+        { from: REF, to: '2027-01-11T09:00:00Z', headcount: 8 },
+        { from: '2027-01-11T09:00:00Z', to: '2027-01-11T10:00:00Z', headcount: 5 },
+      ],
+    }]
+
+    const cas = construireCasSolveur(entree)
+    expect(cas.unsupportedConstraints).not.toContain('workforce-phases')
+    expect(cas.operations.find(operation => operation.id === OP_1)?.workforceNeeds).toEqual([
+      { poolId: POOL, setup: 1, startup: 0, run: 0 },
+    ])
+    expect(cas.workforcePools.map(window => window.headcount)).toEqual([8, 5, 2])
+  })
+
+  it('refuse les plages ambiguës et une réservation fixe sans phases', () => {
+    const ambiguous = entreeCharge()
+    ambiguous.workforcePools = [{
+      id: POOL,
+      sectionId: SECTION,
+      code: 'EQUIPE-A',
+      windows: [
+        { from: REF, to: '2027-01-11T10:00:00Z', headcount: 8 },
+        { from: '2027-01-11T09:00:00Z', to: '2027-01-11T11:00:00Z', headcount: 5 },
+      ],
+    }]
+    expect(() => construireCasSolveur(ambiguous)).toThrowError(expect.objectContaining({ code: 'reference-invalid' }))
+
+    const fixed = entreeCharge()
+    fixed.workOrders[0]!.quantity = 10
+    fixed.operations = [{
+      ...fixed.operations[0]!,
+      started: false,
+      workforceNeeds: [{ poolId: POOL, setup: 0, startup: 0, run: 1 }],
+    }]
+    fixed.workOrders = [fixed.workOrders[0]!]
+    fixed.activeSegments = [{
+      operationId: OP_1,
+      orderId: OF_1,
+      sectionId: SECTION,
+      slotId: SLOT,
+      startAt: REF,
+      endAt: '2027-01-11T09:00:00Z',
+    }]
+    fixed.workforcePools = [{
+      id: POOL,
+      sectionId: SECTION,
+      code: 'EQUIPE-A',
+      windows: [{ from: REF, to: '2027-01-11T09:00:00Z', headcount: 1 }],
+    }]
+    fixed.locks = [{
+      id: '12121212-1212-4121-8121-121212121216',
+      operationId: OP_1,
+      slotId: SLOT,
+      startAt: REF,
+      endAt: '2027-01-11T09:00:00Z',
+      reason: 'Verrou HUM-02',
+      authorId: '99999999-9999-4999-8999-999999999999',
+      createdAt: REF,
+      planVersion: 1,
+    }]
+    expect(() => construireCasSolveur(fixed)).toThrowError(expect.objectContaining({ code: 'reference-invalid' }))
+
+    fixed.activeSegments[0]!.phases = { setup: 0, startup: 0, run: 3600, unallocated: 0 }
+    const cas = construireCasSolveur(fixed)
+    expect(cas.operations[0]?.fixedSegments[0]?.phases).toEqual({ setup: 0, startup: 0, run: 3600, unallocated: 0 })
+
+    fixed.operations[0]!.workforceNeeds = [{ poolId: POOL, setup: 0, startup: 0, run: 0 }]
+    delete fixed.activeSegments[0]!.phases
+    const zero = construireCasSolveur(fixed)
+    expect(zero.operations[0]?.fixedSegments[0]?.phases).toBeUndefined()
+    expect(zero.operations[0]?.workforceNeeds).toEqual([{ poolId: POOL, setup: 0, startup: 0, run: 0 }])
+  })
+})

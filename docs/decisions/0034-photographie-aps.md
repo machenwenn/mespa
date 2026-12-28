@@ -49,6 +49,10 @@ Le modèle CP-SAT simplifié conserve sa réduction à `machineCount` et à une 
 
 Le constat ci-dessus décrit la limite à la clôture de MES-020. L'[ADR 0035](0035-contraintes-cpsat.md) introduit depuis le format `mespa-industrial-v1` et démontre les effets temporels des hypothèses `breakdown` et `overtime` sur les fenêtres transmises à CP-SAT, ainsi que les créneaux, éligibilités, précédences, réservations et réglages. Les capacités humaines par phase, les arbitrages de profil et la vérification originale complète restent hors de MES-021 ; l'engagement demeure interdit selon l'ADR 0035.
 
+## Mise à jour MES-022
+
+La photographie v2 conserve désormais les phases des segments actifs et externes, résout les affectations et exceptions des groupes partagés et alimente les cumuls humains du format industriel. L'[ADR 0036](0036-personnel-phases.md) et la migration `0010` précisent ce contrat. Les objectifs de profil et la vérification originale complète restent hors de cette étape ; l'engagement demeure interdit avant MES-023 et MES-024.
+
 ## Preuves mesurées
 
 Le [rapport SNP-02](../recette/MES-020-preuve.md) consigne les reproductions avant/après, les comptes d'exécution, la migration vierge avec rollback/réapplication et le parcours HTTP réel vers PostgreSQL, le worker et CP-SAT. Il distingue les fonctions prouvées, non vérifiées et restantes.

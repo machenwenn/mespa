@@ -16,6 +16,7 @@ import {
 } from '@mespa/domain'
 import {
   FORMAT_INDUSTRIEL,
+  type BesoinHumainCas,
   type CasIndustriel,
   type FenetreCas,
   type OperationIndustrielle,
@@ -190,16 +191,28 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
     setupKey: string | undefined,
     setupSeconds: number,
     resourceId?: string,
+    phases?: PhaseSeconds,
+    workforceNeeds: BesoinHumainCas[] = [],
   ): SegmentFixeCas => {
     const resource = resourceId ?? resourceBySlot.get(slotId)
     if (!resource) throw new ErreurSimulationInput('reference-invalid', `ressource absente pour le slot ${slotId}`)
+    const start = relatif(startAt)
+    const end = relatif(endAt)
+    const total = phases ? phases.setup + phases.startup + phases.run + phases.unallocated : undefined
+    if (workforceNeeds.some(besoin => besoin.setup + besoin.startup + besoin.run > 0) && !phases) {
+      throw new ErreurSimulationInput('reference-invalid', `répartition de phases absente pour le segment fixe ${operationId}`)
+    }
+    if (total !== undefined && (total !== end - start || phases!.setup !== setupSeconds)) {
+      throw new ErreurSimulationInput('reference-invalid', `répartition de phases incohérente pour le segment fixe ${operationId}`)
+    }
     return {
       operationId,
       orderId,
       slotId,
       resourceId: resource,
-      start: relatif(startAt),
-      end: relatif(endAt),
+      start,
+      end,
+      phases,
       setupKey,
       setupSeconds,
     }
@@ -210,7 +223,18 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
   const reserveActive = (operation: SimulationInput['operations'][number], external: boolean) => {
     for (const segment of activeByOperation.get(operation.id) ?? []) {
       reservations.push({
-        ...fixedSegment(operation.id, operation.orderId, segment.slotId, segment.startAt, segment.endAt, operation.setupKey, operation.phaseDurations.setup),
+        ...fixedSegment(
+          operation.id,
+          operation.orderId,
+          segment.slotId,
+          segment.startAt,
+          segment.endAt,
+          operation.setupKey,
+          segment.phases?.setup ?? operation.phaseDurations.setup,
+          undefined,
+          segment.phases,
+          operation.workforceNeeds,
+        ),
         external,
         workforceNeeds: operation.workforceNeeds,
       })
@@ -228,7 +252,18 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
     const lock = entree.locks.find(candidate => candidate.operationId === op.id)
     const fixedRequired = op.started || lock !== undefined
     let fixedSegments = fixedRequired
-      ? (activeByOperation.get(op.id) ?? []).map(segment => fixedSegment(op.id, op.orderId, segment.slotId, segment.startAt, segment.endAt, op.setupKey, op.phaseDurations.setup))
+      ? (activeByOperation.get(op.id) ?? []).map(segment => fixedSegment(
+          op.id,
+          op.orderId,
+          segment.slotId,
+          segment.startAt,
+          segment.endAt,
+          op.setupKey,
+          segment.phases?.setup ?? op.phaseDurations.setup,
+          undefined,
+          segment.phases,
+          op.workforceNeeds,
+        ))
       : []
     let invalidReason: OperationIndustrielle['invalidReason']
     if (fixedRequired && fixedSegments.length === 0) {
@@ -243,6 +278,9 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
       fixedSegments = []
     }
     const phases = phasesRestantes(charge)
+    if (phases.unallocated > 0 && op.workforceNeeds.some(besoin => besoin.setup + besoin.startup + besoin.run > 0)) {
+      throw new ErreurSimulationInput('reference-invalid', `répartition du reste et des besoins humains indémontrable pour ${op.id}`)
+    }
     let release = Math.max(0, relatif(op.earliestStart))
     const zones = entree.sections.find(section => section.id === order.sectionId)?.zones
     if (!op.started && !lock && zones) release = Math.max(release, zones.frozenUntilSeconds)
@@ -296,21 +334,34 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
         commitment.setupKey,
         commitment.setupSeconds ?? 0,
         commitment.resourceId,
+        commitment.phases,
+        commitment.workforceNeeds ?? [],
       ),
       external: true,
       workforceNeeds: commitment.workforceNeeds?.map(besoin => ({ ...besoin })) ?? [],
     })
   }
 
-  const uniqueReservations = [...new Map(reservations.map(reservation => [
-    `${reservation.operationId}:${reservation.slotId}:${reservation.start}:${reservation.end}`,
-    reservation,
-  ])).values()].sort((a, b) => a.start - b.start || a.operationId.localeCompare(b.operationId) || a.slotId.localeCompare(b.slotId))
+  const reservationsByKey = new Map<string, { reservation: ReservationIndustrielle; signature: string }>()
+  for (const reservation of reservations) {
+    const key = `${reservation.operationId}:${reservation.slotId}:${reservation.start}:${reservation.end}`
+    const signature = JSON.stringify({
+      external: reservation.external,
+      setupKey: reservation.setupKey,
+      setupSeconds: reservation.setupSeconds,
+      phases: reservation.phases,
+      workforceNeeds: reservation.workforceNeeds,
+    })
+    const previous = reservationsByKey.get(key)
+    if (previous && previous.signature !== signature) {
+      throw new ErreurSimulationInput('reference-invalid', `réservations concurrentes incohérentes pour ${reservation.operationId}`)
+    }
+    if (!previous) reservationsByKey.set(key, { reservation, signature })
+  }
+  const uniqueReservations = [...reservationsByKey.values()].map(entry => entry.reservation)
+    .sort((a, b) => a.start - b.start || a.operationId.localeCompare(b.operationId) || a.slotId.localeCompare(b.slotId))
   const unsupported = new Set<string>()
   if (operations.some(operation => operation.phases.unallocated > 0)) unsupported.add('remaining-phase-allocation')
-  const workforceUsed = operations.some(operation => operation.workforceNeeds.some(besoin => besoin.setup + besoin.startup + besoin.run > 0)) ||
-    uniqueReservations.some(reservation => reservation.workforceNeeds?.some(besoin => besoin.setup + besoin.startup + besoin.run > 0))
-  if (workforceUsed) unsupported.add('workforce-phases')
   if (entree.sections.some(section => section.priorities.length > 0)) unsupported.add('priority-profile')
   if (entree.sections.some(section => (section.zones?.limitedUntilSeconds ?? 0) > (section.zones?.frozenUntilSeconds ?? 0))) unsupported.add('limited-moves')
   if (entree.parameters.objective.levels.some(level => level.name === 'limitedMoves')) unsupported.add('profile-objectives')
@@ -329,7 +380,7 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
       start: relatif(window.from),
       end: relatif(window.to),
       headcount: window.headcount,
-    }))),
+    }))).sort((a, b) => a.poolId.localeCompare(b.poolId) || a.start - b.start || a.end - b.end),
     parameters: {
       seed: entree.parameters.seed,
       threads: entree.parameters.threads,

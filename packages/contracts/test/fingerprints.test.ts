@@ -9,6 +9,7 @@ import {
   empreinteParametresSimulation,
   lireSimulationInput,
   normaliserSimulationInput,
+  validerCoherenceSimulationInput,
   validerSimulationInputCourante,
 } from '../src/index.js'
 import { exempleSimulationInput } from './fixtures.js'
@@ -134,5 +135,29 @@ describe('SNP-02 · canonicalisation et empreintes', () => {
       ...application,
       workOrderIds: Array.from({ length: 1001 }, () => crypto.randomUUID()),
     })).toThrow()
+  })
+
+  it('distingue un besoin externe nul et valide les phases positives sans les inventer', () => {
+    const entree = exempleSimulationInput()
+    const poolId = entree.workforcePools[0]!.id
+    entree.externalCommitments = [{
+      sectionId: entree.sections[0]!.id,
+      operationId: 'abcdefab-cdef-4abc-8def-abcdefabcdef',
+      orderId: entree.workOrders[0]!.id,
+      slotId: entree.resources[0]!.slots[0]!.id,
+      poolIds: [poolId],
+      startAt: '2027-01-11T08:00:00+01:00',
+      endAt: '2027-01-11T09:00:00+01:00',
+      setupSeconds: 0,
+      workforceNeeds: [{ poolId, setup: 0, startup: 0, run: 0 }],
+    }]
+    expect(() => validerCoherenceSimulationInput(entree)).not.toThrow()
+
+    entree.externalCommitments[0]!.workforceNeeds![0]!.run = 1
+    expect(() => validerCoherenceSimulationInput(entree)).toThrow('répartition de phases absente')
+    entree.externalCommitments[0]!.phases = { setup: 0, startup: 0, run: 1, unallocated: 0 }
+    expect(() => validerCoherenceSimulationInput(entree)).toThrow('répartition de phases incohérente')
+    entree.externalCommitments[0]!.phases = { setup: 0, startup: 0, run: 3600, unallocated: 0 }
+    expect(() => validerCoherenceSimulationInput(entree)).not.toThrow()
   })
 })

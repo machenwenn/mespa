@@ -80,13 +80,23 @@ describe('CMP-01 · indicateurs de comparaison', () => {
 
   it('calcule la charge par slot et le pic d’effectif', () => {
     const operations = [
-      op({ id: 'a', orderId: 'OF-A', workforce: [{ poolId: 'P1', count: 2 }] }),
-      op({ id: 'b', orderId: 'OF-B', workforce: [{ poolId: 'P1', count: 1 }] }),
+      op({
+        id: 'a', orderId: 'OF-A', durationSeconds: 3 * H,
+        phaseDurations: { setup: 0, startup: 0, run: 3 * H, unallocated: 0 },
+        workforce: [{ poolId: 'P1', count: 2 }],
+        workforcePhases: [{ poolId: 'P1', setup: 0, startup: 0, run: 2 }],
+      }),
+      op({
+        id: 'b', orderId: 'OF-B', durationSeconds: 2 * H,
+        phaseDurations: { setup: 0, startup: 0, run: 2 * H, unallocated: 0 },
+        workforce: [{ poolId: 'P1', count: 1 }],
+        workforcePhases: [{ poolId: 'P1', setup: 0, startup: 0, run: 1 }],
+      }),
     ]
     const segments = [
-      seg('a', 10 * H, 12 * H, 'S1'),
-      seg('b', 11 * H, 13 * H, 'S1'), // chevauchement 11h-12h : pic = 2+1 = 3
-      seg('a', 20 * H, 21 * H, 'S2'),
+      { ...seg('a', 10 * H, 12 * H, 'S1'), phases: { setup: 0, startup: 0, run: 2 * H, unallocated: 0 } },
+      { ...seg('b', 11 * H, 13 * H, 'S1'), phases: { setup: 0, startup: 0, run: 2 * H, unallocated: 0 } },
+      { ...seg('a', 20 * H, 21 * H, 'S2'), phases: { setup: 0, startup: 0, run: H, unallocated: 0 } },
     ]
     const ind = calculerIndicateurs({
       operations,

@@ -3,6 +3,7 @@
 
 import type { PlanInput, PlanOperation, PlanSegment, PlageEffectif, ResultatVerification, Violation, WindowSec } from './plan.js'
 import { zoneTouchee } from './zones.js'
+import { analyserEffectifsPlan } from './workforce.js'
 
 /** Plages ouvertes d'un slot. */
 export function slotWindows(input: PlanInput, slotId: string): WindowSec[] {
@@ -114,42 +115,19 @@ export function verifierPlan(input: PlanInput): ResultatVerification {
     }
   }
 
-  // Effectifs agrégés par plage et par intervalle entre changements.
-  const pools = new Set(input.workforcePools.map(p => p.poolId))
-  for (const o of input.operations) {
-    for (const besoin of o.workforce) pools.add(besoin.poolId)
-  }
-  for (const poolId of pools) {
-    const demandes = input.segments.flatMap(s => {
-      const o = op(input, s.operationId)
-      const b = o?.workforce.find(w => w.poolId === poolId)
-      return b ? [{ start: s.start, end: s.end, count: b.count }] : []
-    })
-    const plages = input.workforcePools.filter(p => p.poolId === poolId)
-    const points = [...new Set([...demandes.flatMap(d => [d.start, d.end]), ...plages.flatMap(p => [p.start, p.end])])].sort((a, b) => a - b)
-    for (let i = 0; i + 1 < points.length; i++) {
-      const debut = points[i]!
-      const fin = points[i + 1]!
-      const milieu = (debut + fin) / 2
-      const besoin = demandes.filter(d => d.start <= milieu && milieu < d.end).reduce((s, d) => s + d.count, 0)
-      if (besoin === 0) continue
-      const declare = plages.some(p => p.start <= milieu && milieu < p.end)
-      if (!declare) {
-        violations.push({ code: 'WORKFORCE_UNKNOWN', detail: `effectif du groupe ${poolId} inconnu à ${milieu}` })
-        continue
-      }
-      const dispo = Math.max(...plages.filter(p => p.start <= milieu && milieu < p.end).map(p => p.headcount))
-      if (besoin > dispo) violations.push({ code: 'WORKFORCE_CAPACITY', detail: `besoin ${besoin} > effectif ${dispo} pour ${poolId} à ${milieu}` })
-    }
-  }
+  violations.push(...analyserEffectifsPlan(input).violations)
 
   // Durée des segments = charge de l'opération (une seule fois, même multisegment).
   for (const [operationId, segs] of parOperation) {
     const o = op(input, operationId)
     if (!o) continue
     const duree = segs.reduce((s, x) => s + (x.end - x.start), 0)
-    if (duree !== o.durationSeconds) {
-      violations.push({ code: 'SEGMENT_INVALIDE', operationId, detail: `durée ${duree} ≠ charge ${o.durationSeconds}` })
+    const setupRecalcule = o.setupKey !== undefined && o.phaseDurations && segs.every(segment => segment.phases)
+      ? segs.reduce((sum, segment) => sum + segment.phases!.setup, 0) - o.phaseDurations.setup
+      : 0
+    const chargeAttendue = o.durationSeconds + setupRecalcule
+    if (duree !== chargeAttendue) {
+      violations.push({ code: 'SEGMENT_INVALIDE', operationId, detail: `durée ${duree} ≠ charge ${chargeAttendue}` })
     }
   }
 

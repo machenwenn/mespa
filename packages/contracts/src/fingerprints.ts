@@ -127,8 +127,11 @@ export function validerCoherenceSimulationInput(entree: SimulationInput): void {
       exiger(cible !== undefined, `slot ${slotId} absent pour ${operation.id}`)
       exiger(cible.resource.sectionId === order.sectionId, `slot ${slotId} hors section pour ${operation.id}`)
     }
+    const workforcePoolIds = new Set<string>()
     for (const besoin of operation.workforceNeeds) {
       exiger(pools.has(besoin.poolId), `groupe ${besoin.poolId} absent pour ${operation.id}`)
+      exiger(!workforcePoolIds.has(besoin.poolId), `groupe ${besoin.poolId} dupliqué pour ${operation.id}`)
+      workforcePoolIds.add(besoin.poolId)
     }
     for (const predecessor of operation.predecessors) {
       exiger(
@@ -157,6 +160,35 @@ export function validerCoherenceSimulationInput(entree: SimulationInput): void {
   }
   for (const operationId of operations.keys()) visiter(operationId)
 
+  for (const pool of entree.workforcePools) {
+    const windows = pool.windows
+      .map(window => ({ start: Date.parse(window.from), end: Date.parse(window.to) }))
+      .sort((a, b) => a.start - b.start || a.end - b.end)
+    for (let index = 0; index < windows.length; index += 1) {
+      const window = windows[index]!
+      exiger(Number.isFinite(window.start) && Number.isFinite(window.end) && window.end > window.start, `plage d’effectif invalide pour ${pool.id}`)
+      if (index > 0) exiger(window.start >= windows[index - 1]!.end, `chevauchement ambigu des plages d’effectif pour ${pool.id}`)
+    }
+  }
+  for (const commitment of entree.externalCommitments ?? []) {
+    const commitmentPools = new Set<string>()
+    for (const besoin of commitment.workforceNeeds ?? []) {
+      exiger(pools.has(besoin.poolId) && commitment.poolIds.includes(besoin.poolId), `groupe ${besoin.poolId} hors périmètre pour ${commitment.operationId}`)
+      exiger(!commitmentPools.has(besoin.poolId), `groupe ${besoin.poolId} dupliqué pour ${commitment.operationId}`)
+      commitmentPools.add(besoin.poolId)
+    }
+    const besoinPositif = (commitment.workforceNeeds ?? []).some(besoin => besoin.setup + besoin.startup + besoin.run > 0)
+    if (besoinPositif) {
+      exiger(commitment.phases !== undefined, `répartition de phases absente pour l’engagement externe ${commitment.operationId}`)
+    }
+    if (commitment.phases) {
+      const phases = commitment.phases
+      const total = phases.setup + phases.startup + phases.run + phases.unallocated
+      const duration = (Date.parse(commitment.endAt) - Date.parse(commitment.startAt)) / 1000
+      exiger(total === duration, `répartition de phases incohérente pour l’engagement externe ${commitment.operationId}`)
+      exiger(phases.setup === (commitment.setupSeconds ?? 0), `réglage incohérent pour l’engagement externe ${commitment.operationId}`)
+    }
+  }
   for (const calendar of entree.calendars) {
     const cycles = new Map(calendar.cycles.map(cycle => [cycle.id, cycle]))
     for (const assignment of calendar.assignments) {

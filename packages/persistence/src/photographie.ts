@@ -18,6 +18,7 @@ import {
   VERSION_REGLE_CHARGE,
   type CalendarException as CalendarExceptionDomaine,
   type ContextePlanification,
+  type PhaseSeconds,
   type PlanOperation,
   type PlanSegment,
   type Window,
@@ -89,7 +90,7 @@ export interface PhotographieConstruite {
   storageFingerprint: string
 }
 
-interface SectionRow {
+export interface SectionRow {
   id: string
   code: string
   site_id: string
@@ -156,7 +157,7 @@ interface OperationRow {
   open_windows: unknown
 }
 
-interface ResourceRow {
+export interface ResourceRow {
   id: string
   section_id: string
   code: string
@@ -349,7 +350,7 @@ async function lireOperationLinks(client: PoolClient, operationIds: string[]) {
   return { slots: slots.rows, workforce: workforce.rows, predecessors: predecessors.rows }
 }
 
-async function lireResources(client: PoolClient, sectionId: string): Promise<ResourceRow[]> {
+export async function lireResources(client: PoolClient, sectionId: string): Promise<ResourceRow[]> {
   const result = await client.query<ResourceRow>(
     `SELECT r.id, r.section_id, r.code, sl.id AS slot_id, sl.label AS slot_label, sl.initial_setup_key
      FROM resource r JOIN resource_slot sl ON sl.resource_id = r.id
@@ -359,7 +360,7 @@ async function lireResources(client: PoolClient, sectionId: string): Promise<Res
   return result.rows
 }
 
-async function lireCalendriers(
+export async function lireCalendriers(
   client: PoolClient,
   section: SectionRow,
   resources: ResourceRow[],
@@ -368,7 +369,6 @@ async function lireCalendriers(
 ): Promise<{ calendars: SimulationInput['calendars']; windows: Map<string, Window[]> }> {
   const resourceIds = resources.map(resource => resource.id)
   const windows = new Map<string, Window[]>(resources.map(resource => [resource.slot_id, []]))
-  if (resourceIds.length === 0) return { calendars: [], windows }
   const finMs = referenceMs + horizonSeconds * 1000
   const assignmentsResult = await client.query<AssignmentRow>(
     `SELECT a.id, a.calendar_id, c.label AS calendar_label, c.site_id,
@@ -378,9 +378,17 @@ async function lireCalendriers(
      JOIN calendar c ON c.id = a.calendar_id
      JOIN calendar_cycle cyc ON cyc.id = a.cycle_id
      LEFT JOIN calendar_shift sh ON sh.cycle_id = cyc.id
-     WHERE a.resource_id = ANY($1::uuid[]) AND a.from_at < $3 AND a.to_at > $2
+     WHERE (
+       a.resource_id = ANY($1::uuid[])
+       OR a.pool_id IN (
+         SELECT wp.id FROM workforce_pool wp
+         WHERE wp.section_id = $4 OR EXISTS (
+           SELECT 1 FROM workforce_pool_section wps WHERE wps.pool_id = wp.id AND wps.section_id = $4
+         )
+       )
+     ) AND a.from_at < $3 AND a.to_at > $2
      ORDER BY a.calendar_id, a.id, sh.id`,
-    [resourceIds, new Date(referenceMs), new Date(finMs)],
+    [resourceIds, new Date(referenceMs), new Date(finMs), section.id],
   )
   const calendarIds = [...new Set(assignmentsResult.rows.map(row => row.calendar_id))]
   const exceptionsResult = calendarIds.length === 0
@@ -474,7 +482,13 @@ async function lireCalendriers(
   return { calendars: [...calendars.values()], windows }
 }
 
-async function lirePools(client: PoolClient, sectionId: string, referenceMs: number, horizonSeconds: number): Promise<SimulationInput['workforcePools']> {
+export async function lirePools(
+  client: PoolClient,
+  section: SectionRow,
+  calendars: SimulationInput['calendars'],
+  referenceMs: number,
+  horizonSeconds: number,
+): Promise<SimulationInput['workforcePools']> {
   const finMs = referenceMs + horizonSeconds * 1000
   const result = await client.query<{
     id: string
@@ -491,17 +505,95 @@ async function lirePools(client: PoolClient, sectionId: string, referenceMs: num
        SELECT 1 FROM workforce_pool_section wps WHERE wps.pool_id = wp.id AND wps.section_id = $1
      )
      ORDER BY wp.id, sw.start_at, sw.id`,
-    [sectionId, new Date(referenceMs), new Date(finMs)],
+    [section.id, new Date(referenceMs), new Date(finMs)],
   )
-  const pools = new Map<string, SimulationInput['workforcePools'][number]>()
+  const pools = new Map<string, {
+    input: SimulationInput['workforcePools'][number]
+    capacities: { startUtcMs: number; endUtcMs: number; headcount: number }[]
+  }>()
   for (const row of result.rows) {
-    const pool = pools.get(row.id) ?? { id: row.id, sectionId: row.section_id, code: row.code, windows: [] }
-    if (row.start_at && row.end_at && row.headcount !== null) {
-      pool.windows.push({ from: iso(row.start_at), to: iso(row.end_at), headcount: row.headcount })
+    const entry = pools.get(row.id) ?? {
+      input: { id: row.id, sectionId: row.section_id, code: row.code, windows: [] },
+      capacities: [],
     }
-    pools.set(row.id, pool)
+    if (row.start_at && row.end_at && row.headcount !== null) {
+      if (!Number.isSafeInteger(row.headcount) || row.headcount < 0 || row.end_at.getTime() <= row.start_at.getTime()) {
+        invalid(`plage d’effectif invalide pour ${row.id}`)
+      }
+      const startUtcMs = Math.max(referenceMs, row.start_at.getTime())
+      const endUtcMs = Math.min(finMs, row.end_at.getTime())
+      if (endUtcMs > startUtcMs) entry.capacities.push({ startUtcMs, endUtcMs, headcount: row.headcount })
+    }
+    pools.set(row.id, entry)
   }
-  return [...pools.values()]
+  return [...pools.values()].sort((a, b) => a.input.id.localeCompare(b.input.id)).map(entry => {
+    const capacities = entry.capacities.sort((a, b) => a.startUtcMs - b.startUtcMs || a.endUtcMs - b.endUtcMs)
+    for (let index = 1; index < capacities.length; index += 1) {
+      if (capacities[index]!.startUtcMs < capacities[index - 1]!.endUtcMs) {
+        invalid(`chevauchement ambigu des plages d’effectif pour ${entry.input.id}`)
+      }
+    }
+    const assignments = calendars.flatMap(calendar => calendar.assignments
+      .filter(assignment => assignment.poolId === entry.input.id)
+      .map(assignment => ({ calendar, assignment })))
+      .sort((a, b) => Date.parse(a.assignment.from) - Date.parse(b.assignment.from))
+    for (let index = 1; index < assignments.length; index += 1) {
+      if (Date.parse(assignments[index]!.assignment.from) < Date.parse(assignments[index - 1]!.assignment.to)) {
+        invalid(`affectations de personnel chevauchantes pour ${entry.input.id}`)
+      }
+    }
+    if (assignments.length === 0) {
+      entry.input.windows = capacities.map(window => ({
+        from: new Date(window.startUtcMs).toISOString(),
+        to: new Date(window.endUtcMs).toISOString(),
+        headcount: window.headcount,
+      }))
+      return entry.input
+    }
+    const openWindows: Window[] = []
+    for (const { calendar, assignment } of assignments) {
+      const cycle = calendar.cycles.find(candidate => candidate.id === assignment.cycleId)
+      if (!cycle || cycle.shifts.length === 0) invalid(`cycle ${assignment.cycleId} sans horaire`)
+      const exceptions: CalendarExceptionDomaine[] = calendar.exceptions.map(exception => ({
+        id: exception.id,
+        kind: exception.kind,
+        startUtcMs: Date.parse(exception.startAt),
+        endUtcMs: Date.parse(exception.endAt),
+      }))
+      openWindows.push(...fenetresOuvertes(
+        section.timezone,
+        cycle,
+        exceptions,
+        Math.max(referenceMs, Date.parse(assignment.from)),
+        Math.min(finMs, Date.parse(assignment.to)),
+      ))
+    }
+    const opened = fusionner(openWindows)
+    const resolved: { startUtcMs: number; endUtcMs: number; headcount: number }[] = []
+    for (const capacity of capacities) {
+      for (const window of opened) {
+        const startUtcMs = Math.max(capacity.startUtcMs, window.startUtcMs)
+        const endUtcMs = Math.min(capacity.endUtcMs, window.endUtcMs)
+        if (endUtcMs > startUtcMs) resolved.push({ startUtcMs, endUtcMs, headcount: capacity.headcount })
+      }
+    }
+    resolved.sort((a, b) => a.startUtcMs - b.startUtcMs || a.endUtcMs - b.endUtcMs)
+    const merged: typeof resolved = []
+    for (const window of resolved) {
+      const previous = merged[merged.length - 1]
+      if (previous && previous.headcount === window.headcount && window.startUtcMs === previous.endUtcMs) {
+        previous.endUtcMs = window.endUtcMs
+      } else {
+        merged.push({ ...window })
+      }
+    }
+    entry.input.windows = merged.map(window => ({
+      from: new Date(window.startUtcMs).toISOString(),
+      to: new Date(window.endUtcMs).toISOString(),
+      headcount: window.headcount,
+    }))
+    return entry.input
+  })
 }
 
 async function lirePlan(
@@ -517,16 +609,16 @@ async function lirePlan(
   )
   const version = versionResult.rows[0]
   const versionSegments = version
-    ? await client.query<{ operation_id: string; order_id: string; slot_id: string; start_at: Date; end_at: Date }>(
-        `SELECT ps.operation_id, i.work_order_id AS order_id, ps.slot_id, ps.start_at, ps.end_at
+    ? await client.query<{ operation_id: string; order_id: string; slot_id: string; start_at: Date; end_at: Date; phases: PhaseSeconds | null }>(
+        `SELECT ps.operation_id, i.work_order_id AS order_id, ps.slot_id, ps.start_at, ps.end_at, ps.phases
          FROM plan_segment ps JOIN operation_identity i ON i.id = ps.operation_id
          WHERE ps.version_id = $1 AND ps.start_at < $3 AND ps.end_at > $2
          ORDER BY ps.operation_id, ps.start_at, ps.slot_id`,
         [version.id, new Date(referenceMs), new Date(finMs)],
       )
-    : { rows: [] as { operation_id: string; order_id: string; slot_id: string; start_at: Date; end_at: Date }[] }
-  const activeResult = await client.query<{ operation_id: string; order_id: string; slot_id: string; start_at: Date; end_at: Date }>(
-    `SELECT psa.operation_id, i.work_order_id AS order_id, psa.slot_id, psa.start_at, psa.end_at
+    : { rows: [] as { operation_id: string; order_id: string; slot_id: string; start_at: Date; end_at: Date; phases: PhaseSeconds | null }[] }
+  const activeResult = await client.query<{ operation_id: string; order_id: string; slot_id: string; start_at: Date; end_at: Date; phases: PhaseSeconds | null }>(
+    `SELECT psa.operation_id, i.work_order_id AS order_id, psa.slot_id, psa.start_at, psa.end_at, psa.phases
      FROM plan_segment_active psa JOIN operation_identity i ON i.id = psa.operation_id
      WHERE psa.section_id = $1 AND psa.start_at < $3 AND psa.end_at > $2
      ORDER BY psa.operation_id, psa.start_at, psa.slot_id`,
@@ -550,13 +642,14 @@ async function lirePlan(
      ORDER BY l.id`,
     [sectionId, new Date(referenceMs), new Date(finMs)],
   )
-  const mapSegment = (row: { operation_id: string; order_id: string | null; slot_id: string; start_at: Date; end_at: Date }) => ({
+  const mapSegment = (row: { operation_id: string; order_id: string | null; slot_id: string; start_at: Date; end_at: Date; phases: PhaseSeconds | null }) => ({
     operationId: row.operation_id,
     orderId: row.order_id ?? undefined,
     sectionId,
     slotId: row.slot_id,
     startAt: iso(row.start_at),
     endAt: iso(row.end_at),
+    phases: row.phases ?? undefined,
   })
   return {
     sourceRevision: { planVersion: version?.version ?? 0, planVersionId: version?.id ?? null },
@@ -595,6 +688,7 @@ async function lireExternalCommitments(
     resource_id: string
     start_at: Date
     end_at: Date
+    phases: PhaseSeconds | null
     pool_ids: string[]
     setup_key: string | null
     setup_seconds: string
@@ -606,7 +700,7 @@ async function lireExternalCommitments(
     workforce: unknown
   }>(
     `SELECT sec.id AS section_id, i.id AS operation_id, i.work_order_id AS order_id,
-            psa.slot_id, sl.resource_id, psa.start_at, psa.end_at,
+            psa.slot_id, sl.resource_id, psa.start_at, psa.end_at, psa.phases,
             o.setup_key, o.setup_seconds::text, o.interruptible, o.pause_rule,
             COALESCE(os.state, 'PENDING') AS operation_state, w.created_at,
             ARRAY(SELECT wos.slot_id FROM work_order_operation_slot wos WHERE wos.operation_id = i.id ORDER BY wos.slot_id) AS eligible_slot_ids,
@@ -659,6 +753,7 @@ async function lireExternalCommitments(
       endAt: iso(row.end_at),
       durationSeconds,
       workforceNeeds: workforce.filter(besoin => row.pool_ids.includes(besoin.poolId)),
+      phases: row.phases ?? undefined,
       setupKey: row.setup_key ?? undefined,
       setupSeconds: numero(row.setup_seconds),
       interruptible: row.interruptible,
@@ -866,7 +961,7 @@ export async function construirePhotographieDansTransaction(
   const { calendars, windows } = await lireCalendriers(client, section, resources, referenceMs, construction.horizonSeconds)
   const hypotheses = canonicalHypotheses(construction)
   validerHypotheses(construction, hypotheses, orderRows, resources, referenceMs)
-  const pools = await lirePools(client, construction.sectionId, referenceMs, construction.horizonSeconds)
+  const pools = await lirePools(client, section, calendars, referenceMs, construction.horizonSeconds)
   const plan = await lirePlan(client, construction.sectionId, referenceMs, construction.horizonSeconds)
   const externalCommitmentsInitial = await lireExternalCommitments(client, construction.sectionId, referenceMs, construction.horizonSeconds)
   const refs = await lireExternalRefs(client, orderIds)
@@ -1367,6 +1462,7 @@ export function contexteDomainDepuisPhotographie(input: SimulationInput): Contex
       slotIds: operation.eligibleSlotIds,
       setupKey: operation.setupKey,
       setupSeconds: operation.phaseDurations.setup,
+      phaseDurations: { ...operation.phaseDurations, unallocated: 0 },
       workforce: operation.workforceNeeds.map(besoin => ({ poolId: besoin.poolId, count: besoin.run })),
       workforcePhases: operation.workforceNeeds,
       pauseRule: operation.pauseRule,
@@ -1375,6 +1471,7 @@ export function contexteDomainDepuisPhotographie(input: SimulationInput): Contex
         slotId: startedSegment.slotId,
         start: relatifPhoto(startedSegment.startAt),
         end: relatifPhoto(startedSegment.endAt),
+        phases: startedSegment.phases,
       } : undefined,
       locked: lock ? {
         slotId: lock.slotId,
@@ -1401,6 +1498,7 @@ export function contexteDomainDepuisPhotographie(input: SimulationInput): Contex
     slotId: segment.slotId,
     start: relatifPhoto(segment.startAt),
     end: relatifPhoto(segment.endAt),
+    phases: segment.phases,
   }))
   const externalOperationIds = new Set<string>()
   for (const commitment of input.externalCommitments ?? []) {
@@ -1426,6 +1524,15 @@ export function contexteDomainDepuisPhotographie(input: SimulationInput): Contex
       operations.set(commitment.operationId, operation)
     }
     operation.durationSeconds += commitment.durationSeconds!
+    if (commitment.phases) {
+      const totals = operation.phaseDurations ?? { setup: 0, startup: 0, run: 0, unallocated: 0 }
+      operation.phaseDurations = {
+        setup: totals.setup + commitment.phases.setup,
+        startup: totals.startup + commitment.phases.startup,
+        run: totals.run + commitment.phases.run,
+        unallocated: totals.unallocated + commitment.phases.unallocated,
+      }
+    }
     if (commitment.slotId && !slots.has(commitment.slotId)) {
       slots.set(commitment.slotId, {
         id: commitment.slotId,
@@ -1437,6 +1544,7 @@ export function contexteDomainDepuisPhotographie(input: SimulationInput): Contex
       slotId: commitment.slotId!,
       start: relatifPhoto(commitment.startAt),
       end: relatifPhoto(commitment.endAt),
+      phases: commitment.phases,
     })
   }
 
@@ -1483,9 +1591,30 @@ export function assurerResultatSimulationEngageable(payload: unknown): void {
   ) {
     throw new ErreurCommandePlanning(
       'CONFLICT',
-      'résultat industriel incomplet ou non vérifié : engagement interdit tant que MES-022 à MES-024 ne sont pas intégrés',
+      'résultat industriel incomplet ou non vérifié : engagement interdit tant que MES-023 et MES-024 ne sont pas intégrés',
     )
   }
+}
+
+function phasesDeResultat(value: unknown, duration: number, index: number): PhaseSeconds {
+  if (!value || typeof value !== 'object') {
+    throw new ErreurCommandePlanning('CONFLICT', `phases absentes pour le segment industriel ${index}`)
+  }
+  const candidate = value as Record<string, unknown>
+  const phases = {
+    setup: candidate.setup,
+    startup: candidate.startup,
+    run: candidate.run,
+    unallocated: candidate.unallocated,
+  }
+  if (Object.values(phases).some(duration => typeof duration !== 'number' || !Number.isSafeInteger(duration) || duration < 0)) {
+    throw new ErreurCommandePlanning('CONFLICT', `phases invalides pour le segment industriel ${index}`)
+  }
+  const total = (phases.setup as number) + (phases.startup as number) + (phases.run as number) + (phases.unallocated as number)
+  if (total !== duration) {
+    throw new ErreurCommandePlanning('CONFLICT', `somme des phases incohérente pour le segment industriel ${index}`)
+  }
+  return phases as PhaseSeconds
 }
 
 export function segmentsDeResultatIndustriel(input: SimulationInput, payload: unknown): SegmentEntree[] {
@@ -1529,6 +1658,7 @@ export function segmentsDeResultatIndustriel(input: SimulationInput, payload: un
     if (typeof state.durationSeconds !== 'number' || !Number.isSafeInteger(state.durationSeconds) || state.durationSeconds <= 0) {
       throw new ErreurCommandePlanning('CONFLICT', `durée d’état invalide pour ${operation.id}`)
     }
+    const phases = phasesDeResultat(segment.phases, segment.end - segment.start, index)
     segments.push({
       index,
       fixed: segment.fixed,
@@ -1537,6 +1667,7 @@ export function segmentsDeResultatIndustriel(input: SimulationInput, payload: un
       slotId: segment.slotId,
       startAt: new Date(referenceMs + segment.start * 1000),
       endAt: new Date(referenceMs + segment.end * 1000),
+      phases,
     })
   }
   for (const [operationId, state] of states) {
@@ -1559,7 +1690,7 @@ export function segmentsDeResultatIndustriel(input: SimulationInput, payload: un
       throw new ErreurCommandePlanning('CONFLICT', `durée des segments incohérente pour ${operationId}`)
     }
   }
-  return segments.map(({ operationId, slotId, startAt, endAt }) => ({ operationId, slotId, startAt, endAt }))
+  return segments.map(({ operationId, slotId, startAt, endAt, phases }) => ({ operationId, slotId, startAt, endAt, phases }))
 }
 
 export async function lireSegmentsResultatSimulationDansTransaction(
