@@ -133,4 +133,25 @@ describe('SEL-01 · recomposition pour une sélection d’OF entiers', () => {
     expect(r.ok).toBe(false)
     expect(r.violations.some(v => v.code === 'PREDECESSOR_NOT_SCHEDULABLE')).toBe(true)
   })
+
+  it('conserve les segments hors horizon des OF écartés tout en signalant la violation préexistante', () => {
+    const opA = op({ id: 'opA', orderId: 'OF-A' })
+    const opC = op({ id: 'opC', orderId: 'OF-C' })
+    const ctx = contexte({
+      horizonSeconds: 2 * H,
+      operations: [opA, opC],
+      slots: [{ id: 'S1', windows: [{ start: 0, end: 2 * H }] }],
+    })
+    const horsHorizon = seg('opC', 3 * H, 4 * H)
+    const r = recomposerPlanSelection(
+      ctx,
+      [seg('opA', 0, H), horsHorizon],
+      [seg('opA', H, 2 * H)],
+      ['OF-A'],
+    )
+    expect(r.ok).toBe(false)
+    expect(r.violations.some(violation => violation.code === 'OUTSIDE_HORIZON' && violation.operationId === 'opC')).toBe(true)
+    expect(r.segments).toContainEqual(horsHorizon)
+    expect(r.segments.filter(segment => segment.operationId === 'opC')).toEqual([horsHorizon])
+  })
 })

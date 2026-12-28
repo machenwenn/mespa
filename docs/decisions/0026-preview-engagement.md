@@ -71,6 +71,10 @@ du refus est écrite hors de la transaction annulée.
 Le code applicatif ajouté est isolé dans `engagement.ts` et la fonction domaine
 `recomposerPlanSelection` ; leur retrait ne touche pas l'existant.
 
+## Mise à jour MES-025
+
+L'[ADR 0039](0039-engagement-resultat-persiste.md) remplace la confiance dans les segments et le résumé de l’appelant par la relecture du résultat vérifié et la reconstruction de la photographie vivante dans la transaction. Le jeton lie désormais l’acteur, le résultat exact, le profil, les empreintes, le résumé et une expiration. `If-Match` est obligatoire ; 412 est réservé à la version HTTP et 409 aux révisions métier. La migration additive 0012 conserve les anciens jetons en lecture seule non engageable.
+
 ## Condition de révision
 
 Réviser si le besoin d'application multi-sections ou de sélection intra-OF

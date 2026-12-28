@@ -30,28 +30,12 @@ import {
 import type { Pool, PoolClient } from 'pg'
 
 import { enTransaction } from './db.js'
+import { ErreurCommandePlanning } from './erreurs.js'
 import { diagnosticsOperationsNonEngageables } from './of.js'
+import { verrouillerPerimetreSections } from './verrous.js'
 
-/** Codes stables alignés sur les codes d'erreur du contrat (packages/contracts). */
-export type CodeErreurCommande =
-  | 'NOT_FOUND'
-  | 'FORBIDDEN'
-  | 'VERSION_STALE'
-  | 'IDEMPOTENCY_CONFLICT'
-  | 'CONFLICT'
-  | 'INVALID_CONTENT'
-
-export class ErreurCommandePlanning extends Error {
-  readonly code: CodeErreurCommande
-  readonly violations: Violation[]
-
-  constructor(code: CodeErreurCommande, message: string, violations: Violation[] = []) {
-    super(message)
-    this.name = 'ErreurCommandePlanning'
-    this.code = code
-    this.violations = violations
-  }
-}
+export { ErreurCommandePlanning } from './erreurs.js'
+export type { CodeErreurCommande } from './erreurs.js'
 
 /** Segment échangé avec l'appelant : instants ISO 8601 avec décalage explicite. */
 export interface SegmentCommande {
@@ -187,13 +171,8 @@ export async function controlerDroit(client: PoolClient, acteurId: string, permi
  * (REQ-GANTT-005), y compris les changements de calendrier et de personnel.
  */
 export async function verrouillerSection(client: PoolClient, sectionId: string): Promise<{ id: string; version: number } | null> {
-  const section = await client.query('SELECT id FROM section WHERE id = $1 FOR UPDATE', [sectionId])
-  if (!section.rows[0]) throw new ErreurCommandePlanning('NOT_FOUND', `section ${sectionId} introuvable`)
-  const r = await client.query<{ id: string; version: number }>(
-    'SELECT id, version FROM plan_version WHERE section_id = $1 ORDER BY version DESC LIMIT 1 FOR UPDATE',
-    [sectionId],
-  )
-  return r.rows[0] ?? null
+  const versions = await verrouillerPerimetreSections(client, [sectionId])
+  return versions.get(sectionId) ?? null
 }
 
 /** Reçu d'idempotence : rejeu identique restitué, même clé avec contenu différent refusée. */
@@ -845,6 +824,18 @@ export async function retirerVerrou(pool: Pool, c: CommandeRetraitVerrou): Promi
     const rejeu = await verifierRecu(client, c.acteurId, c.cleIdempotence, 'plan.lock.remove', contenu)
     if (rejeu) return rejeu as { verrouId: string; sectionId: string }
 
+    const initial = await client.query<{ section_id: string }>(
+      'SELECT section_id FROM manual_lock WHERE id = $1',
+      [c.verrouId],
+    )
+    const sectionId = initial.rows[0]?.section_id
+    if (!sectionId) throw new ErreurCommandePlanning('NOT_FOUND', `verrou ${c.verrouId} introuvable`)
+    await controlerDroit(client, c.acteurId, 'planning.lock', sectionId)
+    const courante = await verrouillerSection(client, sectionId)
+    if (!courante) throw new ErreurCommandePlanning('NOT_FOUND', 'aucun plan engagé sur cette section')
+    const rejeuApresVerrou = await verifierRecu(client, c.acteurId, c.cleIdempotence, 'plan.lock.remove', contenu)
+    if (rejeuApresVerrou) return rejeuApresVerrou as { verrouId: string; sectionId: string }
+
     const r = await client.query<{
       id: string
       section_id: string
@@ -889,10 +880,6 @@ export async function retirerVerrou(pool: Pool, c: CommandeRetraitVerrou): Promi
       'UPDATE manual_lock SET removed_at = now(), removed_by = $2, removal_motive = $3 WHERE id = $1',
       [c.verrouId, c.acteurId, c.motif],
     )
-    const versionCourante = await client.query<{ version: number }>(
-      'SELECT version FROM plan_version WHERE section_id = $1 ORDER BY version DESC LIMIT 1',
-      [ligne.section_id],
-    )
     await appendAudit(client, {
       actorId: c.acteurId,
       action: 'lock.removed',
@@ -906,7 +893,7 @@ export async function retirerVerrou(pool: Pool, c: CommandeRetraitVerrou): Promi
     })
     await appendOutbox(client, ligne.section_id, 'lock.changed', {
       schemaVersion: 1,
-      planVersion: versionCourante.rows[0]?.version ?? ligne.version,
+      planVersion: courante.version,
       scope: 'section',
       operationId: ligne.operation_id,
       lockId: c.verrouId,

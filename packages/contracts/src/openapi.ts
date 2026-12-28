@@ -112,22 +112,26 @@ export function buildOpenApi(): OpenApiDocument {
           summary: 'Recomposer le plan pour les OF sélectionnés',
           security,
           requestBody: jsonRef('SimulationPreview'),
-          responses: { 200: { description: 'Résumé et jeton liés aux versions' }, ...problemResponses('401', '403', '409', '422') },
+          responses: { 200: { description: 'Diff, indicateurs et jeton liés au résultat exact', ...jsonRef('SimulationPreviewResponse') }, ...problemResponses('401', '403', '404', '409', '422') },
         },
       },
       '/api/v1/simulations/{id}/apply': {
         post: {
           summary: 'Confirmer exactement la sélection prévisualisée',
           security,
+          parameters: [
+            { name: 'If-Match', in: 'header', required: true, schema: { type: 'string' } },
+            { name: 'Idempotency-Key', in: 'header', required: true, schema: { type: 'string', format: 'uuid' } },
+          ],
           requestBody: jsonRef('SimulationApply'),
-          responses: { 200: { description: 'Application confirmée' }, ...problemResponses('401', '403', '409', '412', '422') },
+          responses: { 200: { description: 'Application confirmée et reçu idempotent', ...jsonRef('SimulationApplyResponse') }, ...problemResponses('401', '403', '404', '409', '412', '422', '428') },
         },
       },
       '/api/v1/simulations/{id}/discard': {
         post: {
           summary: 'Abandonner une simulation (audit)',
           security,
-          responses: { 204: { description: 'Simulation abandonnée' }, ...problemResponses('401', '403', '404') },
+          responses: { 200: { description: 'Simulation abandonnée, jetons invalidés et audit' }, ...problemResponses('401', '403', '404', '409') },
         },
       },
       '/api/v1/sections/{id}/profiles': {
@@ -164,7 +168,19 @@ export function buildOpenApi(): OpenApiDocument {
           summary: 'Créer une proposition de restauration soumise à validation',
           security,
           requestBody: jsonRef('RestorePreview'),
-          responses: { 202: { description: 'Proposition créée' }, ...problemResponses('401', '403', '404', '409', '422') },
+          responses: { 202: { description: 'Proposition créée', ...jsonRef('RestorePreviewResponse') }, ...problemResponses('401', '403', '404', '409', '422') },
+        },
+      },
+      '/api/v1/versions/{id}/restore': {
+        post: {
+          summary: 'Confirmer une restauration prévisualisée ; ancienne commande directe dépréciée',
+          security,
+          parameters: [
+            { name: 'If-Match', in: 'header', required: true, schema: { type: 'string' } },
+            { name: 'Idempotency-Key', in: 'header', required: true, schema: { type: 'string', format: 'uuid' } },
+          ],
+          requestBody: jsonRef('RestoreApply'),
+          responses: { 200: { description: 'Nouvelle version restaurée', ...jsonRef('RestoreApplyResponse') }, ...problemResponses('401', '403', '404', '409', '412', '422', '428') },
         },
       },
       '/api/v1/sections/{id}/events': {
@@ -358,8 +374,37 @@ export function buildOpenApi(): OpenApiDocument {
             workOrderIds: { type: 'array', minItems: 1, uniqueItems: true, items: { type: 'string', format: 'uuid' } },
           },
         },
-        SimulationApply: { type: 'object' },
-        RestorePreview: { type: 'object' },
+        SimulationApply: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['schemaVersion', 'workOrderIds', 'previewToken', 'reason'],
+          properties: {
+            schemaVersion: { const: 1 },
+            workOrderIds: { type: 'array', minItems: 1, maxItems: 1000, uniqueItems: true, items: { type: 'string', format: 'uuid' } },
+            previewToken: { type: 'string', minLength: 1 },
+            reason: { type: 'string', minLength: 1 },
+          },
+        },
+        RestorePreview: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['schemaVersion', 'reason'],
+          properties: { schemaVersion: { const: 1 }, reason: { type: 'string', minLength: 1, maxLength: 1000 } },
+        },
+        RestoreApply: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['schemaVersion', 'previewToken', 'reason'],
+          properties: {
+            schemaVersion: { const: 1 },
+            previewToken: { type: 'string', minLength: 1 },
+            reason: { type: 'string', minLength: 1, maxLength: 1000 },
+          },
+        },
+        SimulationPreviewResponse: { type: 'object' },
+        SimulationApplyResponse: { type: 'object' },
+        RestorePreviewResponse: { type: 'object' },
+        RestoreApplyResponse: { type: 'object' },
         SimulationAccepted: {
           type: 'object',
           additionalProperties: false,

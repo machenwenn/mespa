@@ -10,6 +10,7 @@ import type { Pool, PoolClient } from 'pg'
 
 import { enTransaction } from './db.js'
 import { ErreurGamme, lireDefinitionGamme } from './gammes.js'
+import { verrouillerPerimetreSections } from './verrous.js'
 
 export interface OFCreé {
   id: string
@@ -74,6 +75,9 @@ export async function libererOF(
   options: { at?: Date } = {},
 ): Promise<ResultatLiberationOF> {
   return enTransaction(pool, async client => {
+    const section = await client.query<{ section_id: string }>('SELECT section_id FROM work_order WHERE id = $1', [ofId])
+    if (!section.rows[0]) throw new ErreurGamme(`OF ${ofId} introuvable`, [{ code: 'REFERENCE_UNKNOWN', detail: 'OF absent' }])
+    await verrouillerPerimetreSections(client, [section.rows[0].section_id])
     const result = await client.query<{
       state: string
       quantity: string
@@ -289,6 +293,9 @@ export async function libererOF(
 
 export async function transitionOF(pool: Pool, ofId: string, vers: EtatOF): Promise<void> {
   await enTransaction(pool, async client => {
+    const section = await client.query<{ section_id: string }>('SELECT section_id FROM work_order WHERE id = $1', [ofId])
+    if (!section.rows[0]) throw new Error(`OF ${ofId} introuvable`)
+    await verrouillerPerimetreSections(client, [section.rows[0].section_id])
     const result = await client.query<{ state: string }>('SELECT state FROM work_order WHERE id = $1 FOR UPDATE', [ofId])
     const courant = result.rows[0]
     if (!courant) throw new Error(`OF ${ofId} introuvable`)
@@ -315,11 +322,16 @@ export async function saisirAvancement(
     !saisie.motive.trim()) {
     throw new ErreurGamme('avancement invalide')
   }
-  await pool.query(
-    `INSERT INTO work_order_progress (work_order_id, quantity_conforme, reste_a_faire, at, motive)
-     VALUES ($1, $2, $3, $4, $5)`,
-    [ofId, saisie.quantityConforme, saisie.resteAFaire ?? null, saisie.at, saisie.motive],
-  )
+  await enTransaction(pool, async client => {
+    const section = await client.query<{ section_id: string }>('SELECT section_id FROM work_order WHERE id = $1', [ofId])
+    if (!section.rows[0]) throw new ErreurGamme(`OF ${ofId} introuvable`)
+    await verrouillerPerimetreSections(client, [section.rows[0].section_id])
+    await client.query(
+      `INSERT INTO work_order_progress (work_order_id, quantity_conforme, reste_a_faire, at, motive)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [ofId, saisie.quantityConforme, saisie.resteAFaire ?? null, saisie.at, saisie.motive],
+    )
+  })
 }
 
 export async function saisirAvancementOperation(
@@ -344,6 +356,12 @@ export async function saisirAvancementOperation(
     throw new ErreurGamme('avancement invalide')
   }
   await enTransaction(pool, async client => {
+    const section = await client.query<{ section_id: string }>(
+      'SELECT section_id FROM operation_identity WHERE id = $1 AND kind = $2',
+      [operationId, 'STANDARD'],
+    )
+    if (!section.rows[0]) throw new ErreurGamme(`opération ${operationId} introuvable ou historique incomplet`)
+    await verrouillerPerimetreSections(client, [section.rows[0].section_id])
     const operation = await client.query<{ work_order_id: string }>(
       'SELECT work_order_id FROM operation_identity WHERE id = $1 AND kind = $2 FOR UPDATE',
       [operationId, 'STANDARD'],

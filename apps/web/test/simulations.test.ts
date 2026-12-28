@@ -367,6 +367,7 @@ avecBase('VER-02 · preuve HTTP et refus sans mutation', () => {
           'content-type': 'application/json',
           'x-mespa-user': monde.userId,
           'idempotency-key': crypto.randomUUID(),
+          'if-match': '"plan-1"',
         },
         body: JSON.stringify({
           schemaVersion: 1,

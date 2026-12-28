@@ -39,6 +39,10 @@ L'empreinte métier exclut les hypothèses, la corrélation et les identifiants 
 
 `AllocatedPhaseSeconds` conserve `setup`, `startup`, `run` et `unallocated` sur les segments d'entrée, de sortie et d'historique. Les valider et les empreintes refusent les groupes dupliqués, capacités invalides et chevauchements ambigus. `WorkforceGroupExplanation` expose les pics et intervalles de demande, occupation engagée, disponibilité et déficit. Les champs sont additifs à la lecture ; une exécution avec besoins humains exige les phases nécessaires, sans valeur de substitution. Les limites d'engagement sont précisées dans l'[ADR 0036](../../docs/decisions/0036-personnel-phases.md).
 
+## Engagement et restauration (MES-025)
+
+`SimulationPreviewResponse` expose la version attendue, l’expiration, les différences, les indicateurs et les effets de voisinage. `SimulationApplyResponse` expose les OF appliqués, le reliquat et le caractère idempotent du reçu. `RestorePreview` et `RestoreApply` séparent la proposition de restauration de sa confirmation. Les schémas refusent les propriétés inconnues ; `If-Match` et `Idempotency-Key` sont documentés dans OpenAPI avec les statuts 409, 412, 422 et 428.
+
 ## Commandes
 
 ```sh

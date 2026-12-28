@@ -111,7 +111,13 @@ export const SimulationApply = z.strictObject({
 
 export const RestorePreview = z.strictObject({
   schemaVersion: SchemaVersion,
-  reason: z.string().min(1),
+  reason: z.string().trim().min(1).max(1000),
+})
+
+export const RestoreApply = z.strictObject({
+  schemaVersion: SchemaVersion,
+  previewToken: z.string().min(1),
+  reason: z.string().trim().min(1).max(1000),
 })
 
 export const PublishProfile = z.strictObject({
@@ -207,19 +213,101 @@ export const SimulationView = SimulationOutput.extend({
   cycle: z.enum(SIMULATION_CYCLES),
 })
 
+export const SegmentView = z.strictObject({
+  operationId: Uuid,
+  slotId: Uuid,
+  startAt: IsoTimestamp,
+  endAt: IsoTimestamp,
+  phases: AllocatedPhaseSeconds.optional(),
+})
+
+export const DifferenceOperationView = z.strictObject({
+  operationId: Uuid,
+  orderId: Uuid,
+  before: z.array(SegmentView),
+  after: z.array(SegmentView),
+})
+
+export const IndicateursComparisonView = z.strictObject({
+  ofIncomplets: z.int().nonnegative(),
+  retardCumuleSeconds: z.int().nonnegative(),
+  retardMaxSeconds: z.int().nonnegative(),
+  ofUrgentsEnRetard: z.int().nonnegative(),
+  operationsDeplacees: z.int().nonnegative(),
+  decalageAbsoluSeconds: z.int().nonnegative(),
+  chargeParSlot: z.record(z.string(), z.int().nonnegative()),
+  picEffectifParGroupe: z.record(z.string(), z.int().nonnegative()),
+})
+
+export const SimulationPreviewResponse = z.strictObject({
+  schemaVersion: SchemaVersion,
+  previewToken: z.string().min(1),
+  workOrderIds: z.array(Uuid).min(1),
+  planVersion: z.int().nonnegative(),
+  expectedVersion: z.int().nonnegative(),
+  expiresAt: IsoTimestamp,
+  modifications: z.int().nonnegative(),
+  differences: z.array(DifferenceOperationView),
+  exclusions: z.array(z.strictObject({ workOrderId: Uuid, reason: z.string().min(1) })),
+  segments: z.array(SegmentView),
+  indicators: z.strictObject({
+    before: IndicateursComparisonView,
+    after: IndicateursComparisonView,
+    delta: z.strictObject({
+      ofIncomplets: z.int(),
+      retardCumuleSeconds: z.int(),
+      retardMaxSeconds: z.int(),
+      ofUrgentsEnRetard: z.int(),
+      operationsDeplacees: z.int(),
+      decalageAbsoluSeconds: z.int(),
+    }),
+  }),
+  neighborEffects: z.array(z.strictObject({
+    kind: z.enum(['CAPACITY', 'PREDECESSOR', 'WORKFORCE', 'SETUP']),
+    operationId: Uuid,
+    orderId: Uuid,
+    slotId: Uuid.optional(),
+    poolId: Uuid.optional(),
+    detail: z.string().min(1),
+  })),
+  correlationId: CorrelationId,
+})
+
+export const SimulationApplyResponse = z.strictObject({
+  schemaVersion: SchemaVersion,
+  planVersion: z.int().nonnegative(),
+  appliedWorkOrderIds: z.array(Uuid),
+  remainingWorkOrderIds: z.array(Uuid),
+  variantRequired: z.boolean(),
+  correlationId: CorrelationId,
+  rejoue: z.boolean(),
+})
+
+export const RestorePreviewResponse = z.strictObject({
+  schemaVersion: SchemaVersion,
+  previewToken: z.string().min(1),
+  targetVersion: z.int().nonnegative(),
+  expectedVersion: z.int().nonnegative(),
+  expiresAt: IsoTimestamp,
+  modifications: z.int().nonnegative(),
+  differences: z.array(DifferenceOperationView),
+  segments: z.array(SegmentView),
+  correlationId: CorrelationId,
+})
+
+export const RestoreApplyResponse = z.strictObject({
+  schemaVersion: SchemaVersion,
+  planVersion: z.int().nonnegative(),
+  restoredFromVersion: z.int().nonnegative(),
+  correlationId: CorrelationId,
+  rejoue: z.boolean(),
+})
+
 /** Réponse d'une commande de déplacement : nouvelle version, segments et corrélation. */
 export const MoveResult = z.strictObject({
   schemaVersion: SchemaVersion,
   planVersion: z.int().nonnegative(),
-  segments: z.array(
-    z.strictObject({
-      operationId: Uuid,
-      slotId: Uuid,
-      startAt: IsoTimestamp,
-      endAt: IsoTimestamp,
-      phases: AllocatedPhaseSeconds.optional(),
-    }),
-  ),
+  segments: z.array(SegmentView),
   correlationId: CorrelationId,
 })
 
@@ -313,6 +401,10 @@ export type ProfileListResponse = z.infer<typeof ProfileListResponse>
 export type PublishProfileResponse = z.infer<typeof PublishProfileResponse>
 export type ProfilePreviewResponse = z.infer<typeof ProfilePreviewResponse>
 export type SimulationApply = z.infer<typeof SimulationApply>
+export type SimulationPreviewResponse = z.infer<typeof SimulationPreviewResponse>
+export type SimulationApplyResponse = z.infer<typeof SimulationApplyResponse>
+export type RestorePreviewResponse = z.infer<typeof RestorePreviewResponse>
+export type RestoreApplyResponse = z.infer<typeof RestoreApplyResponse>
 export type SimulationAccepted = z.infer<typeof SimulationAccepted>
 export type PlanProjection = z.infer<typeof PlanProjection>
 export type PlanOperationProjection = z.infer<typeof PlanOperationProjection>

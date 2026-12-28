@@ -60,6 +60,10 @@ Supprimer `packages/domain/src/indicateurs.ts`, les routes
 `apps/web/app/api/v1/simulations/` et `apps/web/app/api/v1/versions/`, et la
 route `compare`. Aucune migration.
 
+## Mise à jour MES-025
+
+La restauration directe décrite initialement est dépréciée. L'[ADR 0039](0039-engagement-resultat-persiste.md) impose `POST /versions/{id}/restore-preview`, puis une confirmation de `POST /versions/{id}/restore` avec jeton, motif, `If-Match` et `Idempotency-Key`. La cible et les contraintes vivantes sont relues sous les mêmes verrous que l’engagement ; seule une nouvelle version est écrite. Une ancienne commande sans jeton produit 428 sans mutation et porte `Deprecation: true`.
+
 ## Condition de révision
 
 Réviser quand les indicateurs devront inclure le coût des changements de série

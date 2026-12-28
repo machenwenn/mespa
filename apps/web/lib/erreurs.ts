@@ -10,7 +10,9 @@ import { ErreurCommandePlanning, ErreurGamme } from '@mespa/persistence'
 const TITRES: Record<string, string> = {
   NOT_FOUND: 'Ressource introuvable',
   FORBIDDEN: 'Droit refusé',
-  VERSION_STALE: 'Version périmée',
+  VERSION_STALE: 'Version HTTP périmée',
+  REVISION_STALE: 'Révision métier périmée',
+  PREVIEW_EXPIRED: 'Prévisualisation expirée',
   IDEMPOTENCY_CONFLICT: "Conflit d'idempotence",
   CONFLICT: 'Conflit métier',
   INVALID_CONTENT: 'Contenu invalide',
@@ -23,6 +25,8 @@ const STATUTS: Record<string, number> = {
   NOT_FOUND: 404,
   FORBIDDEN: 403,
   VERSION_STALE: 412,
+  REVISION_STALE: 409,
+  PREVIEW_EXPIRED: 409,
   IDEMPOTENCY_CONFLICT: 409,
   CONFLICT: 409,
   INVALID_CONTENT: 422,
@@ -59,7 +63,9 @@ export function problemDetail(
 export function erreurVersProblem(erreur: unknown, correlationId: string): NextResponse {
   if (erreur instanceof ErreurCommandePlanning) {
     return problemDetail(erreur.code, erreur.message, correlationId, {
+      ...erreur.details,
       violations: erreur.violations,
+      ...(erreur.recoveryAction ? { recoveryAction: erreur.recoveryAction } : {}),
     })
   }
   if (erreur instanceof ErreurGamme) {
