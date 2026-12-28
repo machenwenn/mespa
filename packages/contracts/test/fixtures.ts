@@ -53,6 +53,8 @@ export function exempleSimulationInput(): SimulationInput {
         eligibleSlotIds: ['77777777-7777-4777-8777-777777777777'],
         workforceNeeds: [{ poolId: '88888888-8888-4888-8888-888888888888', setup: 1, startup: 0, run: 0 }],
         started: false,
+        predecessors: [],
+        minDelaySeconds: 0,
       },
     ],
     resources: [

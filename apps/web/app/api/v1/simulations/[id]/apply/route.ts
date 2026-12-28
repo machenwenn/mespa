@@ -1,11 +1,8 @@
-// POST /api/v1/simulations/{id}/apply — engage la sélection prévisualisée (MES-015).
-// Droit minimal : aps.apply. Transaction unique (REQ-GANTT-005).
-
+import { IdempotencyKey, SimulationApply } from '@mespa/contracts'
 import { appliquerSimulation, enTransaction, lireSimulation } from '@mespa/persistence'
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 
-import { construireContexteAvecPool } from '@/lib/contexte'
 import { getPool } from '@/lib/db'
 import { erreurVersProblem, problemDetail } from '@/lib/erreurs'
 import { lireSession } from '@/lib/session'
@@ -16,58 +13,44 @@ interface Params {
   params: Promise<{ id: string }>
 }
 
-const HORIZON_S = 30 * 24 * 3600
-
 export async function POST(req: NextRequest, { params }: Params): Promise<NextResponse> {
   const correlationId = crypto.randomUUID()
   const session = lireSession(req)
   if (!session) {
     return problemDetail('UNAUTHENTICATED', 'session absente ou expirée', correlationId)
   }
-
   const { id: simulationId } = await params
   const pool = getPool()
-
-  const cleIdempotence = req.headers.get('idempotency-key')
-  if (!cleIdempotence) {
-    return problemDetail('PRECONDITION_REQUIRED', 'en-tête Idempotency-Key requis', correlationId)
+  const cleIdempotence = IdempotencyKey.safeParse(req.headers.get('idempotency-key'))
+  if (!cleIdempotence.success) {
+    return problemDetail('PRECONDITION_REQUIRED', 'en-tête Idempotency-Key UUID requis', correlationId)
   }
-
   let corps: unknown
   try {
     corps = await req.json()
   } catch {
     return problemDetail('INVALID_CONTENT', 'corps JSON invalide', correlationId)
   }
-
-  const c = corps as Record<string, unknown>
-  if (!Array.isArray(c.workOrderIds) || typeof c.previewToken !== 'string' || typeof c.reason !== 'string') {
-    return problemDetail('INVALID_CONTENT', 'workOrderIds, previewToken et reason requis', correlationId)
+  const commande = SimulationApply.safeParse(corps)
+  if (!commande.success) {
+    return problemDetail('INVALID_CONTENT', 'contrat d’application de simulation invalide', correlationId)
   }
 
   try {
-    const simulation = await enTransaction(pool, client => lireSimulation(client, simulationId))
-    if (!simulation) {
-      return problemDetail('NOT_FOUND', `simulation ${simulationId} introuvable`, correlationId)
-    }
-
-    const origineUtcMs = Date.now()
-    const ctx = await construireContexteAvecPool(pool, simulation.sectionId, origineUtcMs, HORIZON_S)
-    if (!ctx) {
-      return problemDetail('NOT_FOUND', 'section introuvable', correlationId)
-    }
-
+    const simulation = await enTransaction(pool, async client => {
+      const simulation = await lireSimulation(client, simulationId)
+      if (!simulation) throw new Error('NOT_FOUND')
+      return simulation
+    })
     const resultat = await appliquerSimulation(pool, {
-      simulationId,
+      simulationId: simulation.id,
       acteurId: session.userId,
       correlationId,
-      cleIdempotence,
-      workOrderIds: c.workOrderIds as string[],
-      previewToken: c.previewToken,
-      motif: c.reason,
-      contexte: ctx.contexte,
+      cleIdempotence: cleIdempotence.data,
+      workOrderIds: commande.data.workOrderIds,
+      previewToken: commande.data.previewToken,
+      motif: commande.data.reason,
     })
-
     return NextResponse.json({
       schemaVersion: 1,
       planVersion: resultat.version,
@@ -76,6 +59,9 @@ export async function POST(req: NextRequest, { params }: Params): Promise<NextRe
       rejoue: resultat.rejoue,
     })
   } catch (erreur) {
+    if (erreur instanceof Error && erreur.message === 'NOT_FOUND') {
+      return problemDetail('NOT_FOUND', `simulation ${simulationId} introuvable`, correlationId)
+    }
     return erreurVersProblem(erreur, correlationId)
   }
 }

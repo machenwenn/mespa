@@ -8,10 +8,14 @@ export function creerPool(databaseUrl: string): Pool {
 }
 
 /** Exécute une fonction dans une transaction courte (commit/rollback automatique). */
-export async function enTransaction<T>(pool: Pool, fn: (client: PoolClient) => Promise<T>): Promise<T> {
+export async function enTransaction<T>(
+  pool: Pool,
+  fn: (client: PoolClient) => Promise<T>,
+  options: { isolationLevel?: 'REPEATABLE READ' | 'SERIALIZABLE' } = {},
+): Promise<T> {
   const client = await pool.connect()
   try {
-    await client.query('BEGIN')
+    await client.query(`BEGIN${options.isolationLevel ? ` ISOLATION LEVEL ${options.isolationLevel}` : ''}`)
     const resultat = await fn(client)
     await client.query('COMMIT')
     return resultat

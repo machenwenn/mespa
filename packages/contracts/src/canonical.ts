@@ -10,8 +10,8 @@ export function canonicalize(value: unknown): string {
   return serialize(value as JsonValue)
 }
 
-function serialize(value: JsonValue): string {
-  if (value === null) return 'null'
+function serialize(value: JsonValue | undefined): string {
+  if (value === null || value === undefined) return 'null'
   if (Array.isArray(value)) return '[' + value.map(serialize).join(',') + ']'
   switch (typeof value) {
     case 'string':
@@ -22,8 +22,8 @@ function serialize(value: JsonValue): string {
     case 'boolean':
       return value ? 'true' : 'false'
     case 'object': {
-      const keys = Object.keys(value).sort()
-      return '{' + keys.map(k => JSON.stringify(k) + ':' + serialize(value[k]!)).join(',') + '}'
+      const keys = Object.keys(value).sort().filter(key => value[key] !== undefined)
+      return '{' + keys.map(k => JSON.stringify(k) + ':' + serialize(value[k])).join(',') + '}'
     }
     default:
       throw new Error(`type non sérialisable dans une empreinte : ${typeof value}`)

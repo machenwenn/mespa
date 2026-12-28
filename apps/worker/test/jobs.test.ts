@@ -9,15 +9,23 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { Pool } from 'pg'
 
-import { fingerprint } from '@mespa/contracts'
+import {
+  empreinteMetierSimulation,
+  empreinteParametresSimulation,
+  empreinteStockageSimulation,
+  validerSimulationInputCourante,
+  type SimulationInput,
+} from '@mespa/contracts'
 import {
   acquerirBailJob,
   annulerJob,
+  creerJob,
   creerPool,
   creerSection,
-  creerSimulationAvecJob,
+  creerSimulation,
   creerSite,
   enTransaction,
+  enregistrerEntreeSimulation,
   lireJob,
   lireResultatSimulation,
   lireSimulation,
@@ -25,7 +33,7 @@ import {
   renouvelerBailJob,
 } from '@mespa/persistence'
 
-import { abandonnerSimulation, detecterChangementPertinent, soumettreSimulation, traiterProchainJob } from '../src/jobs.js'
+import { abandonnerSimulation, detecterChangementPertinent, traiterProchainJob } from '../src/jobs.js'
 
 const URL = process.env.DATABASE_URL
 const avecBase = describe.skipIf(!URL)
@@ -42,12 +50,7 @@ beforeEach(async () => {
   if (!URL) return
   // Isolation des tests : purge des jobs et simulations résiduels des exécutions précédentes.
   // Ordre respecting les clés étrangères (preview et applied_order référencent simulation).
-  await pool.query('DELETE FROM simulation_applied_order')
-  await pool.query('DELETE FROM simulation_preview')
-  await pool.query('DELETE FROM simulation_result')
-  await pool.query('DELETE FROM job')
-  await pool.query('DELETE FROM simulation')
-  await pool.query('DELETE FROM simulation_input')
+  await pool.query('TRUNCATE simulation_input CASCADE')
 })
 
 afterAll(async () => {
@@ -65,13 +68,22 @@ async function creerSectionTest(): Promise<string> {
 function entreeSimulation(sectionId: string, suffixe = '') {
   const ref = `2027-01-11T08:00:00+01:00`
   const workOrderId = crypto.randomUUID()
+  const slotId = crypto.randomUUID()
   return {
     schemaVersion: 1,
+    snapshotVersion: 2,
     inputId: crypto.randomUUID(),
     correlationId: crypto.randomUUID(),
     referenceDate: ref,
     timezone: 'Europe/Paris',
     horizonSeconds: 28_800,
+    sourceRevision: { planVersion: 0, planVersionId: null },
+    activeSegments: [],
+    externalCommitments: [],
+    externalBounds: [],
+    setupRules: [],
+    diagnostics: [],
+    scenarioDiff: { baseBusinessFingerprint: '0'.repeat(64), changes: [] },
     sections: [
       {
         id: sectionId,
@@ -79,6 +91,7 @@ function entreeSimulation(sectionId: string, suffixe = '') {
         profileId: crypto.randomUUID(),
         profileVersion: 1,
         priorities: [{ rank: 1, code: 'started', weight: 0 }],
+        zones: { frozenUntilSeconds: 0, limitedUntilSeconds: 0 },
       },
     ],
     workOrders: [
@@ -89,6 +102,11 @@ function entreeSimulation(sectionId: string, suffixe = '') {
         quantity: 10,
         unit: 'piece',
         createdAt: ref,
+        selected: true,
+        snapshotId: crypto.randomUUID(),
+        routingId: crypto.randomUUID(),
+        routingVersion: 1,
+        releasedAt: ref,
       },
     ],
     operations: [
@@ -103,9 +121,10 @@ function entreeSimulation(sectionId: string, suffixe = '') {
         efficiencyRatio: 1,
         interruptible: false,
         earliestStart: ref,
-        eligibleSlotIds: [crypto.randomUUID()],
+        eligibleSlotIds: [slotId],
         workforceNeeds: [],
         started: false,
+        predecessors: [],
         minDelaySeconds: 0,
       },
     ],
@@ -114,7 +133,11 @@ function entreeSimulation(sectionId: string, suffixe = '') {
         id: crypto.randomUUID(),
         sectionId,
         code: 'M-01',
-        slots: [{ id: crypto.randomUUID(), label: 'broche' }],
+        slots: [{
+          id: slotId,
+          label: 'broche',
+          windows: [{ from: ref, to: '2027-04-11T08:00:00+01:00' }],
+        }],
       },
     ],
     calendars: [],
@@ -132,6 +155,46 @@ function entreeSimulation(sectionId: string, suffixe = '') {
   }
 }
 
+async function creerSimulationFixture(
+  pool: Pool,
+  input: { sectionId: string; authorId?: string; payload: unknown; label?: string; parentSimulationId?: string; valider?: boolean },
+) {
+  const photographie = input.valider === false
+    ? input.payload as SimulationInput
+    : validerSimulationInputCourante(input.payload)
+  return enTransaction(pool, async client => {
+    const entree = await enregistrerEntreeSimulation(
+      client,
+      empreinteStockageSimulation(photographie),
+      photographie,
+      {
+        inputId: photographie.inputId,
+        snapshotVersion: 2,
+        businessFingerprint: empreinteMetierSimulation(photographie),
+        parametersFingerprint: empreinteParametresSimulation(photographie),
+        scenarioDiff: photographie.scenarioDiff,
+      },
+    )
+    const simulation = await creerSimulation(client, {
+      sectionId: input.sectionId,
+      authorId: input.authorId,
+      inputId: entree.id,
+      label: input.label,
+      parentSimulationId: input.parentSimulationId,
+    })
+    const job = await creerJob(client, simulation.id)
+    return { simulation, job, fingerprint: entree.fingerprint }
+  })
+}
+
+async function soumettreSimulation(
+  pool: Pool,
+  input: { sectionId: string; authorId?: string; payload: unknown; label?: string; parentSimulationId?: string; valider?: boolean },
+) {
+  const { simulation, job, fingerprint } = await creerSimulationFixture(pool, input)
+  return { simulationId: simulation.id, jobId: job.id, fingerprint }
+}
+
 // ---------------------------------------------------------------------------
 // JOB-01 · bail, reprise sur incident, fencing, annulation
 // ---------------------------------------------------------------------------
@@ -140,9 +203,8 @@ avecBase('JOB-01 · bail persistant, reprise et fencing', () => {
   it('acquiert un bail, le renouvelle et refuse une écriture tardive après reprise par un autre worker', async () => {
     const sectionId = await creerSectionTest()
     const entree = entreeSimulation(sectionId, 'A')
-    const { job } = await creerSimulationAvecJob(pool, {
+    const { job } = await creerSimulationFixture(pool, {
       sectionId,
-      fingerprint: fingerprint(entree),
       payload: entree,
     })
 
@@ -216,9 +278,8 @@ avecBase('JOB-01 · bail persistant, reprise et fencing', () => {
   it('annule un job RUNNING : le titulaire refuse ensuite toute écriture', async () => {
     const sectionId = await creerSectionTest()
     const entree = entreeSimulation(sectionId, 'B')
-    const { job } = await creerSimulationAvecJob(pool, {
+    const { job } = await creerSimulationFixture(pool, {
       sectionId,
-      fingerprint: fingerprint(entree),
       payload: entree,
     })
 
@@ -249,9 +310,8 @@ avecBase('JOB-01 · bail persistant, reprise et fencing', () => {
   it('ne conserve qu’un seul résultat même si deux workers tentative d’écrire', async () => {
     const sectionId = await creerSectionTest()
     const entree = entreeSimulation(sectionId, 'C')
-    const { job } = await creerSimulationAvecJob(pool, {
+    const { job } = await creerSimulationFixture(pool, {
       sectionId,
-      fingerprint: fingerprint(entree),
       payload: entree,
     })
 
@@ -295,7 +355,7 @@ avecBase('SIM-01 · deux brouillons, changement pertinent et abandon', () => {
       payload: entree,
       label: 'Brouillon S1',
     })
-    expect(fp).toBe(fingerprint(entree))
+    expect(fp).toBe(empreinteStockageSimulation(validerSimulationInputCourante(entree)))
 
     // Même empreinte : pas de changement.
     const inchangé = await detecterChangementPertinent(pool, simulationId, entree)
@@ -396,7 +456,7 @@ avecBase('CHG-02 · worker persistant et solveur réel', () => {
     const sectionId = await creerSectionTest()
     const entree = entreeSimulation(sectionId, 'CHG-02-INVALIDE')
     entree.operations[0]!.quantityReference = 0
-    const { simulationId, jobId } = await soumettreSimulation(pool, { sectionId, payload: entree })
+    const { simulationId, jobId } = await soumettreSimulation(pool, { sectionId, payload: entree, valider: false })
 
     const issue = await traiterProchainJob(pool, 'worker-chg-02-invalide', {
       pythonPath: process.env.MESPA_PYTHON,

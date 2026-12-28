@@ -7,7 +7,7 @@ import { ErreurCommandePlanning } from '../src/planning.js'
 
 describe('CHG-02 · reprise des simulations selon la règle de charge', () => {
   it('accepte la règle courante', () => {
-    expect(() => controlerRegleChargeSimulation({ engine: { chargeRule: VERSION_REGLE_CHARGE } })).not.toThrow()
+    expect(() => controlerRegleChargeSimulation({ snapshotVersion: 2, engine: { chargeRule: VERSION_REGLE_CHARGE } })).not.toThrow()
   })
 
   it('refuse une ancienne règle avec demande de recalcul', () => {

@@ -151,9 +151,10 @@ export async function publierGammeDansTransaction(
         }])
       }
       await client.query(
-        `INSERT INTO routing_step_predecessor (step_id, predecessor_step_id, routing_id, delay_seconds, delay_unit)
-         VALUES ($1, $2, $3, $4, $5)`,
-        [stepId, predecessorStepId, routingId, predecesseur.delaySeconds, predecesseur.delayUnit],
+        `INSERT INTO routing_step_predecessor (
+           step_id, predecessor_step_id, routing_id, delay_seconds, delay_unit, max_delay_seconds
+         ) VALUES ($1, $2, $3, $4, $5, $6)`,
+        [stepId, predecessorStepId, routingId, predecesseur.delaySeconds, predecesseur.delayUnit, predecesseur.maxDelaySeconds ?? null],
       )
     }
   }
@@ -258,8 +259,9 @@ export async function lireDefinitionGamme(client: PoolClient, routingId: string)
     predecessor_code: string
     delay_seconds: number
     delay_unit: 'second'
+    max_delay_seconds: number | null
   }>(
-    `SELECT rsp.step_id, predecessor.code AS predecessor_code, rsp.delay_seconds, rsp.delay_unit
+    `SELECT rsp.step_id, predecessor.code AS predecessor_code, rsp.delay_seconds, rsp.delay_unit, rsp.max_delay_seconds
      FROM routing_step_predecessor rsp
      JOIN routing_step rs ON rs.id = rsp.step_id
      JOIN routing_step predecessor ON predecessor.id = rsp.predecessor_step_id
@@ -292,6 +294,7 @@ export async function lireDefinitionGamme(client: PoolClient, routingId: string)
       code: predecesseur.predecessor_code,
       delaySeconds: predecesseur.delay_seconds,
       delayUnit: predecesseur.delay_unit,
+      maxDelaySeconds: predecesseur.max_delay_seconds ?? undefined,
     })),
   }))
   const diagnostics = validerDefinitionGamme({ unit: routing.unit, steps })

@@ -19,6 +19,35 @@ export const IsoTimestamp = z
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/,
     'ISO 8601 avec décalage UTC obligatoire (ex. 2027-01-11T09:00:00+01:00)',
   )
+  .refine(estHorodatageValide, 'date ISO 8601 inexistante ou invalide')
+
+export const Timezone = z
+  .string()
+  .min(1)
+  .max(64)
+  .refine(estFuseauValide, 'fuseau IANA inconnu')
+
+function estHorodatageValide(valeur: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$/.exec(valeur)
+  if (!match) return false
+  const [, annee, mois, jour, heure, minute, seconde, , , heureDecalage, minuteDecalage] = match
+  const an = Number(annee)
+  const mo = Number(mois)
+  const jo = Number(jour)
+  if (mo < 1 || mo > 12 || jo < 1 || jo > new Date(Date.UTC(an, mo, 0)).getUTCDate()) return false
+  if (Number(heure) > 23 || Number(minute) > 59 || Number(seconde) > 59) return false
+  if (heureDecalage !== undefined && (Number(heureDecalage) > 23 || Number(minuteDecalage) > 59)) return false
+  return Number.isFinite(Date.parse(valeur))
+}
+
+function estFuseauValide(valeur: string): boolean {
+  try {
+    new Intl.DateTimeFormat('fr-FR', { timeZone: valeur }).format(new Date(0))
+    return true
+  } catch {
+    return false
+  }
+}
 
 /** Durée entière en secondes, strictement positive quand utilisé pour une charge. */
 export const DurationSeconds = z.int().nonnegative()

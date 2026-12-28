@@ -304,7 +304,7 @@ avecBase('GNT-01 · déplacement manuel persistant', () => {
     // Audit et outbox de la commande acceptée.
     const audit = await pool.query(
       `SELECT result, payload->>'version' AS version FROM audit_event
-       WHERE action = 'plan.moved' AND correlation_id = $1`,
+       WHERE action = 'plan.moved' AND correlation_id = $1 AND result = 'ok'`,
       [cmd.correlationId],
     )
     expect(audit.rows[0]).toMatchObject({ result: 'ok', version: '2' })

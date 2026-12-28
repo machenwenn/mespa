@@ -1,6 +1,6 @@
 # Contrat REST et flux SSE
 
-Contrat cible. Les schémas et routes du lot 1 sont à aligner sur [MES-020](../missions/MES-020.md) et [MES-025](../missions/MES-025.md). Toutes les routes utilisent le préfixe `/api/v1` et les portées site, section et ressource. UUID, timestamps ISO avec décalage, durées entières en secondes. Ne jamais faire confiance au périmètre envoyé par le client.
+Contrat cible. Les schémas et routes du lot 1 sont alignés sur [MES-020](../missions/MES-020.md) pour la photographie et restent à aligner sur [MES-025](../missions/MES-025.md) pour l'engagement complet. Toutes les routes utilisent le préfixe `/api/v1` et les portées site, section et ressource. UUID, timestamps ISO avec décalage, durées entières en secondes. Ne jamais faire confiance au périmètre envoyé par le client.
 
 | Méthode et chemin | Droit minimal | Effet attendu |
 |---|---|---|
@@ -19,12 +19,42 @@ Contrat cible. Les schémas et routes du lot 1 sont à aligner sur [MES-020](../
 
 La projection de plan expose aussi `operations`, `unplaced`, `diagnostics` et `totalRemainingSeconds`. Les opérations sont lues depuis les instantanés figés, jamais reconstituées depuis le corps client. `includeCompleted=true` rend l'historique des OF terminés consultable avec le même droit de lecture. Un segment historique non résolu porte `orderId: null` et reste inventorié dans `legacy_operation_inventory`.
 
-## Contrats à raccorder au lot 2
+## Contrats du lot 2
 
-- Création de simulation · le client transmet `sectionId`, horizon, sélection, référence de profil et variantes autorisées. Le serveur fixe la photographie et renvoie 202. Aucun `payload` libre.
-- Prévisualisation · seuls les `workOrderIds` sont choisis par le client. Le serveur retrouve les segments dans le résultat vérifié, recompose le plan et lie la réponse à un jeton. Refuser toute propriété `segmentsProposes`.
-- Application · contrôler l’empreinte métier par relecture des données pertinentes dans la transaction et non par comparaison avec la seule valeur enregistrée. Un succès publie l’identifiant de la version engagée.
-- Restauration · la route existante `POST /versions/{id}/restore` doit devenir une confirmation liée à une prévisualisation. Documenter la transition du client, refuser les commandes anciennes sans prévisualisation et couvrir l’absence de mutation lors du refus.
+### Création de simulation · SNP-02
+
+Le client transmet `schemaVersion`, `sectionId`, `horizonSeconds` (60 s à 90 jours), `profileId`, un libellé de 200 caractères au maximum, des paramètres `seed`/`threads`/`timeBudgetSeconds` bornés et au plus 20 hypothèses typées. `workOrderIds` est facultatif, sans doublon et limité à 1 000 UUID ; `parentSimulationId` est facultatif. Les variantes acceptées sont `breakdown` et `overtime` sur une ressource du périmètre avec bornes dans l'horizon, et `urgency` sur un OF sélectionné avec poids positif et `validUntil` facultative.
+
+```json
+{
+  "schemaVersion": 1,
+  "sectionId": "33333333-3333-4333-8333-333333333333",
+  "horizonSeconds": 86400,
+  "profileId": "44444444-4444-4444-8444-444444444444",
+  "workOrderIds": ["55555555-5555-4555-8555-555555555555"],
+  "label": "Variante de capacité",
+  "parameters": { "seed": 42, "threads": 1, "timeBudgetSeconds": 30 },
+  "hypotheses": [{
+    "kind": "urgency",
+    "label": "OF prioritaire",
+    "detail": "Variation simulée sans mutation du référentiel",
+    "workOrderId": "55555555-5555-4555-8555-555555555555",
+    "weight": 5
+  }]
+}
+```
+
+L'en-tête `Idempotency-Key` est un UUID et le corps est limité à 64 Kio. Le serveur fixe la date de référence, les UUID, les versions, les opérations, les charges et toutes les contraintes depuis PostgreSQL. Il renvoie 202 avec `simulationId`, `jobId`, `inputId`, `revision`, `correlationId` et `statusUrl`. `payload`, entrées brutes, statuts, empreintes, segments proposés et toute propriété inconnue produisent 422 sans création. Un rejeu identique restitue la réponse initiale ; une même clé avec un contenu différent produit 409.
+
+La photographie persistée est en v2 et immuable. L'empreinte métier couvre l'état de base ; celle des paramètres couvre notamment les hypothèses, la graine, les fils, le budget, l'objectif, le parent et le moteur. Les métadonnées volatiles sont séparées dans l'empreinte de stockage. Les anciennes photographies restent consultables mais ne sont ni exécutées ni engagées par défaut.
+
+### Prévisualisation et application
+
+- Prévisualisation · seuls `schemaVersion` et `workOrderIds` sont choisis par le client. Le serveur retrouve les segments dans le résultat persisté vérifié, recompose le plan et lie la réponse à un jeton. Toute propriété `segmentsProposes` est refusée.
+- Application · le corps contient `workOrderIds`, `previewToken` et `reason`. Dans la transaction, le serveur relit l'état pertinent avec le même client PostgreSQL, compare les empreintes métier et paramètres à la base du scénario et vérifie que les hypothèses sont effectives et autorisées. Une révision différente exige un recalcul. Les engagements externes consomment la capacité sans être recopiés dans le plan local. Un succès publie l'identifiant de la version engagée.
+- Restauration · la route existante `POST /versions/{id}/restore` doit devenir une confirmation liée à une prévisualisation. Documenter la transition du client, refuser les commandes anciennes sans prévisualisation et couvrir l'absence de mutation lors du refus.
+
+L'implémentation MES-020 et ses limites sont tracées dans l'[ADR 0034](../decisions/0034-photographie-aps.md) et la [preuve SNP-02](../recette/MES-020-preuve.md). Notamment, les effets temporels des variantes panne et heures supplémentaires ne sont pas encore démontrés dans le CP-SAT simplifié ; ils ne doivent pas être présentés comme validés par le seul statut 202.
 
 ## Exemple de commande de déplacement
 

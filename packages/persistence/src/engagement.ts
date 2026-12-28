@@ -13,6 +13,7 @@ import {
 import type { Pool } from 'pg'
 
 import { enTransaction } from './db.js'
+import { contexteDomainDepuisPhotographie, relirePhotographieSimulationDansTransaction, type ContextePhotographie } from './photographie.js'
 import {
   absolu,
   appendAudit,
@@ -48,7 +49,7 @@ export interface CommandePreviewSimulation {
   workOrderIds: string[]
   /** Segments proposés par le résultat de simulation, projetés au format domaine. */
   segmentsProposes: SegmentEntree[]
-  contexte: ContextePlanification
+  contexte?: ContextePlanification
 }
 
 export interface ResultatPreviewSimulation {
@@ -68,7 +69,7 @@ export interface CommandeApplicationSimulation {
   workOrderIds: string[]
   previewToken: string
   motif: string
-  contexte: ContextePlanification
+  contexte?: ContextePlanification
 }
 
 export interface ResultatApplicationSimulation {
@@ -107,6 +108,9 @@ export function controlerRegleChargeSimulation(payload: unknown): void {
       `règle de charge obsolète ou absente ; un recalcul explicite avec ${VERSION_REGLE_CHARGE} est requis`,
     )
   }
+  if ((payload as { snapshotVersion?: unknown } | null)?.snapshotVersion !== 2) {
+    throw new ErreurCommandePlanning('VERSION_STALE', 'une photographie SNP-02 v2 et un recalcul explicite sont requis')
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -132,19 +136,35 @@ export async function previsualiserApplicationSimulation(
 
     await controlerDroit(client, c.acteurId, 'aps.read', simulation.sectionId)
 
-    const entree = await client.query<{ fingerprint: string; payload: unknown }>(
-      'SELECT si.fingerprint, si.payload FROM simulation s JOIN simulation_input si ON si.id = s.input_id WHERE s.id = $1',
+    const entree = await client.query<{
+      fingerprint: string
+      payload: unknown
+      business_fingerprint: string | null
+    }>(
+      `SELECT si.fingerprint, si.payload, si.business_fingerprint
+       FROM simulation s JOIN simulation_input si ON si.id = s.input_id WHERE s.id = $1`,
       [c.simulationId],
     )
     controlerRegleChargeSimulation(entree.rows[0]?.payload)
+    let photographie: ContextePhotographie | undefined
+    if (entree.rows[0]?.business_fingerprint) {
+      const relecture = await relirePhotographieSimulationDansTransaction(client, c.simulationId)
+      const orderIds = new Set(relecture.originale.workOrders.map(order => order.id))
+      if (c.workOrderIds.some(orderId => !orderIds.has(orderId))) {
+        throw new ErreurCommandePlanning('FORBIDDEN', 'sélection hors du périmètre de la photographie')
+      }
+      photographie = contexteDomainDepuisPhotographie(relecture.courante.input)
+    }
     const inputFingerprint = entree.rows[0]?.fingerprint ?? ''
 
     const courante = await verrouillerSection(client, simulation.sectionId)
     if (!courante) throw new ErreurCommandePlanning('NOT_FOUND', 'aucun plan engagé sur cette section')
 
-    const origine = c.contexte.origineUtcMs
-    const actifs = await lireSegmentsActifs(client, simulation.sectionId, origine)
-    const verrous = await lireVerrousActifs(client, simulation.sectionId, origine)
+    const contexteInitial = photographie?.contexte ?? c.contexte
+    if (!contexteInitial) throw new ErreurCommandePlanning('INVALID_CONTENT', 'contexte historique absent')
+    const origine = contexteInitial.origineUtcMs
+    const actifs = photographie?.segmentsActifs ?? await lireSegmentsActifs(client, simulation.sectionId, origine)
+    const verrous = photographie ? [] : await lireVerrousActifs(client, simulation.sectionId, origine)
 
     const proposes: PlanSegment[] = c.segmentsProposes.map(s => ({
       operationId: s.operationId,
@@ -154,10 +174,13 @@ export async function previsualiserApplicationSimulation(
     }))
     await controlerOperationsEngageables(client, proposes.map(segment => segment.operationId), c.workOrderIds)
 
-    // Exceptions datées relues dans la transaction (REQ-GANTT-005.4).
-    const slotIds = [...new Set([...actifs, ...proposes].map(s => s.slotId))]
-    const exceptions = await lireExceptionsChevauchantes(client, slotIds, origine, origine + c.contexte.horizonSeconds * 1000)
-    const contexte = preparerContexte(c.contexte, exceptions, verrous)
+    const exceptions = photographie ? [] : await lireExceptionsChevauchantes(
+      client,
+      [...new Set([...actifs, ...proposes].map(s => s.slotId))],
+      origine,
+      origine + contexteInitial.horizonSeconds * 1000,
+    )
+    const contexte = photographie?.contexte ?? preparerContexte(contexteInitial, exceptions, verrous)
 
     const resultat = recomposerPlanSelection(contexte, actifs, proposes, c.workOrderIds)
     if (!resultat.ok) {
@@ -165,12 +188,13 @@ export async function previsualiserApplicationSimulation(
     }
 
     const token = crypto.randomUUID()
-    const segmentsDto = resultat.segments.map(s => versDto(origine, s))
+    const tousSegmentsDto = resultat.segments.map(s => versDto(origine, s))
+    const segmentsDto = tousSegmentsDto.filter(segment => !photographie?.externalOperationIds.has(segment.operationId))
     const resume: ResumePreview = {
       modifications: resultat.modifications.length,
       exclusions: resultat.exclusions,
       workOrderIds: c.workOrderIds,
-      segmentsRecomposes: segmentsDto,
+      segmentsRecomposes: tousSegmentsDto,
     }
 
     await client.query(
@@ -274,21 +298,34 @@ export async function appliquerSimulation(
         throw new ErreurCommandePlanning('VERSION_STALE', `version prévisualisée ${jeton.plan_version_number}, version courante ${courante.version}`)
       }
 
-      const entree = await client.query<{ fingerprint: string; payload: unknown }>(
-        'SELECT fingerprint, payload FROM simulation_input WHERE id = $1',
+      const entree = await client.query<{
+        fingerprint: string
+        payload: unknown
+        business_fingerprint: string | null
+      }>(
+        'SELECT fingerprint, payload, business_fingerprint FROM simulation_input WHERE id = $1',
         [simulation.input_id],
       )
       controlerRegleChargeSimulation(entree.rows[0]?.payload)
+      let photographie: ContextePhotographie | undefined
+      if (entree.rows[0]?.business_fingerprint) {
+        const relecture = await relirePhotographieSimulationDansTransaction(client, c.simulationId)
+        const orderIds = new Set(relecture.originale.workOrders.map(order => order.id))
+        if (c.workOrderIds.some(orderId => !orderIds.has(orderId))) {
+          throw new ErreurCommandePlanning('FORBIDDEN', 'sélection hors du périmètre de la photographie')
+        }
+        photographie = contexteDomainDepuisPhotographie(relecture.courante.input)
+      }
       if (entree.rows[0] && jeton.input_fingerprint !== entree.rows[0].fingerprint) {
         throw new ErreurCommandePlanning('VERSION_STALE', 'empreinte d’entrée modifiée depuis la prévisualisation')
       }
 
-      // Relecture de l'état engagé et revalidation du plan recomposé.
-      const origine = c.contexte.origineUtcMs
-      const actifs = await lireSegmentsActifs(client, simulation.section_id, origine)
-      const verrous = await lireVerrousActifs(client, simulation.section_id, origine)
+      const contexteInitial = photographie?.contexte ?? c.contexte
+      if (!contexteInitial) throw new ErreurCommandePlanning('INVALID_CONTENT', 'contexte historique absent')
+      const origine = contexteInitial.origineUtcMs
+      const actifs = photographie?.segmentsActifs ?? await lireSegmentsActifs(client, simulation.section_id, origine)
+      const verrous = photographie ? [] : await lireVerrousActifs(client, simulation.section_id, origine)
 
-      // Les segments recomposés sont reconstruits depuis le résumé stocké dans le jeton.
       const resume = jeton.summary as ResumePreview
       const segmentsRecomposes: PlanSegment[] = resume.segmentsRecomposes.map(s => ({
         operationId: s.operationId,
@@ -296,15 +333,20 @@ export async function appliquerSimulation(
         start: relatif(origine, new Date(s.startAt)),
         end: relatif(origine, new Date(s.endAt)),
       }))
+      const segmentsSection = segmentsRecomposes.filter(segment => !photographie?.externalOperationIds.has(segment.operationId))
       await controlerOperationsEngageables(
         client,
-        segmentsRecomposes.map(segment => segment.operationId),
+        segmentsSection.map(segment => segment.operationId),
         c.workOrderIds,
       )
 
-      const slotIds = [...new Set(segmentsRecomposes.map(s => s.slotId))]
-      const exceptions = await lireExceptionsChevauchantes(client, slotIds, origine, origine + c.contexte.horizonSeconds * 1000)
-      const contexte = preparerContexte(c.contexte, exceptions, verrous)
+      const exceptions = photographie ? [] : await lireExceptionsChevauchantes(
+        client,
+        [...new Set(segmentsRecomposes.map(s => s.slotId))],
+        origine,
+        origine + contexteInitial.horizonSeconds * 1000,
+      )
+      const contexte = photographie?.contexte ?? preparerContexte(contexteInitial, exceptions, verrous)
 
       const verification = verifierPlan({
         horizonSeconds: contexte.horizonSeconds,
@@ -338,7 +380,7 @@ export async function appliquerSimulation(
       )
       const versionId = v.rows[0]!.id
 
-      for (const s of segmentsRecomposes) {
+      for (const s of segmentsSection) {
         await client.query(
           'INSERT INTO plan_segment (version_id, operation_id, slot_id, start_at, end_at) VALUES ($1, $2, $3, $4, $5)',
           [versionId, s.operationId, s.slotId, absolu(origine, s.start), absolu(origine, s.end)],
@@ -351,7 +393,7 @@ export async function appliquerSimulation(
       )
       for (const opId of idsSelection) {
         const avant = actifs.filter(s => s.operationId === opId).map(s => versDto(origine, s))
-        const apres = segmentsRecomposes.filter(s => s.operationId === opId).map(s => versDto(origine, s))
+        const apres = segmentsSection.filter(s => s.operationId === opId).map(s => versDto(origine, s))
         const cle = (s: SegmentCommande) => `${s.operationId}|${s.slotId}|${s.startAt}|${s.endAt}`
         const ensembleAvant = new Set(avant.map(cle))
         if (avant.length !== apres.length || !apres.every(s => ensembleAvant.has(cle(s)))) {
@@ -364,7 +406,7 @@ export async function appliquerSimulation(
 
       // Projection active remplacée dans la même transaction.
       await client.query('DELETE FROM plan_segment_active WHERE section_id = $1', [simulation.section_id])
-      for (const s of segmentsRecomposes) {
+      for (const s of segmentsSection) {
         await client.query(
           `INSERT INTO plan_segment_active (section_id, version_id, operation_id, slot_id, start_at, end_at)
            VALUES ($1, $2, $3, $4, $5, $6)`,

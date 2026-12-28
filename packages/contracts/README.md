@@ -13,6 +13,7 @@ il n'importe aucune infrastructure (ni React, ni SQL, ni client solveur).
 | `src/aps.ts` | Photographie d'entrée `SimulationInput` et sortie `SimulationOutput` du calcul APS |
 | `src/http.ts` | Corps stricts des commandes REST (déplacement, verrous, simulations, application) |
 | `src/canonical.ts` + `src/sha256.ts` | Sérialisation canonique et empreinte SHA-256 pure TypeScript, isomorphe navigateur/worker |
+| `src/fingerprints.ts` | Photographie v2, cohérence des références et empreintes métier, paramètres et stockage (MES-020) |
 | `src/openapi.ts` | Document OpenAPI 3.1 des routes du [contrat API](../../docs/specs/api.md) |
 
 ## Preuves (MES-004)
@@ -25,6 +26,14 @@ il n'importe aucune infrastructure (ni React, ni SQL, ni client solveur).
 ## Contrat de charge (MES-019)
 
 Les champs `quantityReferenceUnit`, `quantityConversions`, `derivedRunSeconds`, `progress` et `engine.chargeRule` sont additifs et facultifs à la lecture. Les anciennes photographies restent ainsi validables par `SimulationInput`. Une nouvelle exécution du worker exige `engine.chargeRule = CHG-02-rationnel-v1`, les unités nécessaires et un avancement horodaté lorsqu’un reste validé est fourni. Les tests `simulation-roundtrip.test.ts` couvrent le nouveau format et la lecture de l’ancien.
+
+## Photographie APS (MES-020)
+
+`CreateSimulation` et `SimulationPreview` refusent toute propriété inconnue, notamment `payload`, `fingerprint` et `segmentsProposes`. Les dates calendaires impossibles et les fuseaux IANA inconnus sont refusés. `SimulationInput` conserve la lecture des versions 1 et 2 ; `validerSimulationInputCourante` réserve les nouvelles exécutions à la v2 et consolide les prédécesseurs historiques sans inventer de date.
+
+L'empreinte métier exclut les hypothèses, la corrélation et les identifiants techniques. L'empreinte de paramètres couvre la graine, les fils, le budget, l'objectif, les hypothèses ordonnées, le parent et le moteur. L'empreinte de stockage lie ces deux valeurs au diff de scénario et aux métadonnées volatiles. Les tests `fingerprints.test.ts` vérifient cette séparation, la stabilité après réorganisation des ensembles et la conservation de l'ordre des priorités.
+
+La projection CP-SAT simplifiée ne prouve pas encore les effets temporels des hypothèses de panne et d'heures supplémentaires ; cette limite et les missions qui la lèvent sont documentées dans l'[ADR 0034](../../docs/decisions/0034-photographie-aps.md).
 
 ## Commandes
 
