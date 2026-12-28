@@ -13,6 +13,8 @@ const OP_1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const OP_2 = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const SECTION = '33333333-3333-4333-8333-333333333333'
 const SLOT = '44444444-4444-4444-8444-444444444444'
+const SLOT_2 = '44444444-4444-4444-8444-444444444442'
+const RESOURCE_2 = '99999999-9999-4999-8999-999999999992'
 
 function entreeCharge(): SimulationInput {
   return {
@@ -162,7 +164,7 @@ describe('CHG-02 · charge transmise au solveur', () => {
     const entree = SimulationInput.parse(entreeCharge())
     const cas = construireCasSolveur(entree)
 
-    expect(cas.jobs.find(job => job.id === OP_1)?.duration).toBe(36_000)
+    expect(cas.operations.find(job => job.id === OP_1)?.durationSeconds).toBe(36_000)
     const preuve = preuveCharge(cas.expected)
     expect(preuve.operations.find(operation => operation.operationId === OP_1)).toMatchObject({
       orderId: OF_1,
@@ -173,7 +175,7 @@ describe('CHG-02 · charge transmise au solveur', () => {
       remainingSeconds: 36_000,
       origin: 'charge-calculee',
     })
-    expect(chargerCas(cas).jobs.find(job => job.id === OP_1)?.duration).toBe(36_000)
+    expect(chargerCas(cas).operations.find(job => job.id === OP_1)?.durationSeconds).toBe(36_000)
   })
 
   it('conserve les identités et charges avec deux OF et les tableaux inversés', () => {
@@ -184,7 +186,7 @@ describe('CHG-02 · charge transmise au solveur', () => {
 
     const casNormal = construireCasSolveur(SimulationInput.parse(normal))
     const casInverse = construireCasSolveur(SimulationInput.parse(inverse))
-    const durations = Object.fromEntries(casNormal.jobs.map(job => [job.id, job.duration]))
+    const durations = Object.fromEntries(casNormal.operations.map(job => [job.id, job.durationSeconds]))
     expect(durations).toEqual({ [OP_1]: 36_000, [OP_2]: 7_200 })
     expect(casInverse).toEqual(casNormal)
   })
@@ -208,9 +210,15 @@ describe('CHG-02 · charge transmise au solveur', () => {
     }
 
     const cas = construireCasSolveur(SimulationInput.parse(entree))
-    expect(cas.jobs).toHaveLength(1)
-    expect(cas.jobs[0]).toMatchObject({ id: OP_1, duration: 900 })
-    expect(cas.jobs.some(job => job.duration === 1)).toBe(false)
+    expect(cas.operations).toHaveLength(1)
+    expect(cas.operations[0]).toMatchObject({
+      id: OP_1,
+      durationSeconds: 900,
+      phases: { setup: 0, startup: 0, run: 0, unallocated: 900 },
+      invalidReason: { code: 'LOCK_CONFLICT' },
+    })
+    expect(cas.unsupportedConstraints).toContain('remaining-phase-allocation')
+    expect(cas.operations.some(job => job.durationSeconds === 1)).toBe(false)
     const preuve = preuveCharge(cas.expected)
     expect(preuve.operations.find(operation => operation.operationId === OP_2)).toMatchObject({
       remainingSeconds: 0,
@@ -227,7 +235,7 @@ describe('CHG-02 · charge transmise au solveur', () => {
     }]
 
     const cas = construireCasSolveur(SimulationInput.parse(entree))
-    expect(cas.jobs[0]).toMatchObject({ id: OP_1, duration: 21_600 })
+    expect(cas.operations[0]).toMatchObject({ id: OP_1, durationSeconds: 21_600 })
     const preuve = preuveCharge(cas.expected)
     expect(preuve.operations[0]).toMatchObject({ totalSeconds: 36_000, remainingSeconds: 21_600, origin: 'quantite-restante' })
   })
@@ -250,7 +258,7 @@ describe('CHG-02 · charge transmise au solveur', () => {
     }]
 
     const cas = construireCasSolveur(SimulationInput.parse(entree))
-    expect(cas.jobs[0]).toMatchObject({ id: OP_1, duration: 3_600 })
+    expect(cas.operations[0]).toMatchObject({ id: OP_1, durationSeconds: 3_600 })
     expect((preuveCharge(cas.expected)).operations[0]?.origin).toBe('travail-consomme')
   })
 
@@ -278,6 +286,10 @@ describe('CHG-02 · charge transmise au solveur', () => {
 
   it('valide et transmet les hypothèses typées sans muter la photographie', () => {
     const entree = entreeCharge()
+    entree.resources[0]!.slots[0]!.windows = [
+      { from: REF, to: '2027-01-11T09:00:00Z' },
+      { from: '2027-01-11T12:00:00Z', to: '2027-01-11T13:00:00Z' },
+    ]
     entree.parameters.hypotheses = [
       {
         id: '12121212-1212-4121-8121-121212121211',
@@ -310,8 +322,9 @@ describe('CHG-02 · charge transmise au solveur', () => {
     const cas = construireCasSolveur(entree)
     expect(JSON.stringify(entree)).toBe(avant)
     expect(cas.expected?.hypotheses).toEqual(validerSimulationInputCourante(entree).parameters.hypotheses)
-    expect(cas.jobs.find(job => job.id === OP_1)?.weight).toBe(5)
-    expect(cas.jobs.find(job => job.id === OP_2)?.weight).toBe(1)
+    expect(cas.operations.find(job => job.id === OP_1)?.weight).toBe(5)
+    expect(cas.operations.find(job => job.id === OP_2)?.weight).toBe(1)
+    expect(cas.slots[0]?.windows).toEqual([{ start: 7_200, end: 18_000 }])
 
     const invalide = entreeCharge()
     invalide.parameters.hypotheses = [{
@@ -345,5 +358,76 @@ describe('CHG-02 · charge transmise au solveur', () => {
       weight: 5,
     }))
     expect(() => construireCasSolveur(tropDHypotheses)).toThrowError(expect.objectContaining({ code: 'reference-invalid' }))
+  })
+})
+
+describe('OPT-04 · projection industrielle depuis la photographie', () => {
+  it('conserve les UUID, fenêtres, éligibilités, précédences et réglages', () => {
+    const entree = entreeCharge()
+    entree.resources[0]!.slots[0]!.initialSetupKey = 'SERIE-A'
+    entree.resources.push({
+      id: RESOURCE_2,
+      sectionId: SECTION,
+      code: 'M-02',
+      slots: [{
+        id: SLOT_2,
+        label: 'Broche 2',
+        initialSetupKey: null,
+        windows: [{ from: '2027-01-11T09:00:00Z', to: '2027-01-11T12:00:00Z' }],
+      }],
+    })
+    entree.operations[0]!.eligibleSlotIds = [SLOT_2]
+    entree.operations[1]!.predecessors = [{ operationId: OP_1, minDelaySeconds: 60, maxDelaySeconds: 120 }]
+    entree.setupRules = [{
+      id: '12121212-1212-4121-8121-121212121215',
+      sectionId: SECTION,
+      fromSetupKey: 'SERIE-A',
+      toSetupKey: 'SERIE-B',
+      setupSeconds: 900,
+    }]
+
+    const cas = construireCasSolveur(entree)
+    expect(cas.format).toBe('mespa-industrial-v1')
+    expect(cas).not.toHaveProperty('machineCount')
+    expect(cas.slots.find(slot => slot.id === SLOT_2)).toMatchObject({
+      resourceId: RESOURCE_2,
+      windows: [{ start: 3_600, end: 14_400 }],
+      initialSetupKey: null,
+    })
+    expect(cas.slots.find(slot => slot.id === SLOT)?.initialSetupKey).toBe('SERIE-A')
+    expect(cas.operations.find(operation => operation.id === OP_1)?.eligibleSlotIds).toEqual([SLOT_2])
+    expect(cas.operations.find(operation => operation.id === OP_2)?.predecessors).toEqual([{
+      operationId: OP_1,
+      minDelaySeconds: 60,
+      maxDelaySeconds: 120,
+      completedEndSeconds: undefined,
+    }])
+    expect(cas.setupRules[0]).toMatchObject({ fromSetupKey: 'SERIE-A', toSetupKey: 'SERIE-B', setupSeconds: 900 })
+  })
+
+  it('réserve le travail hors sélection sans le proposer à nouveau', () => {
+    const entree = entreeCharge()
+    entree.workOrders[1]!.selected = false
+    entree.selection = [OF_1]
+    entree.activeSegments = [{
+      operationId: OP_2,
+      orderId: OF_2,
+      sectionId: SECTION,
+      slotId: SLOT,
+      startAt: REF,
+      endAt: '2027-01-11T09:00:00Z',
+    }]
+
+    const cas = construireCasSolveur(entree)
+    expect(cas.operations.map(operation => operation.id)).toEqual([OP_1])
+    expect(cas.reservations).toHaveLength(1)
+    expect(cas.reservations[0]).toMatchObject({
+      operationId: OP_2,
+      orderId: OF_2,
+      slotId: SLOT,
+      start: 0,
+      end: 3_600,
+      external: false,
+    })
   })
 })

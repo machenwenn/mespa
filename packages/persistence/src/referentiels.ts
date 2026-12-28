@@ -25,15 +25,15 @@ export async function creerSection(client: PoolClient, siteId: string, code: str
   return r.rows[0]!.id
 }
 
-export async function creerRessource(client: PoolClient, sectionId: string, code: string, slotLabel: string, kind = 'machine'): Promise<{ resourceId: string; slotId: string }> {
+export async function creerRessource(client: PoolClient, sectionId: string, code: string, slotLabel: string, kind = 'machine', initialSetupKey: string | null = null): Promise<{ resourceId: string; slotId: string }> {
   const res = await client.query<{ id: string }>(
     'INSERT INTO resource (section_id, code, kind) VALUES ($1, $2, $3) RETURNING id',
     [sectionId, code, kind],
   )
   const resourceId = res.rows[0]!.id
   const slot = await client.query<{ id: string }>(
-    'INSERT INTO resource_slot (resource_id, label) VALUES ($1, $2) RETURNING id',
-    [resourceId, slotLabel],
+    'INSERT INTO resource_slot (resource_id, label, initial_setup_key) VALUES ($1, $2, $3) RETURNING id',
+    [resourceId, slotLabel, initialSetupKey],
   )
   return { resourceId, slotId: slot.rows[0]!.id }
 }

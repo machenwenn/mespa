@@ -10,7 +10,15 @@ import { fileURLToPath } from 'node:url'
 
 import { verifierPlan, type PlanInput } from '@mespa/domain'
 
-import { chargerCas, type CasSolveur, type ResultatSolveur, type SortieAdaptateur } from './cas.js'
+import {
+  chargerCas,
+  type CasIndustriel,
+  type CasSolveur,
+  type ResultatIndustriel,
+  type ResultatSolveur,
+  type SortieAdaptateur,
+} from './cas.js'
+import { decoderResultatIndustriel, verifierResultatIndustriel } from './verification-industrielle.js'
 
 export interface OptionsSolveur {
   /** Interpréteur Python à utiliser (défaut : venv du prototype, ou MESPA_PYTHON). */
@@ -19,6 +27,7 @@ export interface OptionsSolveur {
   threads?: number
   seed?: number
   solveur?: 'cpsat' | 'pulp' | 'greedy'
+  signal?: AbortSignal
 }
 
 const RACINE = fileURLToPath(new URL('../../..', import.meta.url))
@@ -30,62 +39,133 @@ function pythonParDefaut(): string {
     : join(RACINE, 'solver/prototype/.venv/bin/python')
 }
 
-/** Exécute le CLI du prototype sur un cas et retourne la sortie structurée. */
-export async function resoudre(casBrut: unknown, options: OptionsSolveur = {}): Promise<SortieAdaptateur> {
-  let cas: CasSolveur
+interface ExecutionPython {
+  code: number
+  stderr: string
+}
+
+async function executerPython(
+  python: string,
+  argumentsCli: string[],
+  budget: number,
+  signal: AbortSignal | undefined,
+): Promise<ExecutionPython> {
+  return new Promise<ExecutionPython>((resolu, rejete) => {
+    const proc = spawn(python, argumentsCli, {
+      cwd: join(RACINE, 'solver/prototype'),
+      stdio: ['ignore', 'ignore', 'pipe'],
+    })
+    let stderr = ''
+    let settled = false
+    let aborted = false
+    let timedOut = false
+    const terminer = (code: number) => {
+      if (settled) return
+      settled = true
+      clearTimeout(minuteur)
+      signal?.removeEventListener('abort', annuler)
+      resolu({ code: aborted ? 130 : timedOut ? 124 : code, stderr: stderr.slice(0, 1000) })
+    }
+    const annuler = () => {
+      aborted = true
+      proc.kill('SIGTERM')
+    }
+    const minuteur = setTimeout(() => {
+      timedOut = true
+      proc.kill('SIGKILL')
+    }, Math.max(1000, (budget + 5) * 1000))
+    proc.stderr.on('data', data => (stderr += data))
+    proc.on('error', erreur => {
+      if (settled) return
+      settled = true
+      clearTimeout(minuteur)
+      signal?.removeEventListener('abort', annuler)
+      rejete(erreur)
+    })
+    proc.on('close', code => terminer(code ?? 1))
+    if (signal?.aborted) annuler()
+    else signal?.addEventListener('abort', annuler, { once: true })
+  })
+}
+
+function decoderLegacy(value: unknown, caseId: string): ResultatSolveur {
+  if (!value || typeof value !== 'object') throw new Error('résultat solveur invalide')
+  const result = value as ResultatSolveur
+  if (result.caseId !== caseId) throw new Error('caseId de résultat différent du cas')
+  if (!['OPTIMAL', 'FEASIBLE', 'INFEASIBLE', 'UNKNOWN'].includes(result.status)) throw new Error('statut solveur invalide')
+  if (!Array.isArray(result.assignments) || !Array.isArray(result.unplaced) || typeof result.verified !== 'boolean') {
+    throw new Error('affectations, motifs et preuve requis')
+  }
+  for (const assignment of result.assignments) {
+    if (typeof assignment.jobId !== 'string' || typeof assignment.machine !== 'string' ||
+      !Number.isSafeInteger(assignment.start) || !Number.isSafeInteger(assignment.end) || assignment.end <= assignment.start) {
+      throw new Error('affectation de résultat invalide')
+    }
+  }
+  return result
+}
+
+export function resoudre(cas: CasIndustriel, options?: OptionsSolveur): Promise<SortieAdaptateur<ResultatIndustriel>>
+export function resoudre(cas: CasSolveur, options?: OptionsSolveur): Promise<SortieAdaptateur<ResultatSolveur>>
+export function resoudre(casBrut: unknown, options?: OptionsSolveur): Promise<SortieAdaptateur<ResultatSolveur | ResultatIndustriel>>
+export async function resoudre(casBrut: unknown, options: OptionsSolveur = {}): Promise<SortieAdaptateur<ResultatSolveur | ResultatIndustriel>> {
+  let cas: CasSolveur | CasIndustriel
   try {
     cas = chargerCas(casBrut)
   } catch (erreur) {
     return { ok: false, statut: 'INPUT_REJECTED', detail: (erreur as Error).message }
   }
+  if (options.signal?.aborted) return { ok: false, statut: 'CANCELLED', detail: 'calcul annulé avant lancement' }
 
   const python = options.pythonPath ?? pythonParDefaut()
-  const budget = options.budgetSeconds ?? 30
-  const threads = options.threads ?? 1
-  const seed = options.seed ?? 0
+  const budget = options.budgetSeconds ?? ('format' in cas ? cas.parameters.timeBudgetSeconds : 30)
+  const threads = options.threads ?? ('format' in cas ? cas.parameters.threads : 1)
+  const seed = options.seed ?? ('format' in cas ? cas.parameters.seed : 0)
   const solveur = options.solveur ?? 'cpsat'
-
   const dossier = mkdtempSync(join(tmpdir(), 'mespa-cas-'))
   try {
     const casPath = join(dossier, 'cas.json')
     const outPath = join(dossier, 'sortie.json')
-    writeFileSync(casPath, JSON.stringify(casBrut), 'utf8')
+    writeFileSync(casPath, JSON.stringify(cas), 'utf8')
+    const execution = await executerPython(
+      python,
+      [
+        '-m', 'mespa_proto.cli',
+        '--case', casPath,
+        '--solver', solveur,
+        '--time-limit', String(budget),
+        '--threads', String(threads),
+        '--seed', String(seed),
+        '--output', outPath,
+      ],
+      budget,
+      options.signal,
+    )
+    if (execution.code === 130) return { ok: false, statut: 'CANCELLED', detail: 'calcul annulé' }
+    if (execution.code === 124) return { ok: false, statut: 'FAILED', detail: `processus solveur dépassé après ${budget} s de budget` }
+    if (execution.code === 3) return { ok: false, statut: 'INPUT_REJECTED', detail: execution.stderr || 'entrée refusée par le solveur' }
+    if (execution.code === 2) return { ok: false, statut: 'FAILED', detail: execution.stderr || 'solution rejetée par la vérification indépendante du prototype' }
+    if (execution.code !== 0) return { ok: false, statut: 'FAILED', detail: `CLI solveur exit ${execution.code}: ${execution.stderr}` }
 
-    const code = await new Promise<number>((resolu, rejete) => {
-      const proc = spawn(
-        python,
-        [
-          '-m', 'mespa_proto.cli',
-          '--case', casPath,
-          '--solver', solveur,
-          '--time-limit', String(budget),
-          '--threads', String(threads),
-          '--seed', String(seed),
-          '--output', outPath,
-        ],
-        { cwd: join(RACINE, 'solver/prototype'), stdio: ['ignore', 'ignore', 'pipe'] },
-      )
-      let stderr = ''
-      proc.stderr.on('data', d => (stderr += d))
-      proc.on('error', rejete)
-      proc.on('close', c => {
-        if (c === 2) return resolu(2) // vérification indépendante refusée par le prototype
-        if (c !== 0) return rejete(new Error(`CLI solveur exit ${c}: ${stderr.slice(0, 500)}`))
-        resolu(0)
-      })
-    })
-
-    if (code === 2) {
-      return { ok: false, statut: 'FAILED', detail: 'solution rejetée par la vérification indépendante du prototype' }
+    const brut: unknown = JSON.parse(readFileSync(outPath, 'utf8'))
+    if ('format' in cas) {
+      const resultat = decoderResultatIndustriel(brut)
+      if (resultat.caseId !== cas.caseId) return { ok: false, statut: 'FAILED', detail: 'caseId de résultat différent du cas industriel' }
+      const violations = verifierResultatIndustriel(cas, resultat)
+      if (!resultat.verified || violations.length > 0) {
+        return { ok: false, statut: 'FAILED', detail: `solution industrielle invalide : ${violations.join(' | ') || 'preuve Python absente'}` }
+      }
+      return { ok: true, resultat: { ...resultat, verified: true } }
     }
 
-    const resultat = JSON.parse(readFileSync(outPath, 'utf8')) as ResultatSolveur
-    // Double vérification côté domaine (MES-008) avant toute émission.
+    const resultat = decoderLegacy(brut, cas.caseId)
     const violations = verifierAssignations(cas, resultat)
-    if ((resultat.status === 'OPTIMAL' || resultat.status === 'FEASIBLE') && violations.length > 0) {
+    if ((resultat.status === 'OPTIMAL' || resultat.status === 'FEASIBLE') && (!resultat.verified || violations.length > 0)) {
       return { ok: false, statut: 'FAILED', detail: `solution invalide côté domaine : ${violations.map(v => v.code).join(', ')}` }
     }
     return { ok: true, resultat: { ...resultat, verified: resultat.verified && violations.length === 0 } }
+  } catch (erreur) {
+    return { ok: false, statut: 'FAILED', detail: `échec du processus solveur : ${(erreur as Error).message}` }
   } finally {
     rmSync(dossier, { recursive: true, force: true })
   }

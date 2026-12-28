@@ -17,7 +17,8 @@ import sys
 from pathlib import Path
 
 from . import cpsat, greedy, pulp_cbc
-from .model import Problem
+from .industrial_validate import validate_industrial
+from .model import INDUSTRIAL_FORMAT, IndustrialProblem, Problem
 from .validate import validate
 
 SOLVERS = {
@@ -37,16 +38,30 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", help="fichier de sortie JSON (stdout sinon)")
     args = parser.parse_args(argv)
 
-    problem = Problem.from_dict(json.loads(Path(args.case).read_text(encoding="utf-8")))
-    if args.solver == "cpsat":
-        # Suggestion initiale : la référence gloutonne (REQ-APS-004).
-        hint = greedy.solve(problem).assignments
-        solution = cpsat.solve(problem, args.time_limit, args.threads, args.seed, hint=hint)
-    else:
-        solution = SOLVERS[args.solver](problem, args.time_limit, args.threads, args.seed)
+    try:
+        raw = json.loads(Path(args.case).read_text(encoding="utf-8"))
+        industrial = raw.get("format") == INDUSTRIAL_FORMAT
+        if raw.get("format") is not None and not industrial:
+            raise ValueError(f"format de cas non pris en charge : {raw.get('format')}")
+        if industrial:
+            if args.solver != "cpsat":
+                raise ValueError("le format industriel exige CP-SAT, sans repli implicite")
+            problem = IndustrialProblem.from_dict(raw)
+            solution = cpsat.solve_industrial(problem, args.time_limit, args.threads, args.seed)
+            errors = validate_industrial(problem, solution)
+        else:
+            problem = Problem.from_dict(raw)
+            if args.solver == "cpsat":
+                hint = greedy.solve(problem).assignments
+                solution = cpsat.solve(problem, args.time_limit, args.threads, args.seed, hint=hint)
+            else:
+                solution = SOLVERS[args.solver](problem, args.time_limit, args.threads, args.seed)
+            errors = validate(problem, solution.assignments)
+    except (ValueError, KeyError, TypeError) as error:
+        print(f"entrée ou modèle industriel refusé : {error}", file=sys.stderr)
+        return 3
 
-    errors = validate(problem, solution.assignments)
-    if solution.status in ("OPTIMAL", "FEASIBLE") and errors:
+    if errors and (industrial or solution.status in ("OPTIMAL", "FEASIBLE")):
         print("échec de la vérification indépendante :", file=sys.stderr)
         for error in errors:
             print(" -", error, file=sys.stderr)

@@ -33,7 +33,7 @@ Les champs `quantityReferenceUnit`, `quantityConversions`, `derivedRunSeconds`, 
 
 L'empreinte métier exclut les hypothèses, la corrélation et les identifiants techniques. L'empreinte de paramètres couvre la graine, les fils, le budget, l'objectif, les hypothèses ordonnées, le parent et le moteur. L'empreinte de stockage lie ces deux valeurs au diff de scénario et aux métadonnées volatiles. Les tests `fingerprints.test.ts` vérifient cette séparation, la stabilité après réorganisation des ensembles et la conservation de l'ordre des priorités.
 
-La projection CP-SAT simplifiée ne prouve pas encore les effets temporels des hypothèses de panne et d'heures supplémentaires ; cette limite et les missions qui la lèvent sont documentées dans l'[ADR 0034](../../docs/decisions/0034-photographie-aps.md).
+`ResourceSlot.initialSetupKey` et `ExternalCommitmentInput.resourceId` sont des ajouts facultifs à la lecture pour ne pas inventer l'état initial de réglage ou la correspondance slot/ressource lors d'une exécution industrielle. Depuis MES-021, les effets temporels des hypothèses sont projetés par le format `mespa-industrial-v1` ; les limites d'engagement sont documentées dans l'[ADR 0035](../../docs/decisions/0035-contraintes-cpsat.md), qui complète l'[ADR 0034](../../docs/decisions/0034-photographie-aps.md).
 
 ## Commandes
 

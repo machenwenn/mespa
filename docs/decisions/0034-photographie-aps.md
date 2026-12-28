@@ -45,6 +45,10 @@ Les hypothèses décrivent un diff de scénario sans modifier les données maît
 
 Le modèle CP-SAT simplifié conserve sa réduction à `machineCount` et à une capacité humaine agrégée. La capture, le diff, la persistance, la transmission et la revalidation des hypothèses typées sont implémentés et testés, ainsi que le poids d'urgence. En revanche, les effets temporels d'une panne ou d'heures supplémentaires ne sont pas encore projetés dans les affectations CP-SAT. Les créneaux, éligibilités et précédences relèvent de MES-021, les capacités par phase de MES-022 et les arbitrages de MES-023. Le critère « simuler deux variantes » n'est donc que partiellement prouvé et MES-020 n'est pas déclarée vérifiée.
 
+## Mise à jour MES-021
+
+Le constat ci-dessus décrit la limite à la clôture de MES-020. L'[ADR 0035](0035-contraintes-cpsat.md) introduit depuis le format `mespa-industrial-v1` et démontre les effets temporels des hypothèses `breakdown` et `overtime` sur les fenêtres transmises à CP-SAT, ainsi que les créneaux, éligibilités, précédences, réservations et réglages. Les capacités humaines par phase, les arbitrages de profil et la vérification originale complète restent hors de MES-021 ; l'engagement demeure interdit selon l'ADR 0035.
+
 ## Preuves mesurées
 
 Le [rapport SNP-02](../recette/MES-020-preuve.md) consigne les reproductions avant/après, les comptes d'exécution, la migration vierge avec rollback/réapplication et le parcours HTTP réel vers PostgreSQL, le worker et CP-SAT. Il distingue les fonctions prouvées, non vérifiées et restantes.

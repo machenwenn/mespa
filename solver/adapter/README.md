@@ -9,9 +9,10 @@ le vérificateur indépendant du domaine (`@mespa/domain`) avant émission.
 
 | Module | Rôle |
 |---|---|
-| `src/cas.ts` | cas sérialisé, validation d'entrée (refus `INPUT_REJECTED`) |
-| `src/adaptateur.ts` | `resoudre()` (spawn CLI, budget, graine, fils), `verifierAssignations()` côté domaine |
-| `src/hypotheses.ts` | variantes de scénario (panne, urgence, heures supplémentaires), aucune mutation du parent |
+| `src/cas.ts` | cas historique et format `mespa-industrial-v1`, validation stricte sans repli implicite |
+| `src/adaptateur.ts` | `resoudre()` (processus CLI, budget, graine, fils, annulation), `verifierAssignations()` côté domaine |
+| `src/verification-industrielle.ts` | décodage de sortie et contrôles des segments, phases, enveloppes, précédences et réglages |
+| `src/hypotheses.ts` | variantes historiques, aucune mutation du parent ; les hypothèses v2 sont projetées par le worker |
 
 ## Preuves
 
@@ -21,7 +22,18 @@ le vérificateur indépendant du domaine (`@mespa/domain`) avant émission.
 - OPT-03 : variantes indépendantes (panne/urgence/HS), hypothèses et motifs conservés,
   cas parent intact (aucun effet engagé).
 - HUM-01 : deux départs à 0, troisième à 3600 avec deux personnes.
+- OPT-04 : éligibilité et fermetures, segments interruptibles, précédences min/max, adjacence, réglages de voisins fixes, réservations et motifs de non-placement. Les UUID métier sont conservés et une collision injectée est rejetée.
+
+Le format industriel porte `allowPartial`, `engagementAllowed` et `unsupportedConstraints`. La preuve est limitée à `supported-constraints` ; un résultat incomplet n'est pas engageable. L'adaptateur distingue `INPUT_REJECTED`, `FAILED` et `CANCELLED`, et termine le processus sur signal ou dépassement de sa limite technique.
 
 Interpréteur Python : `MESPA_PYTHON`, sinon le venv du prototype
 (`.venv/Scripts/python.exe` sur Windows, `.venv/bin/python` sinon).
 CI : job `solveur` (pip install de `requirements.txt` épinglé, `MESPA_PYTHON=python3`).
+
+```sh
+pnpm --filter @mespa/solver-adapter test
+pnpm --filter @mespa/worker build
+node --test scripts/opt-04.test.mjs
+```
+
+Le dernier scénario relie la photographie métier, le JSON industriel et les segments CP-SAT sur le cas M2 fermée jusqu'à 9 h. Le modèle et les limites sont actés dans l'[ADR 0035](../../docs/decisions/0035-contraintes-cpsat.md).

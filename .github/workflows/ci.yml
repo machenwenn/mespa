@@ -91,7 +91,7 @@ jobs:
           DATABASE_URL: postgres://mespa:mespa@localhost:5432/mespa
 
   solveur:
-    name: OPT-01/02/03 via l'adaptateur CP-SAT (MES-009)
+    name: OPT-01 à OPT-04 via l'adaptateur CP-SAT (MES-009/021)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -106,6 +106,12 @@ jobs:
       - run: pnpm -r --filter './packages/**' --filter './solver/**' --if-present build
       - run: python3 -m pip install --user -r solver/prototype/requirements.txt
       - run: pnpm --filter @mespa/solver-adapter test
+        env:
+          MESPA_PYTHON: python3
+      - run: pnpm --filter @mespa/worker build
+      - run: python3 -m unittest discover -s tests
+        working-directory: solver/prototype
+      - run: node --test scripts/opt-04.test.mjs
         env:
           MESPA_PYTHON: python3
 

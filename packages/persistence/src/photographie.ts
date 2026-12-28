@@ -162,6 +162,7 @@ interface ResourceRow {
   code: string
   slot_id: string
   slot_label: string
+  initial_setup_key: string | null
 }
 
 interface AssignmentRow {
@@ -350,7 +351,7 @@ async function lireOperationLinks(client: PoolClient, operationIds: string[]) {
 
 async function lireResources(client: PoolClient, sectionId: string): Promise<ResourceRow[]> {
   const result = await client.query<ResourceRow>(
-    `SELECT r.id, r.section_id, r.code, sl.id AS slot_id, sl.label AS slot_label
+    `SELECT r.id, r.section_id, r.code, sl.id AS slot_id, sl.label AS slot_label, sl.initial_setup_key
      FROM resource r JOIN resource_slot sl ON sl.resource_id = r.id
      WHERE r.section_id = $1 ORDER BY r.id, sl.id`,
     [sectionId],
@@ -591,6 +592,7 @@ async function lireExternalCommitments(
     operation_id: string
     order_id: string
     slot_id: string
+    resource_id: string
     start_at: Date
     end_at: Date
     pool_ids: string[]
@@ -604,7 +606,7 @@ async function lireExternalCommitments(
     workforce: unknown
   }>(
     `SELECT sec.id AS section_id, i.id AS operation_id, i.work_order_id AS order_id,
-            psa.slot_id, psa.start_at, psa.end_at,
+            psa.slot_id, sl.resource_id, psa.start_at, psa.end_at,
             o.setup_key, o.setup_seconds::text, o.interruptible, o.pause_rule,
             COALESCE(os.state, 'PENDING') AS operation_state, w.created_at,
             ARRAY(SELECT wos.slot_id FROM work_order_operation_slot wos WHERE wos.operation_id = i.id ORDER BY wos.slot_id) AS eligible_slot_ids,
@@ -622,6 +624,7 @@ async function lireExternalCommitments(
               )
             ) AS pool_ids
      FROM plan_segment_active psa
+     JOIN resource_slot sl ON sl.id = psa.slot_id
      JOIN operation_identity i ON i.id = psa.operation_id
      JOIN work_order w ON w.id = i.work_order_id
      JOIN work_order_operation o ON o.operation_id = i.id
@@ -650,6 +653,7 @@ async function lireExternalCommitments(
       operationId: row.operation_id,
       orderId: row.order_id,
       slotId: row.slot_id,
+      resourceId: row.resource_id,
       poolIds: row.pool_ids,
       startAt: iso(row.start_at),
       endAt: iso(row.end_at),
@@ -1084,6 +1088,7 @@ export async function construirePhotographieDansTransaction(
     target.slots.push({
       id: resource.slot_id,
       label: resource.slot_label,
+      initialSetupKey: resource.initial_setup_key,
       windows: (windows.get(resource.slot_id) ?? []).map(window => ({
         from: new Date(window.startUtcMs).toISOString(),
         to: new Date(window.endUtcMs).toISOString(),
@@ -1456,6 +1461,107 @@ export function contexteDomainDepuisPhotographie(input: SimulationInput): Contex
   }
 }
 
+export function assurerResultatSimulationEngageable(payload: unknown): void {
+  const resultat = payload as {
+    format?: unknown
+    verified?: unknown
+    complete?: unknown
+    engageable?: unknown
+    status?: unknown
+    unsupportedConstraints?: unknown
+  } | null
+  if (resultat?.format !== 'mespa-industrial-v1') {
+    throw new ErreurCommandePlanning('CONFLICT', 'le format simplifié historique ne peut pas être engagé depuis une photographie industrielle')
+  }
+  if (
+    resultat.verified !== true ||
+    resultat.complete !== true ||
+    resultat.engageable !== true ||
+    !['OPTIMAL', 'FEASIBLE'].includes(String(resultat.status)) ||
+    !Array.isArray(resultat.unsupportedConstraints) ||
+    resultat.unsupportedConstraints.length > 0
+  ) {
+    throw new ErreurCommandePlanning(
+      'CONFLICT',
+      'résultat industriel incomplet ou non vérifié : engagement interdit tant que MES-022 à MES-024 ne sont pas intégrés',
+    )
+  }
+}
+
+export function segmentsDeResultatIndustriel(input: SimulationInput, payload: unknown): SegmentEntree[] {
+  assurerResultatSimulationEngageable(payload)
+  const resultat = payload as {
+    segments?: unknown
+    operationStates?: unknown
+    unplaced?: unknown
+  }
+  if (!Array.isArray(resultat.segments) || !Array.isArray(resultat.operationStates) || !Array.isArray(resultat.unplaced)) {
+    throw new ErreurCommandePlanning('CONFLICT', 'résultat industriel incomplet')
+  }
+  if (resultat.unplaced.length > 0) throw new ErreurCommandePlanning('CONFLICT', 'un résultat avec des opérations non placées ne peut pas être engagé')
+  const states = new Map<string, { placed?: unknown; slotId?: unknown; firstStart?: unknown; realEnd?: unknown; durationSeconds?: unknown }>()
+  for (const value of resultat.operationStates) {
+    if (!value || typeof value !== 'object') throw new ErreurCommandePlanning('CONFLICT', 'état d’opération invalide')
+    const state = value as { operationId?: unknown; placed?: unknown; slotId?: unknown; firstStart?: unknown; realEnd?: unknown; durationSeconds?: unknown }
+    if (typeof state.operationId !== 'string' || states.has(state.operationId)) throw new ErreurCommandePlanning('CONFLICT', 'état d’opération absent ou dupliqué')
+    states.set(state.operationId, state)
+  }
+  const slots = new Map(input.resources.flatMap(resource => resource.slots.map(slot => [slot.id, { slot, resource }] as const)))
+  const referenceMs = Date.parse(input.referenceDate)
+  const segments: (SegmentEntree & { index: number; fixed: boolean; duration: number })[] = []
+  for (const [index, value] of resultat.segments.entries()) {
+    if (!value || typeof value !== 'object') throw new ErreurCommandePlanning('CONFLICT', 'segment industriel invalide')
+    const segment = value as Record<string, unknown>
+    if (segment.index !== index || typeof segment.operationId !== 'string' || typeof segment.slotId !== 'string' ||
+      typeof segment.resourceId !== 'string' || typeof segment.start !== 'number' || typeof segment.end !== 'number' ||
+      !Number.isSafeInteger(segment.start) || !Number.isSafeInteger(segment.end) || segment.end <= segment.start || typeof segment.fixed !== 'boolean') {
+      throw new ErreurCommandePlanning('CONFLICT', `segment industriel invalide à l’index ${index}`)
+    }
+    const operation = input.operations.find(candidate => candidate.id === segment.operationId)
+    const state = states.get(segment.operationId)
+    const cible = slots.get(segment.slotId)
+    if (!operation || operation.completedAt || input.workOrders.find(order => order.id === operation.orderId)?.selected === false || !state || state.placed !== true) {
+      throw new ErreurCommandePlanning('CONFLICT', `affectation ${String(segment.operationId)} hors sélection, terminée ou non placée`)
+    }
+    if (!operation.eligibleSlotIds.includes(segment.slotId) || cible?.resource.id !== segment.resourceId || state.slotId !== segment.slotId) {
+      throw new ErreurCommandePlanning('CONFLICT', `slot ${segment.slotId} inéligible pour ${operation.id}`)
+    }
+    if (typeof state.durationSeconds !== 'number' || !Number.isSafeInteger(state.durationSeconds) || state.durationSeconds <= 0) {
+      throw new ErreurCommandePlanning('CONFLICT', `durée d’état invalide pour ${operation.id}`)
+    }
+    segments.push({
+      index,
+      fixed: segment.fixed,
+      duration: segment.end - segment.start,
+      operationId: operation.id,
+      slotId: segment.slotId,
+      startAt: new Date(referenceMs + segment.start * 1000),
+      endAt: new Date(referenceMs + segment.end * 1000),
+    })
+  }
+  for (const [operationId, state] of states) {
+    const operationSegments = segments.filter(segment => segment.operationId === operationId)
+    if (state.placed === true && operationSegments.length === 0) throw new ErreurCommandePlanning('CONFLICT', `segments absents pour ${operationId}`)
+    if (state.placed !== true) {
+      if (operationSegments.length > 0) throw new ErreurCommandePlanning('CONFLICT', `segments pour une opération non placée ${operationId}`)
+      continue
+    }
+    const first = Math.min(...operationSegments.map(segment => (segment.startAt.getTime() - referenceMs) / 1000))
+    const last = Math.max(...operationSegments.map(segment => (segment.endAt.getTime() - referenceMs) / 1000))
+    if (state.firstStart !== first || state.realEnd !== last) throw new ErreurCommandePlanning('CONFLICT', `bornes d’état incohérentes pour ${operationId}`)
+    const duration = operationSegments.reduce((sum, segment) => sum + segment.duration, 0)
+    const fixed = operationSegments.every(segment => segment.fixed)
+    const expectedDuration = state.durationSeconds
+    if (typeof expectedDuration !== 'number' || !Number.isSafeInteger(expectedDuration) || expectedDuration <= 0) {
+      throw new ErreurCommandePlanning('CONFLICT', `durée d’état invalide pour ${operationId}`)
+    }
+    if ((!fixed && duration !== expectedDuration) || (fixed && duration < expectedDuration)) {
+      throw new ErreurCommandePlanning('CONFLICT', `durée des segments incohérente pour ${operationId}`)
+    }
+  }
+  return segments.map(({ operationId, slotId, startAt, endAt }) => ({ operationId, slotId, startAt, endAt }))
+}
+
 export async function lireSegmentsResultatSimulationDansTransaction(
   client: PoolClient,
   simulationId: string,
@@ -1481,45 +1587,7 @@ export async function lireSegmentsResultatSimulationDansTransaction(
     throw new ErreurCommandePlanning('CONFLICT', 'aucun résultat vérifié ne peut être prévisualisé')
   }
   const input = validerPhotographieCommandable(row.input_payload)
-  const brut = row.payload as { verified?: unknown; assignments?: unknown }
-  if (brut.verified !== true || !Array.isArray(brut.assignments)) {
-    throw new ErreurCommandePlanning('CONFLICT', 'le résultat persisté ne porte pas de preuve de vérification')
-  }
-  const slots = input.resources.flatMap(resource => resource.slots)
-  const referenceMs = Date.parse(input.referenceDate)
-  const segments: SegmentEntree[] = []
-  const operationIds = new Set<string>()
-  for (const value of brut.assignments) {
-    const assignment = value as { jobId?: unknown; machine?: unknown; start?: unknown; end?: unknown }
-    if (typeof assignment.jobId !== 'string' || typeof assignment.machine !== 'string' ||
-      typeof assignment.start !== 'number' || typeof assignment.end !== 'number' ||
-      !Number.isInteger(assignment.start) || !Number.isInteger(assignment.end)) {
-      throw new ErreurCommandePlanning('CONFLICT', 'affectation persistée invalide')
-    }
-    const operation = input.operations.find(candidate => candidate.id === assignment.jobId)
-    if (!operation || operation.completedAt || operation.orderId && input.workOrders.find(order => order.id === operation.orderId)?.selected === false) {
-      throw new ErreurCommandePlanning('CONFLICT', `affectation ${assignment.jobId} hors sélection ou terminée`)
-    }
-    if (operationIds.has(operation.id)) throw new ErreurCommandePlanning('CONFLICT', `double affectation de ${operation.id}`)
-    operationIds.add(operation.id)
-    const match = /^M(\d+)$/.exec(assignment.machine)
-    const slot = match ? slots[Number(match[1]) - 1] : undefined
-    if (!slot || !operation.eligibleSlotIds.includes(slot.id)) {
-      throw new ErreurCommandePlanning('CONFLICT', `slot ${assignment.machine} inéligible pour ${operation.id}`)
-    }
-    const start = Number(assignment.start)
-    const end = Number(assignment.end)
-    if (start < 0 || end <= start || end > input.horizonSeconds) {
-      throw new ErreurCommandePlanning('CONFLICT', `horodatage invalide pour ${operation.id}`)
-    }
-    segments.push({
-      operationId: operation.id,
-      slotId: slot.id,
-      startAt: new Date(referenceMs + start * 1000),
-      endAt: new Date(referenceMs + end * 1000),
-    })
-  }
-  return segments
+  return segmentsDeResultatIndustriel(input, row.payload)
 }
 
 export async function verifierHypothesesEffectives(client: PoolClient, input: SimulationInput): Promise<void> {

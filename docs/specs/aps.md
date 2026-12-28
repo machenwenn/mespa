@@ -30,13 +30,21 @@ Les rangs 1 et 2 sont des protections. Un profil de section versionné permet de
 
 ## REQ-APS-004 et 005 · Modèle et reproductibilité
 
-**Moteur retenu** · OR-Tools CP-SAT dans un processus Python isolé, piloté par le worker Node.js. Le prototype et l’adaptateur du lot 1 constituent la base. [MES-021](../missions/MES-021.md), [MES-022](../missions/MES-022.md) et [MES-023](../missions/MES-023.md) complètent le modèle. [MES-024](../missions/MES-024.md) vérifie la sortie contre les entrées industrielles d’origine.
+**Moteur retenu** · OR-Tools CP-SAT dans un processus Python isolé, piloté par le worker Node.js. Le prototype et l’adaptateur du lot 1 constituent la base. [MES-021](../missions/MES-021.md) industrialise les machines et précédences, [MES-022](../missions/MES-022.md) et [MES-023](../missions/MES-023.md) complètent les capacités et objectifs. [MES-024](../missions/MES-024.md) vérifie la sortie contre les entrées industrielles d’origine.
 
 1. Convertir en secondes relatives à une origine stable. Modéliser placement optionnel, intervalles alternatifs par slot, contraintes d’exclusion et capacité cumulative humaine variable. Une fermeture peut produire des segments sur une même machine selon la politique de pause. Éviter une variable par seconde et par machine.
 2. Construire une solution de référence déterministe par premier créneau faisable, fin la plus proche puis ressource stable. L’utiliser comme point de comparaison et, si possible, comme suggestion initiale.
 3. Pour l’objectif lexicographique à calibrer avec l’atelier, minimiser les OF incomplets par classe de priorité, puis le retard pondéré, les déplacements en zone limitée, le coût des changements de série et enfin la fin du dernier OF. Comparer sur une même sélection. Ne pas améliorer artificiellement le retard en laissant des OF sans date. Exposer les contributions, les poids et la priorité de chaque objectif. Les poids internes à un niveau ne doivent pas annuler un niveau supérieur.
 4. Retourner `OPTIMAL` uniquement avec preuve sur tous les objectifs, `FEASIBLE` pour une solution vérifiée sans preuve d’optimalité, `INFEASIBLE` pour une impossibilité démontrée du modèle et `UNKNOWN` si aucune conclusion. Un OF non placé dans une solution partielle ne prouve pas l’infaisabilité globale. Distinguer également refus d’entrée, échec et annulation. Sous limite de temps, afficher meilleure solution vérifiée, borne et écart si disponibles. Un résultat inconnu sans solution ne peut être engagé.
 5. Pour la recette, fixer versions, ordre des entrées, graine, nombre de threads et budget déterministe. Canoniser les ex æquo et comparer affectations, dates, segments, statuts et raisons. Mesurer séparément la limite de temps réel. En exploitation conserver le résultat exact et les paramètres, sans promettre une reproduction bit à bit sous interruption temporelle.
+
+### Déclinaison industrielle MES-021
+
+Le format `mespa-industrial-v1` est distinct des petits cas historiques et sans repli implicite. Il conserve les UUID, secondes relatives, phases, fenêtres, éligibilités, précédences min/max, bornes externes, profils, paramètres et réservations. CP-SAT utilise des intervalles optionnels par fenêtre, une enveloppe anti-entrelacement par opération et slot, et un circuit de voisin immédiat pour les réglages ; aucune variable binaire par seconde n'est créée.
+
+Les segments retournés sont ordonnés, indexés et porteurs de leur ressource et de leurs phases. `allowPartial` rend le placement partiel explicite et les OF incomplets précèdent le retard dans l'objectif. `solutionKind` distingue optimum complet, optimum partiel, impossibilité dure et recherche indéterminée, séparément du statut CP-SAT et de la borne.
+
+Les contraintes non modélisées à ce jalon sont listées dans `unsupportedConstraints`, notamment les effectifs par phase et les restes sans répartition démontrable. La preuve porte uniquement sur `supported-constraints`. L'engagement est interdit avant MES-022 à MES-024. Le modèle et les règles de retour arrière sont actés dans l'[ADR 0035](../decisions/0035-contraintes-cpsat.md).
 
 ## REQ-APS-006 à 008 · Scénarios et explications
 
