@@ -12,7 +12,9 @@ La libération fige la révision article, la gamme et sa version, le graphe acyc
 
 `charge = réglage + démarrage + (quantité / quantitéDeRéférence) × tempsBrut / efficience`
 
-Le temps brut est celui de la quantité de référence. Calcul décimal ou rationnel, durées finales en secondes entières. Pour le solveur, il est proposé d’arrondir la durée totale à la seconde supérieure une seule fois, puis répartir les secondes sans perte entre segments. Rejeter une quantité de référence ou une efficience non positive, les valeurs non finies et les unités ambiguës. Convertir les pourcentages déclarés à l’entrée. Un ratio 1,10 vaut 110 %. Ne jamais déduire une unité de l’ordre de grandeur.
+Le temps brut est celui de la quantité de référence. Le calcul utilise des rationnels décimaux et des durées finales en secondes entières. Pour le solveur, la durée totale est arrondie à la seconde supérieure une seule fois, puis les secondes sont réparties sans perte entre réglage, démarrage et marche ; la marche reçoit le solde d’arrondi. Tout dépassement de la capacité entière sûre est refusé. Rejeter une quantité de référence ou une efficience absente, non positive ou non finie, ainsi que les unités ambiguës. Convertir les pourcentages déclarés à l’entrée. Un ratio 1,10 vaut 110 %. Ne jamais déduire une unité de l’ordre de grandeur : toute conversion directe ou inverse doit être déclarée dans `quantityConversions`.
+
+`calculerChargeDetaillee` retourne le total, le détail des phases, le reste, son origine et la version de règle. Une `derivedRunSeconds` facultative doit concorder avec la marche calculée et n’est jamais additionnée au temps brut. La règle courante `CHG-02-rationnel-v1` est portée par `engine.chargeRule`. Une ancienne photographie reste lisible, mais le worker refuse `charge-rule-stale` et la prévisualisation comme l’application refusent `VERSION_STALE` jusqu’à un recalcul explicite.
 
 | Quantité / référence | Temps brut | Réglage + démarrage | Ratio | Charge attendue |
 |---|---:|---:|---:|---:|
@@ -42,6 +44,6 @@ Aucune identité ni compétence individuelle. Zéro disponible bloque une demand
 
 ## REQ-PROG-001 · En-cours et sous-traitance
 
-Saisir quantités conformes, état, horodatage et reste à faire éventuel. Priorité au reste à faire validé puis à la quantité restante avec phases déjà réalisées déduites. À défaut, retrancher uniquement le travail effectivement consommé sur plages ouvertes, pauses exclues. Marquer l’estimation et son origine. Ne pas libérer automatiquement une machine encore déclarée occupée si le reste devient incertain.
+Saisir quantités conformes, état, horodatage et reste à faire éventuel. Priorité au reste à faire validé entier et horodaté, puis à la quantité restante avec phases déjà réalisées déduites. À défaut, retrancher uniquement le travail effectivement consommé sur l’union des plages réellement ouvertes, pauses et chevauchements exclus. Marquer l’estimation et son origine. Ne pas retrancher deux fois le réalisé. Un reste nul confirmé écarte le job correspondant. Ne pas libérer automatiquement une machine encore déclarée occupée si le reste devient incertain : tant que l’occupation est incertaine, la réservation conservative et son origine explicite sont conservées. Un avancement supérieur au lot, un UUID source absent ou une donnée de progression incohérente est refusé avec un code stable, sans durée de remplacement.
 
 Pour la sous-traitance simplifiée, utiliser un délai fixe paramétrable entre deux opérations, valeur initiale proposée de 3 600 s écoulées. Afficher la barre distinctement sans imputer du temps machine ou humain interne. Garder séparés le délai entre tâches et une future opération externe consommant une ressource.

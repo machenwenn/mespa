@@ -192,6 +192,7 @@ async function creerMonde(): Promise<Monde> {
 /** Crée une simulation DRAFT avec un résultat factice persisté. */
 async function creerSimulationAvecResultat(
   monde: Monde,
+  chargeRule = 'CHG-02-rationnel-v1',
 ): Promise<{ simulationId: string; jobId: string }> {
   return enTransaction(pool, async client => {
     const entree = {
@@ -210,7 +211,7 @@ async function creerSimulationAvecResultat(
       locks: [],
       planVersions: [],
       parameters: { seed: 0, threads: 1, timeBudgetSeconds: 30, objective: { levels: [] }, hypotheses: [] },
-      engine: { solver: 'test', model: 'v1', profile: 'defaut' },
+      engine: { solver: 'test', model: 'v1', profile: 'defaut', chargeRule },
     }
     const fp = fingerprint(entree)
     const inputRow = await client.query<{ id: string }>(
@@ -658,5 +659,31 @@ avecBase('TX-01 · concurrence sur application de simulation', () => {
         contexte: ctx,
       }),
     ).rejects.toMatchObject({ code: 'CONFLICT' })
+  })
+})
+
+avecBase('CHG-02 · engagement refusé si la règle de charge est dépassée', () => {
+  it('ne délivre aucun jeton et ne modifie aucune version pour une ancienne règle', async () => {
+    const monde = await creerMonde()
+    const opA = await operation(monde.slotId)
+    const ctx = contexte([opA], [{ id: monde.slotId }])
+    await engagerInitial(monde, [
+      { operationId: opA.id, slotId: monde.slotId, debut: 10 * H, fin: 11 * H },
+    ], ctx)
+    const { simulationId } = await creerSimulationAvecResultat(monde, 'CHG-01')
+
+    await expect(previsualiserApplicationSimulation(pool, {
+      simulationId,
+      acteurId: monde.ordonnanceurId,
+      correlationId: crypto.randomUUID(),
+      workOrderIds: [opA.orderId],
+      segmentsProposes: [
+        { operationId: opA.id, slotId: monde.slotId, startAt: instant(50 * H), endAt: instant(51 * H) },
+      ],
+      contexte: ctx,
+    })).rejects.toMatchObject({ code: 'VERSION_STALE' })
+
+    expect(await pool.query('SELECT COUNT(*)::int AS n FROM simulation_preview')).toMatchObject({ rows: [{ n: 0 }] })
+    expect(await lireVersions(pool, monde.sectionId)).toHaveLength(1)
   })
 })

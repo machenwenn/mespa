@@ -6,6 +6,7 @@
 import {
   recomposerPlanSelection,
   verifierPlan,
+  VERSION_REGLE_CHARGE,
   type ContextePlanification,
   type PlanSegment,
 } from '@mespa/domain'
@@ -98,6 +99,16 @@ interface ResumePreview {
   segmentsRecomposes: SegmentCommande[]
 }
 
+export function controlerRegleChargeSimulation(payload: unknown): void {
+  const version = (payload as { engine?: { chargeRule?: unknown } } | null)?.engine?.chargeRule
+  if (version !== VERSION_REGLE_CHARGE) {
+    throw new ErreurCommandePlanning(
+      'VERSION_STALE',
+      `règle de charge obsolète ou absente ; un recalcul explicite avec ${VERSION_REGLE_CHARGE} est requis`,
+    )
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Prévisualisation : recomposition + revalidation + jeton lié aux versions.
 // ---------------------------------------------------------------------------
@@ -120,6 +131,13 @@ export async function previsualiserApplicationSimulation(
     }
 
     await controlerDroit(client, c.acteurId, 'aps.read', simulation.sectionId)
+
+    const entree = await client.query<{ fingerprint: string; payload: unknown }>(
+      'SELECT si.fingerprint, si.payload FROM simulation s JOIN simulation_input si ON si.id = s.input_id WHERE s.id = $1',
+      [c.simulationId],
+    )
+    controlerRegleChargeSimulation(entree.rows[0]?.payload)
+    const inputFingerprint = entree.rows[0]?.fingerprint ?? ''
 
     const courante = await verrouillerSection(client, simulation.sectionId)
     if (!courante) throw new ErreurCommandePlanning('NOT_FOUND', 'aucun plan engagé sur cette section')
@@ -145,13 +163,6 @@ export async function previsualiserApplicationSimulation(
     if (!resultat.ok) {
       throw new ErreurCommandePlanning('CONFLICT', 'plan recomposé invalide : la sélection est refusée', resultat.violations)
     }
-
-    // Empreinte de l'entrée de simulation pour lier le jeton à la photographie.
-    const entree = await client.query<{ fingerprint: string }>(
-      'SELECT si.fingerprint FROM simulation s JOIN simulation_input si ON si.id = s.input_id WHERE s.id = $1',
-      [c.simulationId],
-    )
-    const inputFingerprint = entree.rows[0]?.fingerprint ?? ''
 
     const token = crypto.randomUUID()
     const segmentsDto = resultat.segments.map(s => versDto(origine, s))
@@ -263,10 +274,11 @@ export async function appliquerSimulation(
         throw new ErreurCommandePlanning('VERSION_STALE', `version prévisualisée ${jeton.plan_version_number}, version courante ${courante.version}`)
       }
 
-      const entree = await client.query<{ fingerprint: string }>(
-        'SELECT fingerprint FROM simulation_input WHERE id = $1',
+      const entree = await client.query<{ fingerprint: string; payload: unknown }>(
+        'SELECT fingerprint, payload FROM simulation_input WHERE id = $1',
         [simulation.input_id],
       )
+      controlerRegleChargeSimulation(entree.rows[0]?.payload)
       if (entree.rows[0] && jeton.input_fingerprint !== entree.rows[0].fingerprint) {
         throw new ErreurCommandePlanning('VERSION_STALE', 'empreinte d’entrée modifiée depuis la prévisualisation')
       }

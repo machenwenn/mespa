@@ -1,0 +1,228 @@
+import { describe, expect, it } from 'vitest'
+
+import { SimulationInput } from '@mespa/contracts'
+import { ErreurCharge } from '@mespa/domain'
+import { chargerCas } from '@mespa/solver-adapter'
+
+import { construireCasSolveur } from '../src/simulation.js'
+
+const REF = '2027-01-11T08:00:00Z'
+const OF_1 = '11111111-1111-4111-8111-111111111111'
+const OF_2 = '22222222-2222-4222-8222-222222222222'
+const OP_1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+const OP_2 = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+const SECTION = '33333333-3333-4333-8333-333333333333'
+const SLOT = '44444444-4444-4444-8444-444444444444'
+
+function entreeCharge(): SimulationInput {
+  return {
+    schemaVersion: 1,
+    inputId: '55555555-5555-4555-8555-555555555555',
+    correlationId: '66666666-6666-4666-8666-666666666666',
+    referenceDate: REF,
+    timezone: 'UTC',
+    horizonSeconds: 100_000,
+    sections: [{ id: SECTION, code: 'ATELIER-FICTIF', profileId: SECTION, profileVersion: 1, priorities: [] }],
+    workOrders: [
+      { id: OF_1, sectionId: SECTION, state: 'RELEASED', quantity: 100, unit: 'piece', createdAt: REF },
+      { id: OF_2, sectionId: SECTION, state: 'RELEASED', quantity: 20, unit: 'piece', createdAt: REF },
+    ],
+    operations: [
+      {
+        id: OP_1,
+        orderId: OF_1,
+        label: 'Usinage OF 1',
+        phaseDurations: { setup: 0, startup: 0, run: 3600 },
+        quantityReference: 10,
+        quantityReferenceUnit: 'piece',
+        rawTimeSeconds: 3600,
+        efficiencyRatio: 1,
+        interruptible: false,
+        earliestStart: REF,
+        eligibleSlotIds: [SLOT],
+        workforceNeeds: [],
+        started: false,
+        minDelaySeconds: 0,
+      },
+      {
+        id: OP_2,
+        orderId: OF_2,
+        label: 'Usinage OF 2',
+        phaseDurations: { setup: 0, startup: 0, run: 3600 },
+        quantityReference: 10,
+        quantityReferenceUnit: 'piece',
+        rawTimeSeconds: 3600,
+        efficiencyRatio: 1,
+        interruptible: false,
+        earliestStart: REF,
+        eligibleSlotIds: [SLOT],
+        workforceNeeds: [],
+        started: false,
+        minDelaySeconds: 0,
+      },
+    ],
+    resources: [{ id: SECTION, sectionId: SECTION, code: 'M-01', slots: [{ id: SLOT, label: 'Broche' }] }],
+    calendars: [],
+    workforcePools: [],
+    locks: [],
+    planVersions: [],
+    parameters: {
+      seed: 42,
+      threads: 1,
+      timeBudgetSeconds: 30,
+      objective: { levels: [{ name: 'weightedTardiness', weight: 1 }] },
+      hypotheses: [],
+    },
+    engine: { solver: 'cpsat', model: 'test', profile: 'micro', chargeRule: 'CHG-02-rationnel-v1' },
+  }
+}
+
+interface PreuveCharge {
+  chargeRuleVersion: string
+  operations: {
+    operationId: string
+    orderId: string
+    totalSeconds: number
+    setupSeconds: number
+    startupSeconds: number
+    runSeconds: number
+    remainingSeconds: number
+    origin: string
+    reservationConservee: boolean
+    ruleVersion: string
+  }[]
+}
+
+function preuveCharge(expected: unknown): PreuveCharge {
+  return expected as PreuveCharge
+}
+
+function codeErreurWorker(payload: unknown): string {
+  try {
+    construireCasSolveur(payload)
+  } catch (erreur) {
+    if (erreur instanceof ErreurCharge) return erreur.code
+    throw erreur
+  }
+  throw new Error('entrée invalide acceptée par le worker')
+}
+
+describe('CHG-02 · charge transmise au solveur', () => {
+  it('calcule 36 000 s pour 100 pièces à 3 600 s pour dix', () => {
+    const entree = SimulationInput.parse(entreeCharge())
+    const cas = construireCasSolveur(entree)
+
+    expect(cas.jobs.find(job => job.id === OP_1)?.duration).toBe(36_000)
+    const preuve = preuveCharge(cas.expected)
+    expect(preuve.operations.find(operation => operation.operationId === OP_1)).toMatchObject({
+      orderId: OF_1,
+      totalSeconds: 36_000,
+      setupSeconds: 0,
+      startupSeconds: 0,
+      runSeconds: 36_000,
+      remainingSeconds: 36_000,
+      origin: 'charge-calculee',
+    })
+    expect(chargerCas(cas).jobs.find(job => job.id === OP_1)?.duration).toBe(36_000)
+  })
+
+  it('conserve les identités et charges avec deux OF et les tableaux inversés', () => {
+    const normal = entreeCharge()
+    const inverse = entreeCharge()
+    inverse.workOrders.reverse()
+    inverse.operations.reverse()
+
+    const casNormal = construireCasSolveur(SimulationInput.parse(normal))
+    const casInverse = construireCasSolveur(SimulationInput.parse(inverse))
+    const durations = Object.fromEntries(casNormal.jobs.map(job => [job.id, job.duration]))
+    expect(durations).toEqual({ [OP_1]: 36_000, [OP_2]: 7_200 })
+    expect(casInverse).toEqual(casNormal)
+  })
+
+  it('transmet le reste validé de 900 s et omet le reste nul confirmé', () => {
+    const entree = entreeCharge()
+    entree.operations[0] = {
+      ...entree.operations[0]!,
+      started: true,
+      progress: {
+        conformingQuantity: 40,
+        completedPhases: ['setup', 'startup'],
+        validatedRemainingSeconds: 900,
+        validatedAt: REF,
+      },
+    }
+    entree.operations[1] = {
+      ...entree.operations[1]!,
+      started: true,
+      progress: { validatedRemainingSeconds: 0, validatedAt: REF },
+    }
+
+    const cas = construireCasSolveur(SimulationInput.parse(entree))
+    expect(cas.jobs).toHaveLength(1)
+    expect(cas.jobs[0]).toMatchObject({ id: OP_1, duration: 900 })
+    expect(cas.jobs.some(job => job.duration === 1)).toBe(false)
+    const preuve = preuveCharge(cas.expected)
+    expect(preuve.operations.find(operation => operation.operationId === OP_2)).toMatchObject({
+      remainingSeconds: 0,
+      origin: 'reste-valide',
+    })
+  })
+
+  it('transmet 21 600 s après 40 pièces conformes et phases initiales terminées', () => {
+    const entree = entreeCharge()
+    entree.operations = [{
+      ...entree.operations[0]!,
+      started: true,
+      progress: { conformingQuantity: 40, completedPhases: ['setup', 'startup'] },
+    }]
+
+    const cas = construireCasSolveur(SimulationInput.parse(entree))
+    expect(cas.jobs[0]).toMatchObject({ id: OP_1, duration: 21_600 })
+    const preuve = preuveCharge(cas.expected)
+    expect(preuve.operations[0]).toMatchObject({ totalSeconds: 36_000, remainingSeconds: 21_600, origin: 'quantite-restante' })
+  })
+
+  it('retranche uniquement le travail sur les plages ouvertes', () => {
+    const entree = entreeCharge()
+    entree.referenceDate = '2027-01-12T08:00:00Z'
+    entree.workOrders = [{ ...entree.workOrders[0]!, quantity: 10 }]
+    entree.operations = [{
+      ...entree.operations[0]!,
+      rawTimeSeconds: 7200,
+      started: true,
+      progress: {
+        workStartedAt: '2027-01-11T16:00:00Z',
+        openWindows: [
+          { from: '2027-01-11T16:00:00Z', to: '2027-01-11T17:00:00Z' },
+          { from: '2027-01-12T08:00:00Z', to: '2027-01-12T17:00:00Z' },
+        ],
+      },
+    }]
+
+    const cas = construireCasSolveur(SimulationInput.parse(entree))
+    expect(cas.jobs[0]).toMatchObject({ id: OP_1, duration: 3_600 })
+    expect((preuveCharge(cas.expected)).operations[0]?.origin).toBe('travail-consomme')
+  })
+
+  it('expose les codes du domaine sans créer de durée de remplacement', () => {
+    const referenceZero = entreeCharge()
+    referenceZero.operations[0]!.quantityReference = 0
+    expect(codeErreurWorker(referenceZero)).toBe('quantity-reference-not-positive')
+
+    const uniteIncoherente = entreeCharge()
+    uniteIncoherente.operations[0]!.quantityReferenceUnit = 'kg'
+    expect(codeErreurWorker(uniteIncoherente)).toBe('unit-mismatch')
+
+    const orpheline = entreeCharge()
+    orpheline.workOrders = [orpheline.workOrders[0]!]
+    orpheline.operations = [orpheline.operations[0]!]
+    orpheline.operations[0]!.orderId = '99999999-9999-4999-8999-999999999999'
+    expect(codeErreurWorker(orpheline)).toBe('work-order-not-found')
+  })
+
+  it('refuse une règle de charge dépassée et demande un recalcul explicite', () => {
+    const entree = entreeCharge()
+    entree.engine.chargeRule = 'CHG-01'
+    expect(codeErreurWorker(entree)).toBe('charge-rule-stale')
+  })
+})

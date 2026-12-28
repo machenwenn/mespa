@@ -77,4 +77,36 @@ describe('aller-retour d’une simulation', () => {
     expect(entree.parameters.threads).toBe(1)
     expect(entree.parameters.timeBudgetSeconds).toBe(60)
   })
+
+  it('valide les conversions et l’avancement horodaté ajoutés par CHG-02', () => {
+    const brut = exempleSimulationInput()
+    brut.quantityConversions = [{ fromUnit: 'kg', toUnit: 'piece', factor: 10 }]
+    brut.operations[0]!.derivedRunSeconds = 7200
+    brut.operations[0]!.started = true
+    brut.operations[0]!.progress = {
+      conformingQuantity: 5,
+      completedPhases: ['setup'],
+      validatedRemainingSeconds: 900,
+      validatedAt: '2027-01-11T08:30:00+01:00',
+      occupied: true,
+      occupancyCertain: true,
+      workStartedAt: '2027-01-11T08:00:00+01:00',
+      openWindows: [{ from: '2027-01-11T08:00:00+01:00', to: '2027-01-11T17:00:00+01:00' }],
+    }
+    const entree = SimulationInput.parse(brut)
+    expect(entree.quantityConversions?.[0]?.factor).toBe(10)
+    expect(entree.operations[0]?.progress?.validatedRemainingSeconds).toBe(900)
+    expect(entree.operations[0]?.derivedRunSeconds).toBe(7200)
+  })
+
+  it('reste lisible sans les champs additifs de CHG-02', () => {
+    const brut = exempleSimulationInput()
+    delete brut.operations[0]!.quantityReferenceUnit
+    delete brut.engine.chargeRule
+    const entree = SimulationInput.parse(brut)
+    expect(entree.operations[0]?.quantityReferenceUnit).toBeUndefined()
+    expect(entree.operations[0]?.progress).toBeUndefined()
+    expect(entree.quantityConversions).toBeUndefined()
+    expect(entree.engine.chargeRule).toBeUndefined()
+  })
 })

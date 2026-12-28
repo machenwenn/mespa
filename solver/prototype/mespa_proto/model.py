@@ -36,18 +36,23 @@ class Problem:
         if data.get("unit") != "second":
             raise ValueError("unit doit être 'second'")
         workforce = data.get("workforce")
-        jobs = tuple(
-            Job(
-                id=str(job["id"]),
-                duration=int(job["duration"]),
-                priority=int(job.get("priority", 1)),
-                due=int(job["due"]) if job.get("due") is not None else None,
-                weight=int(job.get("weight", 1)),
-                release=int(job.get("release", 0)),
-                workers=int(job.get("workers", 0)),
+        jobs_list = []
+        for job in data["jobs"]:
+            duration = job["duration"]
+            if isinstance(duration, bool) or not isinstance(duration, int):
+                raise ValueError(f"durée entière requise pour {job['id']}")
+            jobs_list.append(
+                Job(
+                    id=str(job["id"]),
+                    duration=duration,
+                    priority=int(job.get("priority", 1)),
+                    due=int(job["due"]) if job.get("due") is not None else None,
+                    weight=int(job.get("weight", 1)),
+                    release=int(job.get("release", 0)),
+                    workers=int(job.get("workers", 0)),
+                )
             )
-            for job in data["jobs"]
-        )
+        jobs = tuple(jobs_list)
         for job in jobs:
             if job.duration <= 0:
                 raise ValueError(f"durée non positive pour {job.id}")

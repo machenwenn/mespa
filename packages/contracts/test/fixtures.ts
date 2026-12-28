@@ -45,6 +45,7 @@ export function exempleSimulationInput(): SimulationInput {
         label: 'Usinage',
         phaseDurations: { setup: 1800, startup: 0, run: 3600 },
         quantityReference: 10,
+        quantityReferenceUnit: 'piece',
         rawTimeSeconds: 3600,
         efficiencyRatio: 1,
         interruptible: true,
@@ -112,6 +113,6 @@ export function exempleSimulationInput(): SimulationInput {
       objective: { levels: [{ name: 'weightedTardiness', weight: 1 }] },
       hypotheses: [],
     },
-    engine: { solver: 'cpsat', model: '0.1.0', profile: 'pilote-1' },
+    engine: { solver: 'cpsat', model: '0.1.0', profile: 'pilote-1', chargeRule: 'CHG-02-rationnel-v1' },
   }
 }

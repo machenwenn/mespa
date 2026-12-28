@@ -67,6 +67,18 @@ class TestHum01(unittest.TestCase):
 
 
 class TestLimites(unittest.TestCase):
+    def test_duration_flottante_ou_booleenne_refusee_sans_conversion(self):
+        for duration in (1.5, True):
+            cas = {
+                "caseId": "CHG-02",
+                "unit": "second",
+                "horizon": 100,
+                "machineCount": 1,
+                "jobs": [{"id": "X", "duration": duration}],
+            }
+            with self.subTest(duration=duration), self.assertRaisesRegex(ValueError, "durée entière"):
+                Problem.from_dict(cas)
+
     def test_cas_infaisable_prouve(self):
         cas = {
             "caseId": "INFEASIBLE",
