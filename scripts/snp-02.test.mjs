@@ -202,9 +202,12 @@ test('SNP-02 · POST HTTP puis job lu par le worker et CP-SAT réels', { timeout
   const resultat = await enTransaction(pool, client => lireResultatSimulation(client, accepted.simulationId))
   assertStrict.ok(resultat)
   assertStrict.equal(resultat.payload.verified, true)
-  assertStrict.equal(resultat.payload.assignments.length, 1)
-  assertStrict.equal(resultat.payload.assignments[0].jobId, monde.operationId)
-  assertStrict.equal(resultat.payload.assignments[0].end - resultat.payload.assignments[0].start, 3600)
+  assertStrict.equal(resultat.payload.format, 'mespa-industrial-v1')
+  assertStrict.equal(resultat.payload.segments.length, 1)
+  assertStrict.equal(resultat.payload.segments[0].operationId, monde.operationId)
+  assertStrict.equal(resultat.payload.segments[0].slotId, monde.slotId)
+  assertStrict.equal(resultat.payload.segments[0].end - resultat.payload.segments[0].start, 3600)
+  assertStrict.equal(resultat.payload.engageable, false)
 
   const rejou = await fetch(`http://127.0.0.1:${PORT}/api/v1/simulations`, {
     method: 'POST',

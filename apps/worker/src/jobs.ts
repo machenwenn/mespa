@@ -26,7 +26,7 @@ import {
   transitionSimulation,
   type JobRow,
 } from '@mespa/persistence'
-import { resoudre, type SortieAdaptateur } from '@mespa/solver-adapter'
+import { resoudre, type ResultatIndustriel, type SortieAdaptateur } from '@mespa/solver-adapter'
 
 import { construireCasSolveur } from './simulation.js'
 
@@ -83,19 +83,24 @@ export async function traiterProchainJob(
 
   // Arrêt coopératif : renouveller le bail pendant que le solveur tourne.
   let bailPerdu = false
+  const calculAnnulation = new AbortController()
   const minuteur = setInterval(() => {
     void pool
       .connect()
       .then(async c => {
         try {
           const ok = await renouvelerBailJob(c, job.id, workerId, leaseToken, leaseSeconds)
-          if (!ok) bailPerdu = true
+          if (!ok) {
+            bailPerdu = true
+            calculAnnulation.abort()
+          }
         } finally {
           c.release()
         }
       })
       .catch(() => {
         bailPerdu = true
+        calculAnnulation.abort()
       })
   }, Math.max(1000, (leaseSeconds * 1000) / 3))
 
@@ -128,13 +133,14 @@ export async function traiterProchainJob(
       }
       throw erreur
     }
-    const sortie: SortieAdaptateur = bailPerdu
+    const sortie: SortieAdaptateur<ResultatIndustriel> = bailPerdu
       ? { ok: false, statut: 'CANCELLED', detail: 'bail perdu avant calcul' }
       : await resoudre(cas, {
           pythonPath: options.pythonPath,
           budgetSeconds: options.budgetSeconds ?? entreeValidee.parameters.timeBudgetSeconds,
           threads: entreeValidee.parameters.threads,
           seed: entreeValidee.parameters.seed,
+          signal: calculAnnulation.signal,
         })
 
     clearInterval(minuteur)
@@ -203,7 +209,7 @@ async function ecrireResultat(
   jobId: string,
   workerId: string,
   leaseToken: number,
-  sortie: Extract<SortieAdaptateur, { ok: true }>,
+  sortie: Extract<SortieAdaptateur<ResultatIndustriel>, { ok: true }>,
 ): Promise<'ok' | 'stale' | 'cancelled'> {
   const client = await pool.connect()
   try {

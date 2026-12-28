@@ -37,7 +37,8 @@ node scripts/generate.mjs 42 1000 > /tmp/mespa-1000.json
 | `pnpm --filter @mespa/worker start` | Démarre le worker, sa sonde et le traitement des jobs de simulation |
 | `docker compose -f infra/docker-compose.yml up -d` | PostgreSQL local (voir [infra/docker-compose.yml](infra/docker-compose.yml)) |
 | `pnpm db:migrate` / `pnpm db:rollback` / `pnpm db:status` | Migrations réversibles de `infra/migrations` via `scripts/migrate.mjs` |
-| `cd solver/prototype && .venv/Scripts/python -m unittest discover -s tests` | Tests du prototype de solveur MES-002 (OPT-01, HUM-01) |
+| `cd solver/prototype && .venv/Scripts/python -m unittest discover -s tests` | Tests du solveur (OPT-01, HUM-01, OPT-04 et vérifications indépendantes) |
+| `node --test scripts/opt-04.test.mjs` | Parcours photographie métier → worker → CP-SAT → segments, après build et avec `MESPA_PYTHON` |
 
 La configuration locale se déclare dans `infra/.env` à partir de [infra/.env.example](infra/.env.example) (valeurs fictives uniquement). Télémétrie désactivée par `NEXT_TELEMETRY_DISABLED=1`.
 
@@ -53,7 +54,7 @@ Pour les essais d’intégration, suivre [la préparation des contrôles](AGENTS
 | Que se passe-t-il après un déplacement ou une application partielle ? | [Gantt, versions et transactions](docs/specs/planning.md) |
 | Comment interfacer web, calcul et stockage ? | [Architecture](docs/architecture.md) · [API et SSE](docs/specs/api.md) |
 | Quels choix sont actés ou proposés ? | [Registre des décisions](docs/decisions/README.md) |
-| Comment accepter une livraison ? | [Recette](docs/recette/README.md) · [Exploitation](docs/exploitation.md) |
+| Comment accepter une livraison ? | [Recette](docs/recette/README.md) · [Preuve OPT-04](docs/recette/MES-021-preuve.md) · [Exploitation](docs/exploitation.md) |
 | Quelles leçons tirer d’OpenMES ? | [Revue des sources publiques](docs/references/openmes.md) |
 
 ## Première démonstration attendue

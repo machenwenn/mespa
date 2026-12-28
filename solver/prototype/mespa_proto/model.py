@@ -6,7 +6,7 @@ entiers positifs. Un travail non placé porte une raison exploitable.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 
 
 STATUS = ("OPTIMAL", "FEASIBLE", "INFEASIBLE", "UNKNOWN")
@@ -131,3 +131,499 @@ def evaluate(problem: Problem, assignments: tuple[Assignment, ...]) -> tuple[int
             tardiness += job.weight * max(0, a.end - job.due)
         makespan = max(makespan, a.end)
     return tardiness, makespan
+
+
+INDUSTRIAL_FORMAT = "mespa-industrial-v1"
+
+
+def _integer(value, label: str, minimum: int | None = None) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{label} : entier requis")
+    if minimum is not None and value < minimum:
+        raise ValueError(f"{label} : valeur minimale {minimum}")
+    return value
+
+
+def _identifier(value, label: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"{label} : identifiant requis")
+    return value
+
+
+@dataclass(frozen=True)
+class PhaseSeconds:
+    setup: int = 0
+    startup: int = 0
+    run: int = 0
+    unallocated: int = 0
+
+    @classmethod
+    def from_dict(cls, data: dict, label: str) -> "PhaseSeconds":
+        return cls(
+            setup=_integer(data.get("setup"), f"{label}.setup", 0),
+            startup=_integer(data.get("startup"), f"{label}.startup", 0),
+            run=_integer(data.get("run"), f"{label}.run", 0),
+            unallocated=_integer(data.get("unallocated"), f"{label}.unallocated", 0),
+        )
+
+    @property
+    def total(self) -> int:
+        return self.setup + self.startup + self.run + self.unallocated
+
+    @property
+    def production(self) -> int:
+        return self.startup + self.run + self.unallocated
+
+
+@dataclass(frozen=True)
+class Window:
+    start: int
+    end: int
+
+
+@dataclass(frozen=True)
+class IndustrialSlot:
+    id: str
+    resource_id: str
+    windows: tuple[Window, ...]
+    initial_setup_key: str | None
+
+
+@dataclass(frozen=True)
+class FixedSegment:
+    operation_id: str
+    order_id: str
+    slot_id: str
+    resource_id: str
+    start: int
+    end: int
+    setup_key: str | None
+    setup_seconds: int
+
+
+@dataclass(frozen=True)
+class Precedence:
+    operation_id: str
+    min_delay_seconds: int
+    max_delay_seconds: int | None = None
+    completed_end_seconds: int | None = None
+
+
+@dataclass(frozen=True)
+class WorkforceNeed:
+    pool_id: str
+    setup: int
+    startup: int
+    run: int
+
+
+@dataclass(frozen=True)
+class IndustrialOperation:
+    id: str
+    order_id: str
+    duration_seconds: int
+    release: int
+    due: int | None
+    weight: int
+    interruptible: bool
+    eligible_slot_ids: tuple[str, ...]
+    phases: PhaseSeconds
+    predecessors: tuple[Precedence, ...]
+    setup_key: str | None
+    started: bool
+    fixed_required: bool
+    fixed_segments: tuple[FixedSegment, ...]
+    invalid_reason: dict | None
+    workforce_needs: tuple[WorkforceNeed, ...]
+
+    @property
+    def production_seconds(self) -> int:
+        return self.phases.production
+
+
+@dataclass(frozen=True)
+class Reservation(FixedSegment):
+    external: bool = True
+    workforce_needs: tuple[WorkforceNeed, ...] = field(default_factory=tuple)
+
+
+@dataclass(frozen=True)
+class SetupRule:
+    id: str
+    section_id: str
+    from_setup_key: str
+    to_setup_key: str
+    setup_seconds: int
+
+
+@dataclass(frozen=True)
+class StaffingWindow:
+    pool_id: str
+    start: int
+    end: int
+    headcount: int
+
+
+@dataclass(frozen=True)
+class IndustrialProblem:
+    case_id: str
+    horizon: int
+    slots: tuple[IndustrialSlot, ...]
+    operations: tuple[IndustrialOperation, ...]
+    reservations: tuple[Reservation, ...]
+    setup_rules: tuple[SetupRule, ...]
+    workforce_pools: tuple[StaffingWindow, ...]
+    parameters: dict
+    profile: dict | None
+    allow_partial: bool
+    engagement_allowed: bool
+    unsupported_constraints: tuple[str, ...]
+    expected: dict | None = None
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "IndustrialProblem":
+        if data.get("format") != INDUSTRIAL_FORMAT:
+            raise ValueError("format mespa-industrial-v1 requis")
+        if data.get("unit") != "second":
+            raise ValueError("unit doit être 'second'")
+        case_id = _identifier(data.get("caseId"), "caseId")
+        horizon = _integer(data.get("horizon"), "horizon", 1)
+        slots = []
+        slot_map = {}
+        for index, raw in enumerate(data.get("slots", [])):
+            slot_id = _identifier(raw.get("id"), f"slots[{index}].id")
+            if slot_id in slot_map:
+                raise ValueError(f"slot dupliqué {slot_id}")
+            resource_id = _identifier(raw.get("resourceId"), f"slots[{index}].resourceId")
+            initial = raw.get("initialSetupKey")
+            if initial is not None:
+                initial = _identifier(initial, f"slots[{index}].initialSetupKey")
+            windows = []
+            previous_end = None
+            for raw_window in raw.get("windows", []):
+                start = _integer(raw_window.get("start"), f"fenêtre {slot_id}.start")
+                end = _integer(raw_window.get("end"), f"fenêtre {slot_id}.end")
+                if end <= start or (previous_end is not None and start < previous_end):
+                    raise ValueError(f"fenêtres non triées ou chevauchantes pour {slot_id}")
+                windows.append(Window(start, end))
+                previous_end = end
+            slot = IndustrialSlot(slot_id, resource_id, tuple(windows), initial)
+            slots.append(slot)
+            slot_map[slot_id] = slot
+
+        def fixed_segment(raw: dict, label: str) -> FixedSegment:
+            start = _integer(raw.get("start"), f"{label}.start")
+            end = _integer(raw.get("end"), f"{label}.end")
+            if end <= start:
+                raise ValueError(f"{label} : durée non positive")
+            setup_key = raw.get("setupKey")
+            if setup_key is not None:
+                setup_key = _identifier(setup_key, f"{label}.setupKey")
+            return FixedSegment(
+                operation_id=_identifier(raw.get("operationId"), f"{label}.operationId"),
+                order_id=_identifier(raw.get("orderId"), f"{label}.orderId"),
+                slot_id=_identifier(raw.get("slotId"), f"{label}.slotId"),
+                resource_id=_identifier(raw.get("resourceId"), f"{label}.resourceId"),
+                start=start,
+                end=end,
+                setup_key=setup_key,
+                setup_seconds=_integer(raw.get("setupSeconds"), f"{label}.setupSeconds", 0),
+            )
+
+        operations = []
+        operation_map = {}
+        for index, raw in enumerate(data.get("operations", [])):
+            operation_id = _identifier(raw.get("id"), f"operations[{index}].id")
+            if operation_id in operation_map:
+                raise ValueError(f"opération dupliquée {operation_id}")
+            order_id = _identifier(raw.get("orderId"), f"operations[{index}].orderId")
+            phase = PhaseSeconds.from_dict(raw.get("phases", {}), f"operations[{index}].phases")
+            duration = _integer(raw.get("durationSeconds"), f"operations[{index}].durationSeconds", 1)
+            if duration != phase.total:
+                raise ValueError(f"durée incohérente avec les phases pour {operation_id}")
+            due = raw.get("due")
+            if due is not None:
+                due = _integer(due, f"operations[{index}].due")
+            weight = raw.get("weight")
+            if isinstance(weight, bool) or not isinstance(weight, (int, float)) or weight <= 0:
+                raise ValueError(f"poids positif requis pour {operation_id}")
+            eligible = tuple(_identifier(value, f"slot éligible de {operation_id}") for value in raw.get("eligibleSlotIds", []))
+            if not eligible or len(set(eligible)) != len(eligible):
+                raise ValueError(f"slots éligibles requis et uniques pour {operation_id}")
+            for slot_id in eligible:
+                if slot_id not in slot_map:
+                    raise ValueError(f"slot {slot_id} absent pour {operation_id}")
+            predecessors = []
+            for raw_predecessor in raw.get("predecessors", []):
+                minimum = _integer(raw_predecessor.get("minDelaySeconds"), f"délai minimal de {operation_id}", 0)
+                maximum = raw_predecessor.get("maxDelaySeconds")
+                if maximum is not None:
+                    maximum = _integer(maximum, f"délai maximal de {operation_id}", 0)
+                    if maximum < minimum:
+                        raise ValueError(f"délais incohérents pour {operation_id}")
+                completed = raw_predecessor.get("completedEndSeconds")
+                if completed is not None:
+                    completed = _integer(completed, f"borne de {operation_id}")
+                predecessors.append(Precedence(
+                    operation_id=_identifier(raw_predecessor.get("operationId"), f"prédécesseur de {operation_id}"),
+                    min_delay_seconds=minimum,
+                    max_delay_seconds=maximum,
+                    completed_end_seconds=completed,
+                ))
+            fixed = tuple(fixed_segment(value, f"segment fixe de {operation_id}") for value in raw.get("fixedSegments", []))
+            for segment in fixed:
+                slot = slot_map.get(segment.slot_id)
+                if (
+                    segment.operation_id != operation_id
+                    or segment.order_id != order_id
+                    or segment.slot_id not in eligible
+                    or slot is None
+                    or slot.resource_id != segment.resource_id
+                    or segment.end > horizon
+                ):
+                    raise ValueError(f"segment fixe incohérent pour {operation_id}")
+            needs = tuple(
+                WorkforceNeed(
+                    pool_id=_identifier(value.get("poolId"), f"groupe de {operation_id}"),
+                    setup=_integer(value.get("setup"), f"besoin setup de {operation_id}", 0),
+                    startup=_integer(value.get("startup"), f"besoin startup de {operation_id}", 0),
+                    run=_integer(value.get("run"), f"besoin run de {operation_id}", 0),
+                )
+                for value in raw.get("workforceNeeds", [])
+            )
+            setup_key = raw.get("setupKey")
+            if setup_key is not None:
+                setup_key = _identifier(setup_key, f"setupKey de {operation_id}")
+            invalid_reason = raw.get("invalidReason")
+            operation = IndustrialOperation(
+                id=operation_id,
+                order_id=order_id,
+                duration_seconds=duration,
+                release=_integer(raw.get("release"), f"release de {operation_id}", 0),
+                due=due,
+                weight=weight,
+                interruptible=raw.get("interruptible") is True,
+                eligible_slot_ids=eligible,
+                phases=phase,
+                predecessors=tuple(predecessors),
+                setup_key=setup_key,
+                started=raw.get("started") is True,
+                fixed_required=raw.get("fixedRequired") is True,
+                fixed_segments=fixed,
+                invalid_reason=invalid_reason,
+                workforce_needs=needs,
+            )
+            operations.append(operation)
+            operation_map[operation_id] = operation
+
+        visiting = set()
+        visited = set()
+
+        def visit(operation_id: str) -> None:
+            if operation_id in visited or operation_id not in operation_map:
+                return
+            if operation_id in visiting:
+                raise ValueError(f"cycle de précédence détecté sur {operation_id}")
+            visiting.add(operation_id)
+            for predecessor in operation_map[operation_id].predecessors:
+                visit(predecessor.operation_id)
+            visiting.remove(operation_id)
+            visited.add(operation_id)
+
+        for operation_id in operation_map:
+            visit(operation_id)
+
+        reservations = []
+        for index, raw in enumerate(data.get("reservations", [])):
+            segment = fixed_segment(raw, f"reservations[{index}]")
+            slot = slot_map.get(segment.slot_id)
+            if slot is None or slot.resource_id != segment.resource_id or segment.end > horizon:
+                raise ValueError(f"réservation {index} hors ressource ou horizon")
+            if not isinstance(raw.get("external"), bool):
+                raise ValueError(f"origine de réservation invalide pour {segment.operation_id}")
+            reservations.append(Reservation(
+                **asdict(segment),
+                external=raw["external"],
+                workforce_needs=tuple(
+                    WorkforceNeed(
+                        pool_id=_identifier(value.get("poolId"), f"groupe de réservation {segment.operation_id}"),
+                        setup=_integer(value.get("setup"), f"besoin setup de réservation {segment.operation_id}", 0),
+                        startup=_integer(value.get("startup"), f"besoin startup de réservation {segment.operation_id}", 0),
+                        run=_integer(value.get("run"), f"besoin run de réservation {segment.operation_id}", 0),
+                    )
+                    for value in raw.get("workforceNeeds", [])
+                ),
+            ))
+
+        setup_rules = tuple(
+            SetupRule(
+                id=_identifier(raw.get("id"), "setupRule.id"),
+                section_id=_identifier(raw.get("sectionId"), "setupRule.sectionId"),
+                from_setup_key=_identifier(raw.get("fromSetupKey"), "setupRule.fromSetupKey"),
+                to_setup_key=_identifier(raw.get("toSetupKey"), "setupRule.toSetupKey"),
+                setup_seconds=_integer(raw.get("setupSeconds"), "setupRule.setupSeconds", 0),
+            )
+            for raw in data.get("setupRules", [])
+        )
+        workforce_pools = tuple(
+            StaffingWindow(
+                pool_id=_identifier(raw.get("poolId"), "workforcePool.poolId"),
+                start=_integer(raw.get("start"), "workforcePool.start"),
+                end=_integer(raw.get("end"), "workforcePool.end"),
+                headcount=_integer(raw.get("headcount"), "workforcePool.headcount", 0),
+            )
+            for raw in data.get("workforcePools", [])
+        )
+        for plage in workforce_pools:
+            if plage.end <= plage.start:
+                raise ValueError(f"plage d'effectif invalide pour {plage.pool_id}")
+        parameters = data.get("parameters")
+        if not isinstance(parameters, dict):
+            raise ValueError("parameters requis")
+        _integer(parameters.get("seed"), "parameters.seed", 0)
+        _integer(parameters.get("threads"), "parameters.threads", 1)
+        _integer(parameters.get("timeBudgetSeconds"), "parameters.timeBudgetSeconds", 1)
+        if not isinstance(data.get("allowPartial"), bool) or not isinstance(data.get("engagementAllowed"), bool):
+            raise ValueError("allowPartial et engagementAllowed explicites requis")
+        unsupported = data.get("unsupportedConstraints")
+        if not isinstance(unsupported, list) or any(not isinstance(code, str) or not code for code in unsupported):
+            raise ValueError("unsupportedConstraints explicite requis")
+        unsupported_set = set(unsupported)
+        if any(operation.phases.unallocated > 0 for operation in operations):
+            unsupported_set.add("remaining-phase-allocation")
+        if any(need.setup + need.startup + need.run > 0 for operation in operations for need in operation.workforce_needs) or any(
+            need.setup + need.startup + need.run > 0 for reservation in reservations for need in reservation.workforce_needs
+        ):
+            unsupported_set.add("workforce-phases")
+        profile = data.get("profile")
+        if profile is not None and not isinstance(profile, dict):
+            raise ValueError("profile invalide")
+        expected = data.get("expected")
+        if expected is not None and not isinstance(expected, dict):
+            raise ValueError("expected invalide")
+        return cls(
+            case_id=case_id,
+            horizon=horizon,
+            slots=tuple(sorted(slots, key=lambda slot: slot.id)),
+            operations=tuple(sorted(operations, key=lambda operation: operation.id)),
+            reservations=tuple(sorted(reservations, key=lambda segment: (segment.start, segment.operation_id, segment.slot_id))),
+            setup_rules=setup_rules,
+            workforce_pools=workforce_pools,
+            parameters=parameters,
+            profile=profile,
+            allow_partial=data["allowPartial"],
+            engagement_allowed=data["engagementAllowed"],
+            unsupported_constraints=tuple(sorted(unsupported_set)),
+            expected=expected,
+        )
+
+
+@dataclass(frozen=True)
+class IndustrialSegment:
+    index: int
+    operation_id: str
+    order_id: str
+    slot_id: str
+    resource_id: str
+    start: int
+    end: int
+    phases: PhaseSeconds | None
+    fixed: bool
+
+    def to_dict(self) -> dict:
+        return {
+            "index": self.index,
+            "operationId": self.operation_id,
+            "orderId": self.order_id,
+            "slotId": self.slot_id,
+            "resourceId": self.resource_id,
+            "start": self.start,
+            "end": self.end,
+            "phases": asdict(self.phases) if self.phases is not None else None,
+            "fixed": self.fixed,
+        }
+
+
+@dataclass(frozen=True)
+class IndustrialOperationState:
+    operation_id: str
+    order_id: str
+    placed: bool
+    setup_seconds: int
+    duration_seconds: int
+    phases: PhaseSeconds
+    slot_id: str | None = None
+    first_start: int | None = None
+    real_end: int | None = None
+
+    def to_dict(self) -> dict:
+        result = {
+            "operationId": self.operation_id,
+            "orderId": self.order_id,
+            "placed": self.placed,
+            "setupSeconds": self.setup_seconds,
+            "durationSeconds": self.duration_seconds,
+            "phases": asdict(self.phases),
+        }
+        if self.slot_id is not None:
+            result["slotId"] = self.slot_id
+        if self.first_start is not None:
+            result["firstStart"] = self.first_start
+        if self.real_end is not None:
+            result["realEnd"] = self.real_end
+        return result
+
+
+@dataclass(frozen=True)
+class IndustrialSolution:
+    case_id: str
+    solver: str
+    solver_version: str
+    status: str
+    solution_kind: str
+    complete: bool
+    engageable: bool
+    segments: tuple[IndustrialSegment, ...]
+    reservations: tuple[IndustrialSegment, ...]
+    operation_states: tuple[IndustrialOperationState, ...]
+    unplaced: tuple[dict, ...]
+    incomplete_orders: int
+    weighted_tardiness: int
+    setup_seconds: int
+    makespan: int
+    parameters: dict
+    unsupported_constraints: tuple[str, ...]
+    wall_time_sec: float = 0.0
+    solve_time_sec: float = 0.0
+    bound: float | None = None
+    optimality_gap: float | None = None
+
+    def to_dict(self) -> dict:
+        placed = sum(1 for state in self.operation_states if state.placed)
+        return {
+            "format": INDUSTRIAL_FORMAT,
+            "caseId": self.case_id,
+            "solver": {"name": self.solver, "version": self.solver_version},
+            "status": self.status,
+            "solutionKind": self.solution_kind,
+            "complete": self.complete,
+            "engageable": self.engageable,
+            "verificationScope": "supported-constraints",
+            "parameters": self.parameters,
+            "segments": [segment.to_dict() for segment in self.segments],
+            "reservations": [segment.to_dict() for segment in self.reservations],
+            "operationStates": [state.to_dict() for state in self.operation_states],
+            "unplaced": list(self.unplaced),
+            "indicators": {
+                "incompleteOrders": self.incomplete_orders,
+                "weightedTardinessSeconds": self.weighted_tardiness,
+                "setupSeconds": self.setup_seconds,
+                "makespan": self.makespan,
+                "placedOperations": placed,
+                "unplacedOperations": len(self.operation_states) - placed,
+            },
+            "unsupportedConstraints": list(self.unsupported_constraints),
+            "timing": {"wallTimeSec": round(self.wall_time_sec, 6), "solveTimeSec": round(self.solve_time_sec, 6)},
+            **({"bound": self.bound} if self.bound is not None else {}),
+            **({"optimalityGap": self.optimality_gap} if self.optimality_gap is not None else {}),
+        }

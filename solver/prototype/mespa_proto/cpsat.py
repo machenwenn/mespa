@@ -12,7 +12,7 @@ import time
 import ortools
 from ortools.sat.python import cp_model
 
-from .model import Assignment, Problem, Solution, UnplacedJob, evaluate
+from .model import Assignment, IndustrialProblem, IndustrialSolution, Problem, Solution, UnplacedJob, evaluate
 
 
 def solve(
@@ -124,3 +124,14 @@ def solve(
         wall_time_sec=time.perf_counter() - start_wall,
         solve_time_sec=solve_time,
     )
+
+
+def solve_industrial(
+    problem: IndustrialProblem,
+    time_limit_sec: float = 30.0,
+    threads: int = 1,
+    seed: int = 0,
+) -> IndustrialSolution:
+    from .industrial_cpsat import solve
+
+    return solve(problem, time_limit_sec=time_limit_sec, threads=threads, seed=seed)

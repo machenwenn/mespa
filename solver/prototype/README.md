@@ -28,7 +28,7 @@ PuLP 3.3.0 avec CBC embarqué).
 Depuis ce dossier (`solver/prototype`) :
 
 ```sh
-# Tests unitaires (OPT-01, HUM-01, infaisabilité, vérification indépendante)
+# Tests unitaires (OPT-01, HUM-01, OPT-04, infaisabilité, vérification indépendante)
 .venv/Scripts/python -m unittest discover -s tests -v
 
 # Cas discriminant OPT-01 : solveur CP-SAT, référence gloutonne, alternative CBC
@@ -67,11 +67,18 @@ référence sont dans [examples/](examples/).
 Temps en secondes relatives à l'origine du cas. `OPTIMAL` n'est émis qu'avec
 preuve CP-SAT ; `INFEASIBLE` est une impossibilité démontrée du modèle.
 
-## Limites connues du prototype
+## Formats et limites
 
-- Machines identiques uniquement (pas encore d'éligibilité par travail).
-- PuLP/CBC discrétise le temps en pas de 60 s (multiple des durées du cas) ;
-  CP-SAT travaille en secondes entières.
-- Pas de précédences, de réglages dépendant du voisinage, de calendriers ni de
-  segments interruptibles : ces contraintes arrivent avec `packages/domain`.
-- Le prototype ne touche à aucune base de données.
+Les petits cas historiques sans `format` conservent le modèle à machines identiques. PuLP/CBC y discrétise le temps en pas de 60 s ; CP-SAT travaille en secondes entières. Ce format historique ne doit pas être utilisé pour une photographie industrielle.
+
+Le format `mespa-industrial-v1` est réservé à CP-SAT et refuse tout repli implicite. Il modélise les slots UUID et leurs fenêtres, l'éligibilité, les opérations continues ou interruptibles, les réservations, les précédences min/max et les réglages par voisin immédiat. Les intervalles optionnels et circuits évitent une variable binaire par seconde. Les segments de sortie portent les phases et les motifs structurés.
+
+Les effectifs humains par phase, les restes sans répartition de phases démontrable, les profils de priorité et les déplacements en zone limitée sont déclarés dans `unsupportedConstraints` lorsqu'ils ne sont pas modélisés. La vérification est limitée à `supported-constraints` et l'engagement reste interdit avant MES-022 à MES-024. Le prototype ne touche à aucune base de données.
+
+Depuis la racine, après build des paquets et du worker :
+
+```sh
+MESPA_PYTHON=solver/prototype/.venv/bin/python node --test scripts/opt-04.test.mjs
+```
+
+Ce scénario joint l'entrée métier, le JSON transmis et les segments retournés. Les choix de modèle et de retour arrière sont documentés dans l'[ADR 0035](../../docs/decisions/0035-contraintes-cpsat.md).

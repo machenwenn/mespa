@@ -4,3 +4,4 @@
 export * from './cas.js'
 export * from './adaptateur.js'
 export * from './hypotheses.js'
+export * from './verification-industrielle.js'

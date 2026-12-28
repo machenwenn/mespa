@@ -52,6 +52,7 @@ interface Monde {
   otherSectionId: string
   resourceId: string
   slotId: string
+  otherResourceId: string
   otherSlotId: string
   poolId: string
   externalPoolId: string
@@ -120,8 +121,8 @@ async function creerMonde(): Promise<Monde> {
     const site = await creerSite(client, `site-${crypto.randomUUID().slice(0, 8)}`, 'Europe/Paris')
     const sectionId = await creerSection(client, site.id, 'SNP-A', 'Section SNP A')
     const otherSectionId = await creerSection(client, site.id, 'SNP-B', 'Section SNP B')
-    const { resourceId, slotId } = await creerRessource(client, sectionId, 'M-SNP-A', 'Slot SNP A')
-    const { slotId: otherSlotId } = await creerRessource(client, otherSectionId, 'M-SNP-B', 'Slot SNP B')
+    const { resourceId, slotId } = await creerRessource(client, sectionId, 'M-SNP-A', 'Slot SNP A', 'machine', 'SERIE-SNP')
+    const { resourceId: otherResourceId, slotId: otherSlotId } = await creerRessource(client, otherSectionId, 'M-SNP-B', 'Slot SNP B')
     const poolId = await creerPoolEffectif(client, sectionId, 'EQUIPE-PARTAGEE')
     const externalPoolId = await creerPoolEffectif(client, otherSectionId, 'EQUIPE-NON-PARTAGEE')
     await client.query('INSERT INTO workforce_pool_section (pool_id, section_id) VALUES ($1, $2)', [poolId, otherSectionId])
@@ -182,6 +183,7 @@ async function creerMonde(): Promise<Monde> {
       otherSectionId,
       resourceId,
       slotId,
+      otherResourceId,
       otherSlotId,
       poolId,
       externalPoolId,
@@ -372,6 +374,7 @@ avecBase('SNP-02 · photographie APS serveur', () => {
       sectionId: monde.otherSectionId,
       operationId: monde.otherOperationId,
       orderId: monde.otherOrderId,
+      resourceId: monde.otherResourceId,
       poolIds: [monde.poolId],
     })
     expect(input.externalCommitments![0]!.workforceNeeds).toEqual([
@@ -380,6 +383,7 @@ avecBase('SNP-02 · photographie APS serveur', () => {
     expect(input.externalCommitments![0]!.workforceNeeds).not.toContainEqual(expect.objectContaining({ poolId: monde.externalPoolId }))
     expect(input.sourceRevision).toEqual({ planVersion: 0, planVersionId: null })
     expect(input.resources[0]!.slots[0]!.windows!.length).toBeGreaterThan(0)
+    expect(input.resources[0]!.slots[0]!.initialSetupKey).toBe('SERIE-SNP')
     expect(input.workOrders[0]!.snapshotId).toBeTruthy()
 
     const desordonne = structuredClone(input)

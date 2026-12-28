@@ -46,14 +46,375 @@ export interface ResultatSolveur {
   verified: boolean
 }
 
+export const FORMAT_INDUSTRIEL = 'mespa-industrial-v1' as const
+
+export interface PhaseSeconds {
+  setup: number
+  startup: number
+  run: number
+  unallocated: number
+}
+
+export interface FenetreCas {
+  start: number
+  end: number
+}
+
+export interface SlotIndustriel {
+  id: string
+  resourceId: string
+  windows: FenetreCas[]
+  initialSetupKey: string | null
+}
+
+export interface PrecedenceCas {
+  operationId: string
+  minDelaySeconds: number
+  maxDelaySeconds?: number
+  completedEndSeconds?: number
+}
+
+export interface SegmentFixeCas {
+  operationId: string
+  orderId: string
+  slotId: string
+  resourceId: string
+  start: number
+  end: number
+  setupKey?: string
+  setupSeconds: number
+}
+
+export interface BesoinHumainCas {
+  poolId: string
+  setup: number
+  startup: number
+  run: number
+}
+
+export interface OperationIndustrielle {
+  id: string
+  orderId: string
+  durationSeconds: number
+  release: number
+  due: number | null
+  weight: number
+  interruptible: boolean
+  eligibleSlotIds: string[]
+  phases: PhaseSeconds
+  predecessors: PrecedenceCas[]
+  setupKey?: string
+  started: boolean
+  fixedRequired: boolean
+  fixedSegments: SegmentFixeCas[]
+  invalidReason?: { code: string; detail: string }
+  workforceNeeds: BesoinHumainCas[]
+}
+
+export interface ReservationIndustrielle extends SegmentFixeCas {
+  external: boolean
+  workforceNeeds?: BesoinHumainCas[]
+}
+
+export interface RegleReglageCas {
+  id: string
+  sectionId: string
+  fromSetupKey: string
+  toSetupKey: string
+  setupSeconds: number
+}
+
+export interface PlageEffectifCas {
+  poolId: string
+  start: number
+  end: number
+  headcount: number
+}
+
+export interface CasIndustriel {
+  format: typeof FORMAT_INDUSTRIEL
+  caseId: string
+  unit: 'second'
+  horizon: number
+  slots: SlotIndustriel[]
+  operations: OperationIndustrielle[]
+  reservations: ReservationIndustrielle[]
+  setupRules: RegleReglageCas[]
+  workforcePools: PlageEffectifCas[]
+  parameters: {
+    seed: number
+    threads: number
+    timeBudgetSeconds: number
+    objective: unknown
+  }
+  profile?: unknown
+  allowPartial: boolean
+  engagementAllowed: boolean
+  unsupportedConstraints: string[]
+  expected?: Record<string, unknown>
+}
+
+export interface SegmentIndustriel {
+  index: number
+  operationId: string
+  orderId: string
+  slotId: string
+  resourceId: string
+  start: number
+  end: number
+  phases: PhaseSeconds | null
+  fixed: boolean
+}
+
+export interface EtatOperationIndustrielle {
+  operationId: string
+  orderId: string
+  placed: boolean
+  slotId?: string
+  firstStart?: number
+  realEnd?: number
+  setupSeconds: number
+  durationSeconds: number
+  phases: PhaseSeconds
+}
+
+export interface RaisonIndustrielle {
+  code: string
+  detail: string
+  params?: Record<string, string | number | boolean>
+}
+
+export interface ResultatIndustriel {
+  format: typeof FORMAT_INDUSTRIEL
+  caseId: string
+  solver: { name: string; version: string }
+  status: 'OPTIMAL' | 'FEASIBLE' | 'INFEASIBLE' | 'UNKNOWN'
+  solutionKind: 'COMPLETE' | 'PARTIAL' | 'INFEASIBLE' | 'UNKNOWN'
+  complete: boolean
+  engageable: boolean
+  verificationScope: 'supported-constraints'
+  segments: SegmentIndustriel[]
+  reservations: SegmentIndustriel[]
+  operationStates: EtatOperationIndustrielle[]
+  unplaced: { operationId: string; reasons: RaisonIndustrielle[] }[]
+  indicators: {
+    incompleteOrders: number
+    weightedTardinessSeconds: number
+    setupSeconds: number
+    makespan: number
+    placedOperations: number
+    unplacedOperations: number
+  }
+  bound?: number
+  optimalityGap?: number
+  parameters: Record<string, unknown>
+  unsupportedConstraints: string[]
+  timing: { wallTimeSec: number; solveTimeSec: number }
+  verified: boolean
+}
+
 export type StatutEntree = 'INPUT_REJECTED' | 'FAILED' | 'CANCELLED'
 
-export type SortieAdaptateur =
-  | { ok: true; resultat: ResultatSolveur }
+export type SortieAdaptateur<T = ResultatSolveur> =
+  | { ok: true; resultat: T }
   | { ok: false; statut: StatutEntree; detail: string }
 
-/** Charge et valide un cas JSON (unité second, durées positives, horizon positif). */
-export function chargerCas(json: unknown): CasSolveur {
+function entier(value: unknown, label: string, minimum = Number.MIN_SAFE_INTEGER): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum) {
+    throw new Error(`${label} entier sûr >= ${minimum} exigé`)
+  }
+  return value
+}
+
+function identifier(value: unknown, label: string): string {
+  if (typeof value !== 'string' || value.length === 0) throw new Error(`${label} requis`)
+  return value
+}
+
+function phases(value: unknown, label: string): PhaseSeconds {
+  if (!value || typeof value !== 'object') throw new Error(`${label} requises`)
+  const candidate = value as Record<string, unknown>
+  const resultat = {
+    setup: entier(candidate.setup, `${label}.setup`, 0),
+    startup: entier(candidate.startup, `${label}.startup`, 0),
+    run: entier(candidate.run, `${label}.run`, 0),
+    unallocated: entier(candidate.unallocated, `${label}.unallocated`, 0),
+  }
+  return resultat
+}
+
+function segmentFixe(value: unknown, label: string): SegmentFixeCas {
+  if (!value || typeof value !== 'object') throw new Error(`${label} invalide`)
+  const candidate = value as Record<string, unknown>
+  const start = entier(candidate.start, `${label}.start`)
+  const end = entier(candidate.end, `${label}.end`)
+  if (end <= start) throw new Error(`${label} de durée nulle`)
+  return {
+    operationId: identifier(candidate.operationId, `${label}.operationId`),
+    orderId: identifier(candidate.orderId, `${label}.orderId`),
+    slotId: identifier(candidate.slotId, `${label}.slotId`),
+    resourceId: identifier(candidate.resourceId, `${label}.resourceId`),
+    start,
+    end,
+    setupKey: candidate.setupKey === undefined ? undefined : identifier(candidate.setupKey, `${label}.setupKey`),
+    setupSeconds: entier(candidate.setupSeconds, `${label}.setupSeconds`, 0),
+  }
+}
+
+function chargerIndustriel(json: unknown): CasIndustriel {
+  if (!json || typeof json !== 'object') throw new Error('cas industriel invalide')
+  const cas = json as CasIndustriel
+  if (cas.format !== FORMAT_INDUSTRIEL) throw new Error(`format industriel inattendu : ${String(cas.format)}`)
+  identifier(cas.caseId, 'caseId')
+  if (cas.unit !== 'second') throw new Error("le cas exige unit: 'second'")
+  entier(cas.horizon, 'horizon', 1)
+  if (!Array.isArray(cas.slots) || !Array.isArray(cas.operations) || !Array.isArray(cas.reservations)) {
+    throw new Error('slots, operations et reservations requis')
+  }
+  const slots = new Map<string, SlotIndustriel>()
+  for (const [index, slot] of cas.slots.entries()) {
+    identifier(slot.id, `slots[${index}].id`)
+    identifier(slot.resourceId, `slots[${index}].resourceId`)
+    if (slots.has(slot.id)) throw new Error(`slot dupliqué ${slot.id}`)
+    if (slot.initialSetupKey !== null && typeof slot.initialSetupKey !== 'string') {
+      throw new Error(`état initial invalide pour ${slot.id}`)
+    }
+    if (!Array.isArray(slot.windows)) throw new Error(`fenêtres requises pour ${slot.id}`)
+    let previousEnd = Number.NEGATIVE_INFINITY
+    for (const window of slot.windows) {
+      entier(window.start, `fenêtre ${slot.id}.start`)
+      entier(window.end, `fenêtre ${slot.id}.end`)
+      if (window.end <= window.start || window.start < previousEnd) {
+        throw new Error(`fenêtres non triées ou chevauchantes pour ${slot.id}`)
+      }
+      previousEnd = window.end
+    }
+    slots.set(slot.id, slot)
+  }
+  const operations = new Map<string, OperationIndustrielle>()
+  for (const [index, operation] of cas.operations.entries()) {
+    const label = `operations[${index}]`
+    identifier(operation.id, `${label}.id`)
+    identifier(operation.orderId, `${label}.orderId`)
+    if (operations.has(operation.id)) throw new Error(`opération dupliquée ${operation.id}`)
+    const phase = phases(operation.phases, `${label}.phases`)
+    const total = phase.setup + phase.startup + phase.run + phase.unallocated
+    if (!Number.isSafeInteger(total) || total <= 0) throw new Error(`durée positive requise pour ${operation.id}`)
+    if (entier(operation.durationSeconds, `${label}.durationSeconds`, 1) !== total) {
+      throw new Error(`durée incohérente avec les phases pour ${operation.id}`)
+    }
+    entier(operation.release, `${label}.release`, 0)
+    if (operation.due !== null) entier(operation.due, `${label}.due`)
+    if (typeof operation.weight !== 'number' || !Number.isFinite(operation.weight) || operation.weight <= 0) {
+      throw new Error(`poids positif requis pour ${operation.id}`)
+    }
+    if (typeof operation.interruptible !== 'boolean' || typeof operation.started !== 'boolean' || typeof operation.fixedRequired !== 'boolean') {
+      throw new Error(`drapeaux invalides pour ${operation.id}`)
+    }
+    if (!Array.isArray(operation.eligibleSlotIds) || operation.eligibleSlotIds.length === 0) {
+      throw new Error(`slots éligibles requis pour ${operation.id}`)
+    }
+    if (new Set(operation.eligibleSlotIds).size !== operation.eligibleSlotIds.length) {
+      throw new Error(`slots éligibles dupliqués pour ${operation.id}`)
+    }
+    for (const slotId of operation.eligibleSlotIds) {
+      if (!slots.has(slotId)) throw new Error(`slot ${slotId} absent pour ${operation.id}`)
+    }
+    if (!Array.isArray(operation.predecessors) || !Array.isArray(operation.fixedSegments) || !Array.isArray(operation.workforceNeeds)) {
+      throw new Error(`prédécesseurs, segments fixes et besoins humains requis pour ${operation.id}`)
+    }
+    for (const predecessor of operation.predecessors) {
+      identifier(predecessor.operationId, `prédécesseur de ${operation.id}`)
+      entier(predecessor.minDelaySeconds, `délai minimal de ${operation.id}`, 0)
+      if (predecessor.maxDelaySeconds !== undefined) {
+        entier(predecessor.maxDelaySeconds, `délai maximal de ${operation.id}`, 0)
+        if (predecessor.maxDelaySeconds < predecessor.minDelaySeconds) throw new Error(`délais incohérents pour ${operation.id}`)
+      }
+      if (predecessor.completedEndSeconds !== undefined) entier(predecessor.completedEndSeconds, `borne de ${operation.id}`)
+    }
+    for (const segment of operation.fixedSegments) {
+      segmentFixe(segment, `segment fixe de ${operation.id}`)
+      if (segment.operationId !== operation.id || segment.orderId !== operation.orderId || !operation.eligibleSlotIds.includes(segment.slotId)) {
+        throw new Error(`segment fixe incohérent pour ${operation.id}`)
+      }
+      const slot = slots.get(segment.slotId)!
+      if (slot.resourceId !== segment.resourceId || segment.end > cas.horizon) {
+        throw new Error(`segment fixe hors ressource ou horizon pour ${operation.id}`)
+      }
+    }
+    for (const besoin of operation.workforceNeeds) {
+      identifier(besoin.poolId, `groupe de ${operation.id}`)
+      entier(besoin.setup, `besoin setup de ${operation.id}`, 0)
+      entier(besoin.startup, `besoin startup de ${operation.id}`, 0)
+      entier(besoin.run, `besoin run de ${operation.id}`, 0)
+    }
+    operations.set(operation.id, operation)
+  }
+  const visiter = (operationId: string, pile: Set<string>, termines: Set<string>): void => {
+    if (termines.has(operationId)) return
+    if (pile.has(operationId)) throw new Error(`cycle de précédence détecté sur ${operationId}`)
+    const operation = operations.get(operationId)
+    if (!operation) return
+    pile.add(operationId)
+    for (const predecessor of operation.predecessors) visiter(predecessor.operationId, pile, termines)
+    pile.delete(operationId)
+    termines.add(operationId)
+  }
+  const termines = new Set<string>()
+  for (const operationId of operations.keys()) visiter(operationId, new Set(), termines)
+  for (const [index, reservation] of cas.reservations.entries()) {
+    segmentFixe(reservation, `reservations[${index}]`)
+    const slot = slots.get(reservation.slotId)
+    if (!slot || slot.resourceId !== reservation.resourceId || reservation.end > cas.horizon) {
+      throw new Error(`réservation ${index} hors ressource ou horizon`)
+    }
+    if (typeof reservation.external !== 'boolean') throw new Error(`origine de réservation invalide pour ${reservation.operationId}`)
+    for (const besoin of reservation.workforceNeeds ?? []) {
+      identifier(besoin.poolId, `groupe de réservation ${reservation.operationId}`)
+      entier(besoin.setup, `besoin setup de réservation ${reservation.operationId}`, 0)
+      entier(besoin.startup, `besoin startup de réservation ${reservation.operationId}`, 0)
+      entier(besoin.run, `besoin run de réservation ${reservation.operationId}`, 0)
+    }
+  }
+  if (!Array.isArray(cas.setupRules)) throw new Error('setupRules requis')
+  for (const rule of cas.setupRules) {
+    identifier(rule.id, 'setupRule.id')
+    identifier(rule.sectionId, 'setupRule.sectionId')
+    identifier(rule.fromSetupKey, 'setupRule.fromSetupKey')
+    identifier(rule.toSetupKey, 'setupRule.toSetupKey')
+    entier(rule.setupSeconds, 'setupRule.setupSeconds', 0)
+  }
+  if (!Array.isArray(cas.workforcePools)) throw new Error('workforcePools requis')
+  for (const plage of cas.workforcePools) {
+    identifier(plage.poolId, 'workforcePool.poolId')
+    entier(plage.start, 'workforcePool.start')
+    entier(plage.end, 'workforcePool.end')
+    entier(plage.headcount, 'workforcePool.headcount', 0)
+    if (plage.end <= plage.start) throw new Error(`plage d'effectif invalide pour ${plage.poolId}`)
+  }
+  entier(cas.parameters?.seed, 'parameters.seed', 0)
+  entier(cas.parameters?.threads, 'parameters.threads', 1)
+  entier(cas.parameters?.timeBudgetSeconds, 'parameters.timeBudgetSeconds', 1)
+  if (typeof cas.allowPartial !== 'boolean' || typeof cas.engagementAllowed !== 'boolean') {
+    throw new Error('allowPartial et engagementAllowed explicites requis')
+  }
+  if (!Array.isArray(cas.unsupportedConstraints) || cas.unsupportedConstraints.some(code => typeof code !== 'string' || !code)) {
+    throw new Error('unsupportedConstraints explicite requis')
+  }
+  const unsupported = new Set(cas.unsupportedConstraints)
+  if (cas.operations.some(operation => operation.phases.unallocated > 0)) unsupported.add('remaining-phase-allocation')
+  if (cas.operations.some(operation => operation.workforceNeeds.some(besoin => besoin.setup + besoin.startup + besoin.run > 0)) ||
+    cas.reservations.some(reservation => reservation.workforceNeeds?.some(besoin => besoin.setup + besoin.startup + besoin.run > 0))) {
+    unsupported.add('workforce-phases')
+  }
+  return { ...cas, unsupportedConstraints: [...unsupported].sort() }
+}
+
+export function chargerCas(json: CasIndustriel): CasIndustriel
+export function chargerCas(json: CasSolveur): CasSolveur
+export function chargerCas(json: unknown): CasSolveur | CasIndustriel
+export function chargerCas(json: unknown): CasSolveur | CasIndustriel {
+  if (json && typeof json === 'object' && 'format' in json) return chargerIndustriel(json)
   const cas = json as CasSolveur
   if (!cas || cas.unit !== 'second') throw new Error("le cas exige unit: 'second'")
   if (!Number.isInteger(cas.horizon) || cas.horizon <= 0) throw new Error('horizon entier positif exigé')
@@ -63,7 +424,6 @@ export function chargerCas(json: unknown): CasSolveur {
     if (!job.id || !Number.isInteger(job.duration) || job.duration <= 0) {
       throw new Error(`travail invalide : ${JSON.stringify(job)}`)
     }
-    // Refus d'entrée : un travail doit tenir dans l'horizon depuis sa disponibilité.
     if ((job.release ?? 0) + job.duration > cas.horizon) {
       throw new Error(`travail ${job.id} hors horizon (${(job.release ?? 0) + job.duration} > ${cas.horizon})`)
     }

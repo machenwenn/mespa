@@ -8,8 +8,8 @@ Les contrôles Node, les tests de paquets et les essais PostgreSQL apportent des
 |---|---|
 | GAM-02 | [MES-018](../missions/MES-018.md) · [Preuve locale](MES-018-preuve.md) · Un OF de quatre opérations restitue quatre identités et 39 600 s de travail. |
 | CHG-02 | [MES-019](../missions/MES-019.md) · 100 pièces à 3 600 s pour dix donnent 36 000 s de marche jusque dans le worker. |
-| SNP-02 | [MES-020](../missions/MES-020.md) · [Preuve locale partielle](MES-020-preuve.md) · La même révision produit les mêmes entrées métier. Aucun corps client ne remplace la gamme ; les effets temporels des variantes CP-SAT restent ouverts. |
-| OPT-04 | [MES-021](../missions/MES-021.md) · Le solveur respecte les créneaux, alternatives, dépendances et réglages voisins. |
+| SNP-02 | [MES-020](../missions/MES-020.md) · [Preuve locale initiale](MES-020-preuve.md) · La même révision produit les mêmes entrées métier. Aucun corps client ne remplace la gamme ; les effets temporels sont raccordés en MES-021. |
+| OPT-04 | [MES-021](../missions/MES-021.md) · [Preuve locale](MES-021-preuve.md) · Le solveur respecte les créneaux, alternatives, dépendances et réglages voisins ; engagement encore interdit. |
 | HUM-02 | [MES-022](../missions/MES-022.md) · Les plafonds 8, 5 et 2 restent locaux à chaque plage et à chaque groupe. |
 | PRI-02 | [MES-023](../missions/MES-023.md) · Les urgences respectent les protections et chaque compromis est quantifiable. |
 | VER-02 | [MES-024](../missions/MES-024.md) · Le contrôleur bloque tout plan qui enfreint une contrainte de la photographie d’origine. |

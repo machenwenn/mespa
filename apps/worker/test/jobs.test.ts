@@ -445,9 +445,10 @@ avecBase('CHG-02 · worker persistant et solveur réel', () => {
     expect(issue).toEqual({ jobId, issue: 'succeeded' })
 
     const resultat = await enTransaction(pool, client => lireResultatSimulation(client, simulationId))
-    const payload = resultat?.payload as { assignments: { jobId: string; start: number; end: number }[] }
-    expect(payload.assignments).toHaveLength(1)
-    expect(payload.assignments[0]!.end - payload.assignments[0]!.start).toBe(36_000)
+    const payload = resultat?.payload as { segments: { operationId: string; slotId: string; start: number; end: number }[] }
+    expect(payload.segments).toHaveLength(1)
+    expect(payload.segments[0]!.end - payload.segments[0]!.start).toBe(36_000)
+    expect(payload.segments[0]!.slotId).toBe(entree.resources[0]!.slots[0]!.id)
     const job = await enTransaction(pool, client => lireJob(client, jobId))
     expect(job?.state).toBe('SUCCEEDED')
   })

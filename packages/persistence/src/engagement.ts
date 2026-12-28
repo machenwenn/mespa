@@ -10,10 +10,10 @@ import {
   type ContextePlanification,
   type PlanSegment,
 } from '@mespa/domain'
-import type { Pool } from 'pg'
+import type { Pool, PoolClient } from 'pg'
 
 import { enTransaction } from './db.js'
-import { contexteDomainDepuisPhotographie, relirePhotographieSimulationDansTransaction, type ContextePhotographie } from './photographie.js'
+import { assurerResultatSimulationEngageable, contexteDomainDepuisPhotographie, relirePhotographieSimulationDansTransaction, type ContextePhotographie } from './photographie.js'
 import {
   absolu,
   appendAudit,
@@ -113,6 +113,22 @@ export function controlerRegleChargeSimulation(payload: unknown): void {
   }
 }
 
+async function controlerResultatCourantEngageable(client: PoolClient, simulationId: string, businessFingerprint: string | null): Promise<void> {
+  if (!businessFingerprint) return
+  const result = await client.query<{ payload: unknown; solver_status: string; state: string }>(
+    `SELECT sr.payload, sr.solver_status, j.state
+     FROM simulation_result sr JOIN job j ON j.id = sr.job_id
+     WHERE j.simulation_id = $1
+     ORDER BY sr.created_at DESC LIMIT 1`,
+    [simulationId],
+  )
+  const row = result.rows[0]
+  if (!row || row.state !== 'SUCCEEDED' || !['OPTIMAL', 'FEASIBLE'].includes(row.solver_status)) {
+    throw new ErreurCommandePlanning('CONFLICT', 'aucun résultat industriel vérifié ne peut être engagé')
+  }
+  assurerResultatSimulationEngageable(row.payload)
+}
+
 // ---------------------------------------------------------------------------
 // Prévisualisation : recomposition + revalidation + jeton lié aux versions.
 // ---------------------------------------------------------------------------
@@ -148,6 +164,7 @@ export async function previsualiserApplicationSimulation(
     controlerRegleChargeSimulation(entree.rows[0]?.payload)
     let photographie: ContextePhotographie | undefined
     if (entree.rows[0]?.business_fingerprint) {
+      await controlerResultatCourantEngageable(client, c.simulationId, entree.rows[0].business_fingerprint)
       const relecture = await relirePhotographieSimulationDansTransaction(client, c.simulationId)
       const orderIds = new Set(relecture.originale.workOrders.map(order => order.id))
       if (c.workOrderIds.some(orderId => !orderIds.has(orderId))) {
@@ -309,6 +326,7 @@ export async function appliquerSimulation(
       controlerRegleChargeSimulation(entree.rows[0]?.payload)
       let photographie: ContextePhotographie | undefined
       if (entree.rows[0]?.business_fingerprint) {
+        await controlerResultatCourantEngageable(client, c.simulationId, entree.rows[0].business_fingerprint)
         const relecture = await relirePhotographieSimulationDansTransaction(client, c.simulationId)
         const orderIds = new Set(relecture.originale.workOrders.map(order => order.id))
         if (c.workOrderIds.some(orderId => !orderIds.has(orderId))) {

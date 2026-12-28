@@ -161,6 +161,7 @@ export const ResourceSlot = z.strictObject({
   id: Uuid,
   label: z.string().min(1),
   windows: z.array(z.strictObject({ from: IsoTimestamp, to: IsoTimestamp })).optional(),
+  initialSetupKey: z.string().min(1).nullable().optional(),
 })
 
 export const ResourceInput = z.strictObject({
@@ -267,6 +268,7 @@ export const ExternalCommitmentInput = z.strictObject({
   operationId: Uuid,
   orderId: Uuid,
   slotId: Uuid.optional(),
+  resourceId: Uuid.optional(),
   poolIds: z.array(Uuid),
   startAt: IsoTimestamp,
   endAt: IsoTimestamp,

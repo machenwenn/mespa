@@ -1,6 +1,8 @@
 # Preuve MES-020 · SNP-02
 
-**Statut demandé** · en revue, livraison partielle. Les preuves sont locales et sur données fictives de test ; elles ne valent ni validation métier signée, ni autorisation d'exploitation. MES-020 n'est **pas déclarée terminée** tant que le critère de simulation de deux variantes avec effets typés n'est pas entièrement démontré.
+**Statut demandé** · en revue. Le rapport initial était partiel ; l'addendum MES-021 ci-dessous apporte la preuve des effets temporels qui manquait. Les preuves restent locales et sur données fictives de test ; elles ne valent ni validation métier signée, ni autorisation d'exploitation. La clôture globale de MES-020 reste subordonnée à la revue des preuves initiales et de cet addendum sur le même candidat intégré.
+
+**Addendum MES-021** · Le point ouvert sur les effets temporels est désormais exercé sur la chaîne `SimulationInput → worker → CP-SAT` par `node --test scripts/opt-04.test.mjs` : une panne M2 déplace le segment de 9 h à 10 h et des heures supplémentaires permettent un segment continu de deux heures. Les trois scénarios passent sans test ignoré. Voir la [preuve OPT-04](MES-021-preuve.md) pour le commit et les résultats complets ; les autres limites historiques de ce rapport ne sont pas réécrites.
 
 ## Identification et environnement
 
@@ -42,7 +44,7 @@ corepack pnpm --filter @mespa/worker exec vitest run test/simulation.test.ts
 | Panne avant création du job | Aucun orphelin d'input, simulation, job, reçu ou audit | Non couvert | Trigger de panne sur `job` : tous les compteurs reviennent à leur valeur initiale | Réussi |
 | Deux variantes | Diff auditable, aucune mutation maître, conditions réévaluées | Hypothèses libres | Deux soumissions avec diffs ; exception et urgence maîtres inchangées ; relecture refusée tant que les conditions ne sont pas effectives | Partiel, voir limite CP-SAT |
 | Urgence typée | Poids appliqué à l'OF ciblé seulement | Premier job générique ou métadonnée seule | Poids 5 sur l'OF ciblé, poids 1 sur l'autre OF ; photographie source non mutée | Réussi au niveau du cas solveur |
-| Panne et heures supplémentaires typées | Effet temporel ciblé dans les affectations CP-SAT | Transformation générique non branchée | Capture, diff, persistance, transmission et revalidation prouvés ; effet temporel dans les affectations non démontré | **Ouvert** |
+| Panne et heures supplémentaires typées | Effet temporel ciblé dans les affectations CP-SAT | Transformation générique non branchée | Capture, diff, persistance et revalidation prouvés initialement ; effets sur les fenêtres et segments démontrés par l'addendum MES-021 | Complété par MES-021 |
 | Borne externe | Date inconnue diagnostiquée, puis date réelle + délai sans substitution | Non représenté | `PREDECESSOR_NOT_SCHEDULABLE`, `earliestStart` inchangé ; après `completedAt` réel, borne = `completedAt + 600 s` | Réussi |
 | Ancien format | Lecture v1 possible, exécution/application v2 exigée | Assertion aveugle | Prédecesseur v1 consolidé avec la date du vrai prédécesseur ; `snapshot-version-stale` sinon | Réussi |
 | Preview client | `segmentsProposes` refusé | Corps libre accepté | 422 ; les segments sont relus dans le résultat persisté vérifié | Réussi |
@@ -126,14 +128,14 @@ Construction serveur stricte depuis PostgreSQL et les gammes figées ; lecture R
 
 ### Non vérifiées
 
-- Effet des hypothèses temporelles `breakdown` et `overtime` sur les affectations CP-SAT et comparaison chiffrée de deux plans de variantes.
+- Comparaison chiffrée de deux plans de variantes sur le profil ATELIER ; les effets unitaires `breakdown` et `overtime` sont prouvés par l'addendum MES-021.
 - Engagement industriel complet de bout en bout, qui appartient à MES-025, et vérification indépendante complète de toutes les contraintes, qui appartient à MES-024.
 - CI distant de la PR et recette sur le profil ATELIER/VOLUME ; aucune mesure de performance industrielle n'est revendiquée.
 
 ### Restant à réaliser
 
-Intégrer les créneaux, éligibilités et précédences de MES-021, les capacités par phase de MES-022 et les arbitrages de MES-023, puis rejouer deux variantes typées et comparer leurs affectations. Faire relire la PR et exécuter sa CI. Aucune mission suivante n'a été commencée dans cette branche.
+Intégrer les capacités par phase de MES-022 et les arbitrages de MES-023, puis comparer deux variantes sur le profil ATELIER. Faire relire les preuves initiales et l'addendum MES-021 sur le même candidat intégré et exécuter sa CI. Aucune mission suivante n'a été commencée dans cette branche.
 
 ## Conclusion
 
-L'essai prouve l'autorité serveur, la cohérence PostgreSQL, l'immuabilité, les empreintes, l'atomicité, les refus sans mutation et le parcours HTTP → worker → CP-SAT sur le cas de base. Il ne prouve pas encore les effets temporels des deux variantes dans le solveur simplifié. En application de la règle de la mission, **MES-020 reste ouverte / en revue partielle** ; cette PR draft demande une revue et ne demande pas de la marquer vérifiée.
+L'essai initial prouve l'autorité serveur, la cohérence PostgreSQL, l'immuabilité, les empreintes, l'atomicité, les refus sans mutation et le parcours HTTP → worker → CP-SAT sur le cas de base. L'addendum MES-021 prouve séparément les effets temporels unitaires des deux variantes sur la même chaîne. **MES-020 reste en revue** jusqu'à la validation de cet ensemble sur le candidat intégré ; cette documentation ne la marque pas vérifiée unilatéralement.
