@@ -4,12 +4,19 @@
 
 import type { Pool } from 'pg'
 
-import { fingerprint } from '@mespa/contracts'
+import {
+  ErreurSimulationInput,
+  empreinteMetierSimulation,
+  empreinteParametresSimulation,
+  fingerprint,
+  lireSimulationInput,
+  validerSimulationInputCourante,
+  type SimulationInput,
+} from '@mespa/contracts'
 import { ErreurCharge } from '@mespa/domain'
 import {
   acquerirBailJob,
   annulerJob,
-  creerSimulationAvecJob,
   echouerJob,
   lireEntreeSimulation,
   lireJob,
@@ -35,7 +42,6 @@ export interface OptionsWorker {
 }
 
 const LEASE_DEFAUT_S = 30
-const BUDGET_DEFAUT_S = 30
 
 export interface ResultatTraitement {
   jobId: string
@@ -56,7 +62,6 @@ export async function traiterProchainJob(
   options: OptionsWorker = {},
 ): Promise<ResultatTraitement> {
   const leaseSeconds = options.leaseSeconds ?? LEASE_DEFAUT_S
-  const budgetSeconds = options.budgetSeconds ?? BUDGET_DEFAUT_S
 
   // 1. Acquisition du bail dans une transaction courte.
   const client = await pool.connect()
@@ -111,11 +116,13 @@ export async function traiterProchainJob(
     }
 
     let cas: ReturnType<typeof construireCasSolveur>
+    let entreeValidee: SimulationInput
     try {
       cas = construireCasSolveur(entree.payload)
+      entreeValidee = validerSimulationInputCourante(entree.payload)
     } catch (erreur) {
       clearInterval(minuteur)
-      if (erreur instanceof ErreurCharge) {
+      if (erreur instanceof ErreurCharge || erreur instanceof ErreurSimulationInput) {
         await marquerEchec(pool, job.id, workerId, leaseToken, `${erreur.code} : ${erreur.message}`)
         return { jobId: job.id, issue: 'failed', detail: erreur.code }
       }
@@ -123,7 +130,12 @@ export async function traiterProchainJob(
     }
     const sortie: SortieAdaptateur = bailPerdu
       ? { ok: false, statut: 'CANCELLED', detail: 'bail perdu avant calcul' }
-      : await resoudre(cas, { pythonPath: options.pythonPath, budgetSeconds, threads: 1, seed: 0 })
+      : await resoudre(cas, {
+          pythonPath: options.pythonPath,
+          budgetSeconds: options.budgetSeconds ?? entreeValidee.parameters.timeBudgetSeconds,
+          threads: entreeValidee.parameters.threads,
+          seed: entreeValidee.parameters.seed,
+        })
 
     clearInterval(minuteur)
 
@@ -204,31 +216,6 @@ async function ecrireResultat(
   }
 }
 
-// ---------------------------------------------------------------------------
-// API de création de simulation (côté applicatif, utilisée par le web plus tard)
-// ---------------------------------------------------------------------------
-
-/**
- * Crée un brouillon de simulation et son job. L'empreinte de l'entrée est calculée
- * sur la sérialisation canonique ; deux brouillons sur la même entrée partagent
- * la même ligne simulation_input (SIM-01 : la détection de changement compare les empreintes).
- */
-export async function soumettreSimulation(
-  pool: Pool,
-  input: { sectionId: string; authorId?: string; payload: unknown; label?: string; parentSimulationId?: string },
-): Promise<{ simulationId: string; jobId: string; fingerprint: string }> {
-  const empreinte = fingerprint(input.payload)
-  const { simulation, job } = await creerSimulationAvecJob(pool, {
-    sectionId: input.sectionId,
-    authorId: input.authorId,
-    fingerprint: empreinte,
-    payload: input.payload,
-    label: input.label,
-    parentSimulationId: input.parentSimulationId,
-  })
-  return { simulationId: simulation.id, jobId: job.id, fingerprint: empreinte }
-}
-
 /**
  * Détecte si une donnée pertinent a changé depuis la création du brouillon (SIM-01) :
  * compare l'empreinte courant de la photographie métier à celle figée à la création.
@@ -256,8 +243,12 @@ export async function detecterChangementPertinent(
       await client.query('ROLLBACK')
       return 'inchangé'
     }
-    const empreinteCourante = fingerprint(payloadCourant)
-    if (empreinteCourante === entree.fingerprint) {
+    const courante = entree.snapshotVersion === 2 ? lireSimulationInput(payloadCourant) : undefined
+    const inchange = courante && entree.businessFingerprint
+      ? empreinteMetierSimulation(courante) === entree.businessFingerprint &&
+        (!entree.parametersFingerprint || empreinteParametresSimulation(courante) === entree.parametersFingerprint)
+      : fingerprint(payloadCourant) === entree.fingerprint
+    if (inchange) {
       await client.query('ROLLBACK')
       return 'inchangé'
     }

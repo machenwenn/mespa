@@ -4,6 +4,7 @@
 export * from './common.js'
 export * from './codes.js'
 export * from './canonical.js'
+export * from './fingerprints.js'
 export * from './sha256.js'
 export * from './aps.js'
 export * from './http.js'

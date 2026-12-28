@@ -1,11 +1,14 @@
-// POST /api/v1/simulations/{id}/preview — prévisualise une sélection d'OF (MES-015).
-// Droit minimal : aps.read. Retourne un jeton lié aux versions (REQ-GANTT-005).
-
-import { controlerDroit, enTransaction, lireSimulation, previsualiserApplicationSimulation } from '@mespa/persistence'
+import { SimulationPreview } from '@mespa/contracts'
+import {
+  controlerDroit,
+  enTransaction,
+  lireSegmentsResultatSimulationDansTransaction,
+  lireSimulation,
+  previsualiserApplicationSimulation,
+} from '@mespa/persistence'
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 
-import { construireContexteAvecPool } from '@/lib/contexte'
 import { getPool } from '@/lib/db'
 import { erreurVersProblem, problemDetail } from '@/lib/erreurs'
 import { lireSession } from '@/lib/session'
@@ -16,61 +19,42 @@ interface Params {
   params: Promise<{ id: string }>
 }
 
-const HORIZON_S = 30 * 24 * 3600
-
 export async function POST(req: NextRequest, { params }: Params): Promise<NextResponse> {
   const correlationId = crypto.randomUUID()
   const session = lireSession(req)
   if (!session) {
     return problemDetail('UNAUTHENTICATED', 'session absente ou expirée', correlationId)
   }
-
   const { id: simulationId } = await params
   const pool = getPool()
-
   let corps: unknown
   try {
     corps = await req.json()
   } catch {
     return problemDetail('INVALID_CONTENT', 'corps JSON invalide', correlationId)
   }
-
-  const c = corps as Record<string, unknown>
-  if (!Array.isArray(c.workOrderIds) || !Array.isArray(c.segmentsProposes)) {
-    return problemDetail('INVALID_CONTENT', 'workOrderIds et segmentsProposes (tableaux) requis', correlationId)
+  const commande = SimulationPreview.safeParse(corps)
+  if (!commande.success) {
+    return problemDetail('INVALID_CONTENT', 'seuls schemaVersion et workOrderIds sont acceptés', correlationId)
   }
 
   try {
-    // Retrouve la section de la simulation pour construire le contexte.
-    const simulation = await enTransaction(pool, client => lireSimulation(client, simulationId))
-    if (!simulation) {
-      return problemDetail('NOT_FOUND', `simulation ${simulationId} introuvable`, correlationId)
-    }
-
-    await enTransaction(pool, async client => {
+    const simulation = await enTransaction(pool, async client => {
+      const simulation = await lireSimulation(client, simulationId)
+      if (!simulation) throw new Error('NOT_FOUND')
       await controlerDroit(client, session.userId, 'aps.read', simulation.sectionId)
+      return simulation
     })
-
-    const origineUtcMs = Date.now()
-    const ctx = await construireContexteAvecPool(pool, simulation.sectionId, origineUtcMs, HORIZON_S)
-    if (!ctx) {
-      return problemDetail('NOT_FOUND', 'section introuvable', correlationId)
-    }
-
+    const segmentsProposes = await enTransaction(pool, client =>
+      lireSegmentsResultatSimulationDansTransaction(client, simulationId),
+    )
     const resultat = await previsualiserApplicationSimulation(pool, {
-      simulationId,
+      simulationId: simulation.id,
       acteurId: session.userId,
       correlationId,
-      workOrderIds: c.workOrderIds as string[],
-      segmentsProposes: (c.segmentsProposes as { operationId: string; slotId: string; startAt: string; endAt: string }[]).map(s => ({
-        operationId: s.operationId,
-        slotId: s.slotId,
-        startAt: new Date(s.startAt),
-        endAt: new Date(s.endAt),
-      })),
-      contexte: ctx.contexte,
+      workOrderIds: commande.data.workOrderIds,
+      segmentsProposes,
     })
-
     return NextResponse.json({
       schemaVersion: 1,
       previewToken: resultat.previewToken,
@@ -82,6 +66,9 @@ export async function POST(req: NextRequest, { params }: Params): Promise<NextRe
       correlationId,
     })
   } catch (erreur) {
+    if (erreur instanceof Error && erreur.message === 'NOT_FOUND') {
+      return problemDetail('NOT_FOUND', `simulation ${simulationId} introuvable`, correlationId)
+    }
     return erreurVersProblem(erreur, correlationId)
   }
 }

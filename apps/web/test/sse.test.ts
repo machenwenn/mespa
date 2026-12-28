@@ -43,12 +43,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   if (!URL) return
   // Ordre respecting les clés étrangères (MES-013 référence plan_version et simulation).
-  await pool.query('DELETE FROM simulation_applied_order')
-  await pool.query('DELETE FROM simulation_preview')
-  await pool.query('DELETE FROM simulation_result')
-  await pool.query('DELETE FROM job')
-  await pool.query('DELETE FROM simulation')
-  await pool.query('DELETE FROM simulation_input')
+  await pool.query('TRUNCATE simulation_input CASCADE')
   await pool.query('DELETE FROM outbox_message')
   await pool.query('DELETE FROM plan_segment_active')
   await pool.query('DELETE FROM plan_change')
@@ -122,6 +117,7 @@ async function operation(siteId: string, sectionId: string, slotId: string): Pro
     orderId: of.id,
     durationSeconds: H,
     interruptible: false,
+    predecessors: [],
     minDelaySeconds: 0,
     slotIds: [slotId],
     setupSeconds: 0,

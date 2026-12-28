@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { SimulationInput } from '@mespa/contracts'
+import { SimulationInput, validerSimulationInputCourante } from '@mespa/contracts'
 import { ErreurCharge } from '@mespa/domain'
 import { chargerCas } from '@mespa/solver-adapter'
 
@@ -17,15 +17,54 @@ const SLOT = '44444444-4444-4444-8444-444444444444'
 function entreeCharge(): SimulationInput {
   return {
     schemaVersion: 1,
+    snapshotVersion: 2,
     inputId: '55555555-5555-4555-8555-555555555555',
     correlationId: '66666666-6666-4666-8666-666666666666',
     referenceDate: REF,
     timezone: 'UTC',
     horizonSeconds: 100_000,
-    sections: [{ id: SECTION, code: 'ATELIER-FICTIF', profileId: SECTION, profileVersion: 1, priorities: [] }],
+    sourceRevision: { planVersion: 0, planVersionId: null },
+    activeSegments: [],
+    externalCommitments: [],
+    externalBounds: [],
+    setupRules: [],
+    diagnostics: [],
+    scenarioDiff: { baseBusinessFingerprint: '0'.repeat(64), changes: [] },
+    sections: [{
+      id: SECTION,
+      code: 'ATELIER-FICTIF',
+      profileId: SECTION,
+      profileVersion: 1,
+      priorities: [],
+      zones: { frozenUntilSeconds: 0, limitedUntilSeconds: 0 },
+    }],
     workOrders: [
-      { id: OF_1, sectionId: SECTION, state: 'RELEASED', quantity: 100, unit: 'piece', createdAt: REF },
-      { id: OF_2, sectionId: SECTION, state: 'RELEASED', quantity: 20, unit: 'piece', createdAt: REF },
+      {
+        id: OF_1,
+        sectionId: SECTION,
+        state: 'RELEASED',
+        quantity: 100,
+        unit: 'piece',
+        createdAt: REF,
+        selected: true,
+        snapshotId: '77777777-7777-4777-8777-777777777771',
+        routingId: '88888888-8888-4888-8888-888888888881',
+        routingVersion: 1,
+        releasedAt: REF,
+      },
+      {
+        id: OF_2,
+        sectionId: SECTION,
+        state: 'RELEASED',
+        quantity: 20,
+        unit: 'piece',
+        createdAt: REF,
+        selected: true,
+        snapshotId: '77777777-7777-4777-8777-777777777772',
+        routingId: '88888888-8888-4888-8888-888888888882',
+        routingVersion: 1,
+        releasedAt: REF,
+      },
     ],
     operations: [
       {
@@ -42,6 +81,7 @@ function entreeCharge(): SimulationInput {
         eligibleSlotIds: [SLOT],
         workforceNeeds: [],
         started: false,
+        predecessors: [],
         minDelaySeconds: 0,
       },
       {
@@ -58,10 +98,20 @@ function entreeCharge(): SimulationInput {
         eligibleSlotIds: [SLOT],
         workforceNeeds: [],
         started: false,
+        predecessors: [],
         minDelaySeconds: 0,
       },
     ],
-    resources: [{ id: SECTION, sectionId: SECTION, code: 'M-01', slots: [{ id: SLOT, label: 'Broche' }] }],
+    resources: [{
+      id: SECTION,
+      sectionId: SECTION,
+      code: 'M-01',
+      slots: [{
+        id: SLOT,
+        label: 'Broche',
+        windows: [{ from: REF, to: '2027-01-15T08:00:00Z' }],
+      }],
+    }],
     calendars: [],
     workforcePools: [],
     locks: [],
@@ -224,5 +274,76 @@ describe('CHG-02 · charge transmise au solveur', () => {
     const entree = entreeCharge()
     entree.engine.chargeRule = 'CHG-01'
     expect(codeErreurWorker(entree)).toBe('charge-rule-stale')
+  })
+
+  it('valide et transmet les hypothèses typées sans muter la photographie', () => {
+    const entree = entreeCharge()
+    entree.parameters.hypotheses = [
+      {
+        id: '12121212-1212-4121-8121-121212121211',
+        kind: 'breakdown',
+        label: 'Panne ciblée',
+        detail: 'Ressource réelle du fixture',
+        resourceId: SECTION,
+        startAt: REF,
+        endAt: '2027-01-11T09:00:00Z',
+      },
+      {
+        id: '12121212-1212-4121-8121-121212121212',
+        kind: 'urgency',
+        label: 'Urgence ciblée',
+        detail: 'OF réel du fixture',
+        workOrderId: OF_1,
+        weight: 5,
+      },
+      {
+        id: '12121212-1212-4121-8121-121212121213',
+        kind: 'overtime',
+        label: 'Heures ciblées',
+        detail: 'Ressource réelle du fixture',
+        resourceId: SECTION,
+        startAt: '2027-01-11T10:00:00Z',
+        endAt: '2027-01-11T12:00:00Z',
+      },
+    ]
+    const avant = JSON.stringify(entree)
+    const cas = construireCasSolveur(entree)
+    expect(JSON.stringify(entree)).toBe(avant)
+    expect(cas.expected?.hypotheses).toEqual(validerSimulationInputCourante(entree).parameters.hypotheses)
+    expect(cas.jobs.find(job => job.id === OP_1)?.weight).toBe(5)
+    expect(cas.jobs.find(job => job.id === OP_2)?.weight).toBe(1)
+
+    const invalide = entreeCharge()
+    invalide.parameters.hypotheses = [{
+      id: '12121212-1212-4121-8121-121212121214',
+      kind: 'breakdown',
+      label: 'Cible absente',
+      detail: 'Ressource hors périmètre',
+      resourceId: crypto.randomUUID(),
+      startAt: REF,
+      endAt: '2027-01-11T09:00:00Z',
+    }]
+    expect(() => construireCasSolveur(invalide)).toThrowError(expect.objectContaining({ code: 'reference-invalid' }))
+  })
+
+  it('revalide le schéma persisté au lieu de faire une assertion de type', () => {
+    const entree = entreeCharge() as SimulationInput & { payloadClient?: unknown }
+    entree.payloadClient = { operations: [{ durationSeconds: 1 }] }
+    expect(() => construireCasSolveur(entree)).toThrow()
+
+    const horizonInvalide = entreeCharge()
+    horizonInvalide.horizonSeconds = 59
+    expect(() => construireCasSolveur(horizonInvalide)).toThrowError(expect.objectContaining({ code: 'reference-invalid' }))
+
+    const tropDHypotheses = entreeCharge()
+    tropDHypotheses.parameters.hypotheses = Array.from({ length: 21 }, () => ({
+      id: crypto.randomUUID(),
+      kind: 'urgency' as const,
+      label: 'Urgence',
+      detail: 'Limite de scénario',
+      workOrderId: OF_1,
+      weight: 5,
+    }))
+    expect(() => construireCasSolveur(tropDHypotheses)).toThrowError(expect.objectContaining({ code: 'reference-invalid' }))
   })
 })

@@ -11,6 +11,7 @@ export interface PredecesseurGamme {
   code: string
   delaySeconds: number
   delayUnit: 'second'
+  maxDelaySeconds?: number
 }
 
 export interface EtapeGamme {
@@ -105,6 +106,11 @@ export function validerDefinitionGamme(definition: DefinitionGamme): DiagnosticG
       predecesseurs.add(predecesseur.code)
       if (predecesseur.delayUnit !== 'second' || !Number.isInteger(predecesseur.delaySeconds) || predecesseur.delaySeconds < 0) {
         ajouter('INVALID_DURATION', 'délai entier en secondes positives ou nulles exigé', step.code)
+      }
+      if (predecesseur.maxDelaySeconds !== undefined && (
+        !Number.isInteger(predecesseur.maxDelaySeconds) || predecesseur.maxDelaySeconds < predecesseur.delaySeconds
+      )) {
+        ajouter('INVALID_DURATION', 'délai maximal entier au moins égal au délai minimal exigé', step.code)
       }
     }
   }

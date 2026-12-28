@@ -51,34 +51,59 @@ export const CreateLock = z.strictObject({
   reason: z.string().min(1),
 })
 
+const HypothesisLabel = {
+  label: z.string().trim().min(1).max(200),
+  detail: z.string().trim().min(1).max(1000),
+}
+
+export const CreateSimulationHypothesis = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('breakdown'),
+    ...HypothesisLabel,
+    resourceId: Uuid,
+    startAt: IsoTimestamp,
+    endAt: IsoTimestamp,
+  }),
+  z.strictObject({
+    kind: z.literal('urgency'),
+    ...HypothesisLabel,
+    workOrderId: Uuid,
+    weight: z.number().positive().max(100),
+    validUntil: IsoTimestamp.optional(),
+  }),
+  z.strictObject({
+    kind: z.literal('overtime'),
+    ...HypothesisLabel,
+    resourceId: Uuid,
+    startAt: IsoTimestamp,
+    endAt: IsoTimestamp,
+  }),
+])
+
 export const CreateSimulation = z.strictObject({
   schemaVersion: SchemaVersion,
   sectionId: Uuid,
+  horizonSeconds: z.int().min(60).max(90 * 24 * 3600),
+  workOrderIds: z.array(Uuid).min(1).max(1000).refine(ids => new Set(ids).size === ids.length, 'OF dupliqués').optional(),
+  profileId: Uuid,
+  label: z.string().trim().max(200).default(''),
   parameters: z.strictObject({
-    seed: z.int().nonnegative(),
+    seed: z.int().nonnegative().max(2_147_483_647),
     threads: z.int().min(1).max(64).default(1),
-    timeBudgetSeconds: z.int().positive(),
+    timeBudgetSeconds: z.int().min(1).max(3600),
   }),
-  hypotheses: z
-    .array(
-      z.strictObject({
-        kind: z.enum(['breakdown', 'urgency', 'overtime', 'subcontracting', 'other']),
-        label: z.string().min(1),
-        detail: z.string().min(1),
-      }),
-    )
-    .default([]),
+  hypotheses: z.array(CreateSimulationHypothesis).max(20).default([]),
   parentSimulationId: Uuid.optional(),
 })
 
 export const SimulationPreview = z.strictObject({
   schemaVersion: SchemaVersion,
-  workOrderIds: z.array(Uuid).min(1),
+  workOrderIds: z.array(Uuid).min(1).max(1000).refine(ids => new Set(ids).size === ids.length, 'OF dupliqués'),
 })
 
 export const SimulationApply = z.strictObject({
   schemaVersion: SchemaVersion,
-  workOrderIds: z.array(Uuid).min(1),
+  workOrderIds: z.array(Uuid).min(1).max(1000).refine(ids => new Set(ids).size === ids.length, 'OF dupliqués'),
   previewToken: z.string().min(1),
   reason: z.string().min(1),
 })
@@ -93,6 +118,8 @@ export const SimulationAccepted = z.strictObject({
   schemaVersion: SchemaVersion,
   simulationId: Uuid,
   jobId: Uuid,
+  inputId: Uuid.optional(),
+  revision: z.string().min(1).optional(),
   correlationId: CorrelationId,
   statusUrl: z.string().min(1),
 })

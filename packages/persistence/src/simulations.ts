@@ -2,9 +2,7 @@
 // file de jobs avec bail à expiration et fencing par jeton, résultats revérifiés.
 // Le worker ne détient jamais la seule copie d'un résultat : tout est relu depuis PostgreSQL.
 
-import type { Pool, PoolClient } from 'pg'
-
-import { enTransaction } from './db.js'
+import type { PoolClient } from 'pg'
 
 // ---------------------------------------------------------------------------
 // Entrées de simulation (photographies immuables et empreintées)
@@ -15,32 +13,69 @@ export interface SimulationInputRow {
   fingerprint: string
   payload: unknown
   createdAt: Date
+  snapshotVersion: number
+  businessFingerprint: string | null
+  parametersFingerprint: string | null
+  scenarioDiff: unknown
 }
 
-/** Enregistre une photographie d'entrée ; réutilise l'existante si l'empreinte est identique. */
+interface EntreeRow {
+  id: string
+  fingerprint: string
+  payload: unknown
+  created_at: Date
+  snapshot_version: number
+  business_fingerprint: string | null
+  parameters_fingerprint: string | null
+  scenario_diff: unknown
+}
+
+const COLONNES_ENTREE = 'id, fingerprint, payload, created_at, snapshot_version, business_fingerprint, parameters_fingerprint, scenario_diff'
+
+function mapEntree(row: EntreeRow): SimulationInputRow {
+  return {
+    id: row.id,
+    fingerprint: row.fingerprint,
+    payload: row.payload,
+    createdAt: row.created_at,
+    snapshotVersion: row.snapshot_version,
+    businessFingerprint: row.business_fingerprint,
+    parametersFingerprint: row.parameters_fingerprint,
+    scenarioDiff: row.scenario_diff,
+  }
+}
+
 export async function enregistrerEntreeSimulation(
   client: PoolClient,
   fingerprint: string,
   payload: unknown,
+  metadata: { inputId?: string; snapshotVersion?: number; businessFingerprint?: string; parametersFingerprint?: string; scenarioDiff?: unknown } = {},
 ): Promise<SimulationInputRow> {
-  const r = await client.query<{ id: string; fingerprint: string; payload: unknown; created_at: Date }>(
-    `INSERT INTO simulation_input (fingerprint, payload) VALUES ($1, $2)
-     ON CONFLICT (fingerprint) DO UPDATE SET fingerprint = EXCLUDED.fingerprint
-     RETURNING id, fingerprint, payload, created_at`,
-    [fingerprint, JSON.stringify(payload)],
+  await client.query(
+    `INSERT INTO simulation_input (
+       id, fingerprint, payload, snapshot_version, business_fingerprint, parameters_fingerprint, scenario_diff
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+     ON CONFLICT (fingerprint) DO NOTHING`,
+    [
+      metadata.inputId ?? crypto.randomUUID(),
+      fingerprint,
+      JSON.stringify(payload),
+      metadata.snapshotVersion ?? 1,
+      metadata.businessFingerprint ?? null,
+      metadata.parametersFingerprint ?? null,
+      metadata.scenarioDiff === undefined ? null : JSON.stringify(metadata.scenarioDiff),
+    ],
   )
-  const row = r.rows[0]!
-  return { id: row.id, fingerprint: row.fingerprint, payload: row.payload, createdAt: row.created_at }
+  const r = await client.query<EntreeRow>(`SELECT ${COLONNES_ENTREE} FROM simulation_input WHERE fingerprint = $1`, [fingerprint])
+  const row = r.rows[0]
+  if (!row) throw new Error('photographie de simulation non relue après insertion')
+  return mapEntree(row)
 }
 
 export async function lireEntreeSimulation(client: PoolClient, inputId: string): Promise<SimulationInputRow | undefined> {
-  const r = await client.query<{ id: string; fingerprint: string; payload: unknown; created_at: Date }>(
-    'SELECT id, fingerprint, payload, created_at FROM simulation_input WHERE id = $1',
-    [inputId],
-  )
+  const r = await client.query<EntreeRow>(`SELECT ${COLONNES_ENTREE} FROM simulation_input WHERE id = $1`, [inputId])
   const row = r.rows[0]
-  if (!row) return undefined
-  return { id: row.id, fingerprint: row.fingerprint, payload: row.payload, createdAt: row.created_at }
+  return row ? mapEntree(row) : undefined
 }
 
 // ---------------------------------------------------------------------------
@@ -56,6 +91,7 @@ export interface SimulationRow {
   inputId: string
   cycle: CycleSimulation
   parentSimulationId: string | null
+  correlationId: string | null
   label: string
   createdAt: Date
   updatedAt: Date
@@ -68,6 +104,7 @@ function mapSimulation(row: {
   input_id: string
   cycle: string
   parent_simulation_id: string | null
+  correlation_id: string | null
   label: string
   created_at: Date
   updated_at: Date
@@ -79,23 +116,24 @@ function mapSimulation(row: {
     inputId: row.input_id,
     cycle: row.cycle as CycleSimulation,
     parentSimulationId: row.parent_simulation_id,
+    correlationId: row.correlation_id,
     label: row.label,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
 }
 
-const COLONNES_SIMULATION = 'id, section_id, author_id, input_id, cycle, parent_simulation_id, label, created_at, updated_at'
+const COLONNES_SIMULATION = 'id, section_id, author_id, input_id, cycle, parent_simulation_id, correlation_id, label, created_at, updated_at'
 
 /** Crée un brouillon de simulation sur une entrée déjà enregistrée. */
 export async function creerSimulation(
   client: PoolClient,
-  input: { sectionId: string; authorId?: string; inputId: string; label?: string; parentSimulationId?: string },
+  input: { sectionId: string; authorId?: string; inputId: string; label?: string; parentSimulationId?: string; correlationId?: string },
 ): Promise<SimulationRow> {
   const r = await client.query(
-    `INSERT INTO simulation (section_id, author_id, input_id, label, parent_simulation_id)
-     VALUES ($1, $2, $3, $4, $5) RETURNING ${COLONNES_SIMULATION}`,
-    [input.sectionId, input.authorId ?? null, input.inputId, input.label ?? '', input.parentSimulationId ?? null],
+    `INSERT INTO simulation (section_id, author_id, input_id, label, parent_simulation_id, correlation_id)
+     VALUES ($1, $2, $3, $4, $5, $6) RETURNING ${COLONNES_SIMULATION}`,
+    [input.sectionId, input.authorId ?? null, input.inputId, input.label ?? '', input.parentSimulationId ?? null, input.correlationId ?? null],
   )
   return mapSimulation(r.rows[0]!)
 }
@@ -379,27 +417,4 @@ export async function lireResultatSimulation(
     payload: row.payload,
     createdAt: row.created_at,
   }
-}
-
-// ---------------------------------------------------------------------------
-// Helpers de haut niveau (transactions courtes)
-// ---------------------------------------------------------------------------
-
-/** Crée une simulation et son job dans une seule transaction. */
-export async function creerSimulationAvecJob(
-  pool: Pool,
-  input: { sectionId: string; authorId?: string; fingerprint: string; payload: unknown; label?: string; parentSimulationId?: string },
-): Promise<{ simulation: SimulationRow; job: JobRow }> {
-  return enTransaction(pool, async client => {
-    const entree = await enregistrerEntreeSimulation(client, input.fingerprint, input.payload)
-    const simulation = await creerSimulation(client, {
-      sectionId: input.sectionId,
-      authorId: input.authorId,
-      inputId: entree.id,
-      label: input.label,
-      parentSimulationId: input.parentSimulationId,
-    })
-    const job = await creerJob(client, simulation.id)
-    return { simulation, job }
-  })
 }

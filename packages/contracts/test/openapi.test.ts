@@ -48,8 +48,17 @@ describe('document OpenAPI', () => {
     const simulation = CreateSimulation.parse({
       schemaVersion: 1,
       sectionId: '33333333-3333-4333-8333-333333333333',
+      horizonSeconds: 3600,
+      profileId: '44444444-4444-4444-8444-444444444444',
       parameters: { seed: 42, threads: 1, timeBudgetSeconds: 60 },
-      hypotheses: [{ kind: 'breakdown', label: 'Panne M-01', detail: 'Machine indisponible 2 h' }],
+      hypotheses: [{
+        kind: 'breakdown',
+        label: 'Panne M-01',
+        detail: 'Machine indisponible 2 h',
+        resourceId: '99999999-9999-4999-8999-999999999999',
+        startAt: '2027-01-11T08:00:00+01:00',
+        endAt: '2027-01-11T10:00:00+01:00',
+      }],
     })
     expect(simulation.hypotheses).toHaveLength(1)
 
@@ -75,6 +84,28 @@ describe('document OpenAPI', () => {
         ressource: 'M-01',
       }),
     ).toThrow()
+  })
+
+  it('documente le corps serveur strict et les trois hypothèses typées', () => {
+    const doc = buildOpenApi()
+    const creation = doc.components.schemas.CreateSimulation as {
+      additionalProperties: boolean
+      required: string[]
+      properties: Record<string, unknown>
+    }
+    expect(creation.additionalProperties).toBe(false)
+    expect(creation.required).toEqual(expect.arrayContaining(['sectionId', 'horizonSeconds', 'profileId', 'parameters']))
+    expect(creation.properties).not.toHaveProperty('payload')
+    expect(creation.properties).not.toHaveProperty('segmentsProposes')
+    expect(creation.properties).not.toHaveProperty('fingerprint')
+    const hypotheses = creation.properties.hypotheses as { items: { oneOf: unknown[] } }
+    expect(hypotheses.items.oneOf).toHaveLength(3)
+    const preview = doc.components.schemas.SimulationPreview as {
+      additionalProperties: boolean
+      properties: Record<string, unknown>
+    }
+    expect(preview.additionalProperties).toBe(false)
+    expect(preview.properties).not.toHaveProperty('segmentsProposes')
   })
 
   it('garde le schéma ProblemDetails cohérent avec le schéma Zod', () => {

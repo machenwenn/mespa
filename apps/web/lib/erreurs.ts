@@ -3,6 +3,8 @@
 
 import { NextResponse } from 'next/server'
 
+import { ErreurSimulationInput } from '@mespa/contracts'
+import { ErreurCharge } from '@mespa/domain'
 import { ErreurCommandePlanning, ErreurGamme } from '@mespa/persistence'
 
 const TITRES: Record<string, string> = {
@@ -13,6 +15,8 @@ const TITRES: Record<string, string> = {
   CONFLICT: 'Conflit métier',
   INVALID_CONTENT: 'Contenu invalide',
   UNAUTHENTICATED: 'Session absente',
+  PRECONDITION_REQUIRED: 'Précondition requise',
+  INTERNAL: 'Erreur interne',
 }
 
 const STATUTS: Record<string, number> = {
@@ -23,6 +27,8 @@ const STATUTS: Record<string, number> = {
   CONFLICT: 409,
   INVALID_CONTENT: 422,
   UNAUTHENTICATED: 401,
+  PRECONDITION_REQUIRED: 428,
+  INTERNAL: 500,
 }
 
 export function problemDetail(
@@ -58,6 +64,12 @@ export function erreurVersProblem(erreur: unknown, correlationId: string): NextR
   }
   if (erreur instanceof ErreurGamme) {
     return problemDetail('CONFLICT', erreur.message, correlationId, { diagnostics: erreur.diagnostics })
+  }
+  if (erreur instanceof ErreurSimulationInput) {
+    return problemDetail(erreur.code === 'snapshot-version-stale' ? 'VERSION_STALE' : 'INVALID_CONTENT', erreur.message, correlationId)
+  }
+  if (erreur instanceof ErreurCharge || (erreur instanceof Error && erreur.name === 'ZodError')) {
+    return problemDetail('INVALID_CONTENT', erreur.message, correlationId)
   }
   const message = erreur instanceof Error ? erreur.message : 'erreur interne'
   return problemDetail('INTERNAL', message, correlationId)

@@ -1,8 +1,5 @@
-// POST /api/v1/simulations — crée un brouillon de simulation et son job (MES-015).
-// Droit minimal : aps.simulate. Répond 202 avec identifiants et URL de suivi.
-
-import { controlerDroit, creerSimulationAvecJob, enTransaction } from '@mespa/persistence'
-import { fingerprint } from '@mespa/contracts'
+import { CreateSimulation, IdempotencyKey, SimulationAccepted } from '@mespa/contracts'
+import { soumettreSimulationServeur } from '@mespa/persistence'
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 
@@ -12,57 +9,56 @@ import { lireSession } from '@/lib/session'
 
 export const dynamic = 'force-dynamic'
 
+const TAILLE_MAX_CORPS = 64 * 1024
+
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const correlationId = crypto.randomUUID()
   const session = lireSession(req)
   if (!session) {
     return problemDetail('UNAUTHENTICATED', 'session absente ou expirée', correlationId)
   }
+  const contentLength = Number(req.headers.get('content-length') ?? 0)
+  if (contentLength > TAILLE_MAX_CORPS) {
+    return problemDetail('INVALID_CONTENT', 'corps de requête trop volumineux', correlationId)
+  }
+  const cleIdempotence = IdempotencyKey.safeParse(req.headers.get('idempotency-key'))
+  if (!cleIdempotence.success) {
+    return problemDetail('PRECONDITION_REQUIRED', 'en-tête Idempotency-Key UUID requis', correlationId)
+  }
 
-  const pool = getPool()
   let corps: unknown
   try {
     corps = await req.json()
   } catch {
     return problemDetail('INVALID_CONTENT', 'corps JSON invalide', correlationId)
   }
-
-  const c = corps as Record<string, unknown>
-  if (typeof c.sectionId !== 'string') {
-    return problemDetail('INVALID_CONTENT', 'sectionId (chaîne) requis', correlationId)
+  if (JSON.stringify(corps).length > TAILLE_MAX_CORPS) {
+    return problemDetail('INVALID_CONTENT', 'corps de requête trop volumineux', correlationId)
+  }
+  const commande = CreateSimulation.safeParse(corps)
+  if (!commande.success) {
+    return problemDetail('INVALID_CONTENT', 'contrat de création de simulation invalide', correlationId, {
+      issues: commande.error.issues.map(issue => ({ path: issue.path.join('.'), message: issue.message })),
+    })
   }
 
   try {
-    const sectionId = c.sectionId
-    await enTransaction(pool, async client => {
-      await controlerDroit(client, session.userId, 'aps.simulate', sectionId)
+    const resultat = await soumettreSimulationServeur(getPool(), {
+      acteurId: session.userId,
+      correlationId,
+      cleIdempotence: cleIdempotence.data,
+      commande: commande.data,
     })
-
-    // La photographie d'entrée est fournie par l'appelant (construite depuis la base).
-    // Pour le pilote, on accepte un payload explicite ; le câblage automatique
-    // depuis les référentiels arrive avec le module gammes.
-    const payload = c.payload ?? { sectionId, referenceDate: new Date().toISOString() }
-    const empreinte = fingerprint(payload)
-
-    const { simulation, job } = await creerSimulationAvecJob(pool, {
-      sectionId,
-      authorId: session.userId,
-      fingerprint: empreinte,
-      payload,
-      label: typeof c.label === 'string' ? c.label : '',
-      parentSimulationId: typeof c.parentSimulationId === 'string' ? c.parentSimulationId : undefined,
+    const accepted = SimulationAccepted.parse({
+      schemaVersion: 1,
+      simulationId: resultat.simulationId,
+      jobId: resultat.jobId,
+      inputId: resultat.inputId,
+      revision: resultat.revision,
+      correlationId: resultat.correlationId,
+      statusUrl: resultat.statusUrl,
     })
-
-    return NextResponse.json(
-      {
-        schemaVersion: 1,
-        simulationId: simulation.id,
-        jobId: job.id,
-        correlationId,
-        statusUrl: `/api/v1/simulations/${simulation.id}`,
-      },
-      { status: 202 },
-    )
+    return NextResponse.json(accepted, { status: 202 })
   } catch (erreur) {
     return erreurVersProblem(erreur, correlationId)
   }

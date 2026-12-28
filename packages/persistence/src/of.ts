@@ -164,7 +164,11 @@ export async function libererOF(
        JOIN routing_step rs ON rs.routing_id = g.id
        JOIN routing_step_workforce rsw ON rsw.step_id = rs.id
        JOIN workforce_pool wp ON wp.id = rsw.pool_id
-       WHERE g.id = $1 AND wp.section_id <> $2`,
+       WHERE g.id = $1 AND wp.section_id <> $2
+         AND NOT EXISTS (
+           SELECT 1 FROM workforce_pool_section wps
+           WHERE wps.pool_id = wp.id AND wps.section_id = $2
+         )`,
       [instantane.routingId, courant.section_id],
     )
     if (referencesInvalides.rows.length > 0) {
@@ -267,9 +271,9 @@ export async function libererOF(
         if (!predecessorOperationId) throw new ErreurGamme(`prédécesseur ${predecesseur.code} non figé`)
         await client.query(
           `INSERT INTO work_order_operation_predecessor (
-             operation_id, predecessor_operation_id, snapshot_id, delay_seconds, delay_unit
-           ) VALUES ($1, $2, $3, $4, $5)`,
-          [operationId, predecessorOperationId, snapshotId, predecesseur.delaySeconds, predecesseur.delayUnit],
+             operation_id, predecessor_operation_id, snapshot_id, delay_seconds, delay_unit, max_delay_seconds
+           ) VALUES ($1, $2, $3, $4, $5, $6)`,
+          [operationId, predecessorOperationId, snapshotId, predecesseur.delaySeconds, predecesseur.delayUnit, predecesseur.maxDelaySeconds ?? null],
         )
       }
     }
@@ -321,11 +325,22 @@ export async function saisirAvancement(
 export async function saisirAvancementOperation(
   pool: Pool,
   operationId: string,
-  saisie: { quantityConforme: number; resteAFaire?: number; at: Date; motive: string },
+  saisie: {
+    quantityConforme: number
+    resteAFaire?: number
+    at: Date
+    motive: string
+    completedPhases?: ('setup' | 'startup' | 'run')[]
+    occupied?: boolean
+    occupancyCertain?: boolean
+    workStartedAt?: Date
+    openWindows?: { from: Date; to: Date }[]
+  },
 ): Promise<void> {
   if (!Number.isFinite(saisie.quantityConforme) || saisie.quantityConforme < 0 ||
     (saisie.resteAFaire !== undefined && (!Number.isInteger(saisie.resteAFaire) || saisie.resteAFaire < 0)) ||
-    !saisie.motive.trim()) {
+    !saisie.motive.trim() ||
+    (saisie.openWindows ?? []).some(window => window.to <= window.from)) {
     throw new ErreurGamme('avancement invalide')
   }
   await enTransaction(pool, async client => {
@@ -343,17 +358,34 @@ export async function saisirAvancementOperation(
       throw new ErreurGamme(`opération ${operationId} terminée : avancement en ajout seul`)
     }
     await client.query(
-      `INSERT INTO work_order_progress (work_order_id, operation_id, quantity_conforme, reste_a_faire, at, motive)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [ligne.work_order_id, operationId, saisie.quantityConforme, saisie.resteAFaire ?? null, saisie.at, saisie.motive],
+      `INSERT INTO work_order_progress (
+         work_order_id, operation_id, quantity_conforme, reste_a_faire, at, motive,
+         completed_phases, occupied, occupancy_certain, work_started_at, open_windows
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+      [
+        ligne.work_order_id,
+        operationId,
+        saisie.quantityConforme,
+        saisie.resteAFaire ?? null,
+        saisie.at,
+        saisie.motive,
+        saisie.completedPhases ?? [],
+        saisie.occupied ?? null,
+        saisie.occupancyCertain ?? null,
+        saisie.workStartedAt ?? null,
+        saisie.openWindows
+          ? JSON.stringify(saisie.openWindows.map(window => ({ from: window.from.toISOString(), to: window.to.toISOString() })))
+          : null,
+      ],
     )
+    const startedAt = saisie.workStartedAt ?? saisie.at
     await client.query(
       `INSERT INTO work_order_operation_state (operation_id, state, remaining_seconds, started_at, updated_at)
-       VALUES ($1, 'IN_PROGRESS', $2, $3, $3)
+       VALUES ($1, 'IN_PROGRESS', $2, $3, $4)
        ON CONFLICT (operation_id) DO UPDATE SET
          state = 'IN_PROGRESS', remaining_seconds = EXCLUDED.remaining_seconds,
          started_at = COALESCE(work_order_operation_state.started_at, EXCLUDED.started_at), updated_at = EXCLUDED.updated_at`,
-      [operationId, saisie.resteAFaire ?? null, saisie.at],
+      [operationId, saisie.resteAFaire ?? null, startedAt, saisie.at],
     )
   })
 }
@@ -394,7 +426,7 @@ export interface OperationSectionLue {
   setupSeconds: number
   slotIds: string[]
   workforcePhases: { poolId: string; setup: number; startup: number; run: number }[]
-  predecessors: { id: string; delaySeconds: number; completedAt: Date | null }[]
+  predecessors: { id: string; delaySeconds: number; maxDelaySeconds?: number; completedAt: Date | null }[]
   startedAt: Date | null
   completedAt: Date | null
   createdAt: Date
@@ -486,9 +518,9 @@ export async function lireProjectionOperations(
         [operationIds],
       )
   const predecessorsResult = operationIds.length === 0
-    ? { rows: [] as { operation_id: string; predecessor_operation_id: string; delay_seconds: number; completed_at: Date | null }[] }
-    : await client.query<{ operation_id: string; predecessor_operation_id: string; delay_seconds: number; completed_at: Date | null }>(
-        `SELECT link.operation_id, link.predecessor_operation_id, link.delay_seconds, pred.completed_at
+    ? { rows: [] as { operation_id: string; predecessor_operation_id: string; delay_seconds: number; max_delay_seconds: number | null; completed_at: Date | null }[] }
+    : await client.query<{ operation_id: string; predecessor_operation_id: string; delay_seconds: number; max_delay_seconds: number | null; completed_at: Date | null }>(
+        `SELECT link.operation_id, link.predecessor_operation_id, link.delay_seconds, link.max_delay_seconds, pred.completed_at
          FROM work_order_operation_predecessor link
          LEFT JOIN work_order_operation_state pred ON pred.operation_id = link.predecessor_operation_id
          JOIN work_order_operation pred_operation ON pred_operation.operation_id = link.predecessor_operation_id
@@ -561,6 +593,7 @@ export async function lireProjectionOperations(
       predecessors: predecessorsResult.rows.filter(link => link.operation_id === row.operation_id).map(link => ({
         id: link.predecessor_operation_id,
         delaySeconds: link.delay_seconds,
+        maxDelaySeconds: link.max_delay_seconds ?? undefined,
         completedAt: link.completed_at,
       })),
       startedAt: row.started_at,

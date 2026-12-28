@@ -37,6 +37,7 @@ Ce registre intègre les arbitrages du cadrage et de la revue. Les décisions ac
 | 0031 | Retenu pour le lot 2 | Raccorder le modèle industriel et distinguer livraison des composants, recette intégrée et autorisation de pilote. | [ADR 0031](0031-integration.md) · MES-018 à MES-031 |
 | 0032 | Acté | Calcul de charge rationnel unique, reste à faire priorisé et reprise versionnée ; ancienne règle consultable mais non engageable. | [ADR 0032](0032-charge-reste-a-faire.md) · MES-019, CHG-02 |
 | 0033 | Acté pour MES-018, en revue | Publier les gammes relationnelles, figer les opérations à la libération et préserver les identités historiques avec diagnostic. | [ADR 0033](0033-gammes-operations.md) · [GAM-02](../recette/MES-018-preuve.md) |
+| 0034 | Acté pour MES-020, preuve partielle | Construire la photographie v2 sur PostgreSQL sous autorité serveur, séparer les empreintes et revalider les scénarios dans la transaction ; les effets temporels CP-SAT restent à intégrer. | [ADR 0034](0034-photographie-aps.md) · [SNP-02](../recette/MES-020-preuve.md) |
 
 ## Format pour la suite
 

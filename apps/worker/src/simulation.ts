@@ -2,7 +2,12 @@
 // La photographie SimulationInput (contrats) est projetée vers le CasSolveur de
 // l'adaptateur ; les temps ISO sont convertis en secondes relatives à referenceDate.
 
-import type { SimulationInput } from '@mespa/contracts'
+import {
+  ErreurSimulationInput,
+  SimulationInput,
+  consoliderPredecesseurs,
+  validerSimulationInputCourante,
+} from '@mespa/contracts'
 import {
   calculerChargesOperations,
   ErreurCharge,
@@ -26,15 +31,36 @@ function utcMs(iso: string | undefined): number | undefined {
  * les opérations commencées conservent leur antériorité via `release`.
  */
 export function construireCasSolveur(payload: unknown): CasSolveur {
-  const entree = payload as SimulationInput
-  const referenceMs = Date.parse(entree.referenceDate)
-  const horizon = entree.horizonSeconds
-  if (entree.engine.chargeRule !== VERSION_REGLE_CHARGE) {
+  const resultat = SimulationInput.safeParse(payload)
+  if (!resultat.success) {
+    const issue = resultat.error.issues[0]
+    const chemin = issue?.path.join('.') ?? ''
+    if (chemin.includes('quantityReference')) {
+      throw new ErreurCharge('quantity-reference-not-positive', 'quantité de référence positive exigée')
+    }
+    if (chemin.includes('efficiencyRatio')) {
+      throw new ErreurCharge('efficiency-not-positive', 'efficience positive exigée')
+    }
+    throw new ErreurSimulationInput('invalid-input', `photographie APS invalide : ${resultat.error.issues.map(issue => issue.message).join(' ; ')}`)
+  }
+  const lisible = consoliderPredecesseurs(resultat.data)
+  if (lisible.engine.chargeRule !== VERSION_REGLE_CHARGE) {
     throw new ErreurCharge(
       'charge-rule-stale',
-      `règle de charge ${String(entree.engine.chargeRule)} obsolète ; ${VERSION_REGLE_CHARGE} et un recalcul explicite sont requis`,
+      `règle de charge ${String(lisible.engine.chargeRule)} obsolète ; ${VERSION_REGLE_CHARGE} et un recalcul explicite sont requis`,
     )
   }
+  let entree: SimulationInput
+  try {
+    entree = validerSimulationInputCourante(lisible)
+  } catch (erreur) {
+    if (erreur instanceof ErreurSimulationInput && erreur.code === 'reference-invalid' && erreur.message.includes('OF absent')) {
+      throw new ErreurCharge('work-order-not-found', erreur.message)
+    }
+    throw erreur
+  }
+  const referenceMs = Date.parse(entree.referenceDate)
+  const horizon = entree.horizonSeconds
   const charges = calculerChargesOperations({
     workOrders: entree.workOrders.map(of => ({ id: of.id, quantity: of.quantity, unit: of.unit })),
     operations: entree.operations.map(op => ({
@@ -74,19 +100,28 @@ export function construireCasSolveur(payload: unknown): CasSolveur {
   )
 
   const slots = entree.resources.flatMap(r => r.slots)
-  const operations = [...entree.operations].sort((a, b) => a.id.localeCompare(b.id))
+  const selectedOrderIds = new Set(entree.workOrders.filter(order => order.selected !== false).map(order => order.id))
+  const operations = entree.operations
+    .filter(operation => selectedOrderIds.has(operation.orderId) && !operation.completedAt)
+    .sort((a, b) => a.id.localeCompare(b.id))
   const jobs: TravailCas[] = operations.flatMap(op => {
     const charge = chargeParOperation.get(op.id)!
     if (charge.remainingSeconds === 0) return []
     const release = secondesRelatives(op.earliestStart, referenceMs)
     const due = op.deadline ? secondesRelatives(op.deadline, referenceMs) : null
+    const order = entree.workOrders.find(candidate => candidate.id === op.orderId)!
+    const urgencyHypothesis = [...entree.parameters.hypotheses].reverse().find(hypothesis =>
+      hypothesis.kind === 'urgency' && hypothesis.workOrderId === op.orderId,
+    )
+    const baseUrgencyActive = order.urgency?.declared === true &&
+      (!order.urgency.validUntil || Date.parse(order.urgency.validUntil) > referenceMs)
     return [
       {
         id: op.id,
         duration: charge.remainingSeconds,
         release: Math.max(0, release),
         due,
-        weight: 1,
+        weight: urgencyHypothesis?.weight ?? (baseUrgencyActive ? order.urgency?.weight ?? 1 : 1),
         workers: op.workforceNeeds.reduce((s, w) => s + w.run, 0) || undefined,
       },
     ]
@@ -110,6 +145,10 @@ export function construireCasSolveur(payload: unknown): CasSolveur {
     jobs,
     expected: {
       chargeRuleVersion: VERSION_REGLE_CHARGE,
+      snapshotVersion: entree.snapshotVersion,
+      sourceRevision: entree.sourceRevision,
+      hypotheses: entree.parameters.hypotheses,
+      diagnostics: entree.diagnostics,
       operations: charges.map(charge => ({
         operationId: charge.operationId,
         orderId: charge.orderId,

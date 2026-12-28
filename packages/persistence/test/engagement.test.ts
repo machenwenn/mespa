@@ -46,12 +46,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   if (!URL) return
-  await pool.query('DELETE FROM simulation_applied_order')
-  await pool.query('DELETE FROM simulation_preview')
-  await pool.query('DELETE FROM simulation_result')
-  await pool.query('DELETE FROM job')
-  await pool.query('DELETE FROM simulation')
-  await pool.query('DELETE FROM simulation_input')
+  await pool.query('TRUNCATE simulation_input CASCADE')
   await pool.query('DELETE FROM plan_segment_active')
   await pool.query('DELETE FROM plan_change')
   await pool.query('DELETE FROM plan_segment')
@@ -197,6 +192,7 @@ async function creerSimulationAvecResultat(
   return enTransaction(pool, async client => {
     const entree = {
       schemaVersion: 1,
+      snapshotVersion: 2,
       inputId: crypto.randomUUID(),
       correlationId: crypto.randomUUID(),
       referenceDate: new Date(ORIGINE_MS).toISOString(),
