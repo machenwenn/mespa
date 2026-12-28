@@ -35,6 +35,22 @@ describe('audit', () => {
     expect(AUDIT_ACTIONS).toContain('lock.added')
   })
 
+  it('couvre les commandes d’administration, leurs refus et la récupération', () => {
+    const commands = [
+      'site.create', 'section.create', 'resource.create', 'resource.update', 'resource-group.create',
+      'calendar.create', 'calendar.assign', 'calendar.exception', 'workforce.create',
+      'routing.draft', 'routing.publish', 'work-order.create', 'work-order.release', 'work-order.progress',
+      'user.create', 'user.role.grant', 'user.role.revoke', 'user.disable', 'user.mfa.reset',
+    ]
+    for (const command of commands) {
+      expect(AUDIT_ACTIONS).toContain(command)
+      expect(AUDIT_ACTIONS).toContain(`${command}.refused`)
+    }
+    expect(AUDIT_ACTIONS).toContain('auth.bootstrap')
+    expect(AUDIT_ACTIONS).toContain('auth.logout')
+    expect(AUDIT_ACTIONS).toContain('auth.recovery')
+  })
+
   it('le port n’expose qu’un append : aucune mise à jour possible', async () => {
     const ecrits: unknown[] = []
     const port: AuditPort = { append: async e => void ecrits.push(e) }

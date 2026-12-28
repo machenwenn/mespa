@@ -24,6 +24,31 @@ La projection de plan expose aussi `operations`, `unplaced`, `diagnostics` et `t
 
 ## Contrats du lot 2
 
+### Administration et accès local · ADM-02
+
+Les pages `/amorcage`, `/connexion` et `/administration` utilisent les routes suivantes. Les schémas stricts sont dans `packages/contracts/src/administration.ts` et le document OpenAPI expose les 19 variantes de `AdminCommand`.
+
+| Méthode et chemin | Protection et droit | Effet |
+|---|---|---|
+| GET `/api/v1/auth/csrf` | Aucune session ; jeton aléatoire en corps et cookie | Initialise la double soumission CSRF |
+| POST `/api/v1/auth/bootstrap` | CSRF + origine ; installation sans compte | Crée une seule fois le site et l’administrateur global, puis exige le MFA |
+| POST `/api/v1/auth/login` | CSRF + origine | Vérifie Argon2id/TOTP et crée une session expirante ; les refus sont génériques |
+| POST `/api/v1/auth/mfa` | Cookie `mfa-pending` de 600 s + CSRF | Valide TOTP, révoque le jeton pendant et crée la session |
+| POST `/api/v1/auth/logout` | Session + CSRF + contrat strict | Révoque la session courante et audite |
+| POST `/api/v1/administration/commands` | Session + CSRF + `Idempotency-Key` UUID + droit courant sur la portée | Exécute la commande dans une transaction avec audit, reçu et outbox requis |
+| POST `/api/v1/administration/calendar-preview` | Session + CSRF + `admin.calendar.read` | Retourne les intervalles `OUVERT`, `FERME`, `ZERO`, `INCONNU` sans mutation |
+| POST `/api/v1/administration/release-preview` | Session + CSRF + `work-order.read` | Calcule la charge depuis PostgreSQL sans créer d’instantané |
+
+Les cookies de session et de MFA sont HttpOnly, SameSite=Strict et Secure en production. Les sessions sont validées contre leur empreinte SHA-256 en base, leur expiration, leur révocation et l’état actif du compte. `x-mespa-user` n’est jamais accepté. Toute commande POST exige la même valeur dans le cookie et l’en-tête `x-mespa-csrf`, ainsi qu’une origine dont l’hôte correspond à la requête. Le corps JSON est limité à 64 Kio en comptant les octets réellement lus, même sans `Content-Length`.
+
+La portée est déduite par le serveur de l’entité cible. Un droit global explicite couvre les portées locales ; un droit site ou section ne couvre jamais une autre branche. Les écritures utilisent la version optimiste relue, et le rejeu d’une même clé avec le même acteur et le même contenu restitue le reçu. Un contenu différent avec cette clé est refusé. Les simulations `DRAFT` concernées passent à `STALE`, leurs jobs `QUEUED` à `CANCELLED`, et l’événement `simulation.stale` est émis dans la même transaction, filtré par section.
+
+Un brouillon de gamme peut référencer des slots et des groupes d’alternatives. Les triggers vérifient que chaque référence appartient au site de l’article. À la publication, le serveur résout les groupes et matérialise l’union des slots dans `routing_step_slot` ; ensuite, les liens et slots sont immuables. Changer un groupe ne modifie donc ni une gamme publiée ni un OF déjà libéré. Les durées de réglage et de démarrage n’ont aucun défaut : zéro doit être saisi explicitement.
+
+Les dates locales sont résolues dans le fuseau IANA du site, puis échangées et stockées en UTC. Les heures inexistantes ou ambiguës sont refusées. La nuit du passage à l’heure d’été est mesurée en heures écoulées, pas en supposant 24 h par jour. L’avancement conserve séparément le reste validé, le reste recalculé et son origine (`quantite-restante`, `reste-valide` ou travail consommé), avec version de l’opération et motif audité.
+
+Les erreurs internes ne renvoient pas leur message brut. Les choix, limites et preuves sont tracés dans l’[ADR 0040](../decisions/0040-administration-acces-local.md) et la [preuve ADM-02](../recette/MES-026-preuve.md).
+
 ### Création de simulation · SNP-02
 
 Le client transmet `schemaVersion`, `sectionId`, `horizonSeconds` (60 s à 90 jours), `profileId`, un libellé de 200 caractères au maximum, des paramètres `seed`/`threads`/`timeBudgetSeconds` bornés et au plus 20 hypothèses typées. `workOrderIds` est facultatif, sans doublon et limité à 1 000 UUID ; `parentSimulationId` est facultatif. Les variantes acceptées sont `breakdown` et `overtime` sur une ressource du périmètre avec bornes dans l'horizon, et `urgency` sur un OF sélectionné avec poids positif et `validUntil` facultative.
@@ -50,6 +75,8 @@ Le client transmet `schemaVersion`, `sectionId`, `horizonSeconds` (60 s à 90 jo
 L'en-tête `Idempotency-Key` est un UUID et le corps est limité à 64 Kio. Le serveur fixe la date de référence, les UUID, les versions, les opérations, les charges et toutes les contraintes depuis PostgreSQL. Il renvoie 202 avec `simulationId`, `jobId`, `inputId`, `revision`, `correlationId` et `statusUrl`. `payload`, entrées brutes, statuts, empreintes, segments proposés et toute propriété inconnue produisent 422 sans création. Un rejeu identique restitue la réponse initiale ; une même clé avec un contenu différent produit 409.
 
 La photographie persistée est en v2 et immuable. L'empreinte métier couvre l'état de base ; celle des paramètres couvre notamment les hypothèses, la graine, les fils, le budget, l'objectif, le parent et le moteur. Les métadonnées volatiles sont séparées dans l'empreinte de stockage. Les anciennes photographies restent consultables mais ne sont ni exécutées ni engagées par défaut.
+
+PostgreSQL peut conserver des millisecondes alors que CP-SAT travaille en secondes entières. La projection rétrécit les fenêtres ouvertes et les disponibilités (début au plafond, fin au plancher), élargit les pannes, arrondit les releases et fins de prédécesseurs au plafond et les échéances au plancher. Les heures supplémentaires sont rétrécies comme les ouvertures. Un segment figé dont les bornes ne sont pas exactement alignées est refusé plutôt que déplacé. Ces conversions ne relaxent aucune contrainte projetée et le contrôleur indépendant revérifie le résultat contre les timestamps exacts de la photographie originale.
 
 ### Résultat et preuve · VER-02
 

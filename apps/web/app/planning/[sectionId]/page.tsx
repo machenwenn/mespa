@@ -6,10 +6,12 @@
 // clavier est assurée par un îlot client léger.
 
 import { lireVersions } from '@mespa/persistence'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 
+import { identifiantValide, exigerPermissionPage } from '@/lib/autorisation-page'
 import { construireContexteAvecPool } from '@/lib/contexte'
 import { getPool } from '@/lib/db'
+import { lireSessionServeur } from '@/lib/session-server'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,6 +26,10 @@ interface PageProps {
 export default async function PageGantt({ params, searchParams }: PageProps) {
   const { sectionId } = await params
   const { from, to } = await searchParams
+  if (!identifiantValide(sectionId)) notFound()
+  const session = await lireSessionServeur()
+  if (!session) redirect('/connexion')
+  if (!await exigerPermissionPage(session.userId, 'planning.read', { kind: 'section', refId: sectionId })) notFound()
   const pool = getPool()
 
   const origineUtcMs = Date.now()

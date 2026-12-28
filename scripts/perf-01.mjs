@@ -3,8 +3,9 @@
 // Cibles (docs/recette/README.md) : lecture API < 500 ms, vue initiale < 2 s,
 // interaction locale < 200 ms, mutation < 1 s, simulation 1 000 opérations < 60 s.
 //
-// Usage : node scripts/perf-01.mjs [--url http://localhost:3000] [--section <uuid>]
+// Usage : node scripts/perf-01.mjs
 // Nécessite une base migrée et le serveur web démarré pour les mesures API.
+// Définir MESPA_SECTION et MESPA_SESSION_COOKIE (cookie mespa_session complet) pour les lectures API.
 // Les mesures domaine (calcul d'indicateurs, vérificateur) tournent sans base.
 
 import { performance } from 'node:perf_hooks'
@@ -110,7 +111,11 @@ async function main() {
   // --- Mesures API (nécessite le serveur) ---
   if (SECTION_ID) {
     console.log('\n--- Mesures API (serveur requis) ---')
-    const headers = { 'x-mespa-user': process.env.MESPA_USER ?? '' }
+    const sessionCookie = process.env.MESPA_SESSION_COOKIE ?? ''
+    if (!sessionCookie.includes('mespa_session=')) {
+      throw new Error('MESPA_SESSION_COOKIE doit contenir le cookie mespa_session pour les mesures API')
+    }
+    const headers = { cookie: sessionCookie }
 
     try {
       const r = await mesurerAsync('GET plan (projection)', async () => {

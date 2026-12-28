@@ -32,7 +32,7 @@ test('SEC-01 · socle PostgreSQL pour la sécurité', { skip: !actif && 'DATABAS
     const compte = await client.query("SELECT count(*)::int AS n FROM permission WHERE code LIKE 'planning.%' OR code LIKE 'aps.%' OR code LIKE 'work-order.%' OR code LIKE 'admin.%'")
     assert.ok(compte.rows[0].n >= 13)
     const adminAps = await client.query("SELECT count(*)::int AS n FROM role_permission WHERE role_code = 'admin' AND permission_code = 'aps.apply'")
-    assert.equal(adminAps.rows[0].n, 1)
+    assert.equal(adminAps.rows[0].n, 0, 'MES-026 retire à admin le droit implicite d’engager une simulation')
     const lecteurAps = await client.query("SELECT count(*)::int AS n FROM role_permission WHERE role_code = 'lecteur' AND permission_code = 'aps.apply'")
     assert.equal(lecteurAps.rows[0].n, 0, 'le lecteur ne doit pas appliquer de simulation (refus par défaut)')
   })

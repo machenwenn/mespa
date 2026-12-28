@@ -14,6 +14,7 @@ import { construireContexteAvecPool } from '@/lib/contexte'
 import { getPool } from '@/lib/db'
 import { erreurVersProblem, problemDetail } from '@/lib/erreurs'
 import { lireSession } from '@/lib/session'
+import { estCsrfValide } from '@/lib/csrf'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,9 +26,12 @@ const HORIZON_S = 30 * 24 * 3600
 
 export async function POST(req: NextRequest, { params }: Params): Promise<NextResponse> {
   const correlationId = crypto.randomUUID()
-  const session = lireSession(req)
+  const session = await lireSession(req)
   if (!session) {
     return problemDetail('UNAUTHENTICATED', 'session absente ou expirée', correlationId)
+  }
+  if (!estCsrfValide(req)) {
+    return problemDetail('FORBIDDEN', 'origine ou jeton CSRF refusé', correlationId)
   }
 
   const { id: operationId } = await params

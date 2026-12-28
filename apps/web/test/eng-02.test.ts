@@ -31,6 +31,7 @@ import { POST as previsualiserSimulation } from '../app/api/v1/simulations/[id]/
 import { POST as abandonnerSimulationHttp } from '../app/api/v1/simulations/[id]/discard/route'
 import { POST as previsualiserRestaurationHttp } from '../app/api/v1/versions/[id]/restore-preview/route'
 import { POST as appliquerRestaurationHttp } from '../app/api/v1/versions/[id]/restore/route'
+import { avecCsrf, cookieSession } from './session-helper'
 
 vi.mock('../lib/db', () => ({ getPool: () => pool }))
 
@@ -69,6 +70,12 @@ interface MondeEng02 {
   otherSectionId?: string
   otherSlotId?: string
   poolId?: string
+  cookie: string
+  cookies: Record<string, string>
+}
+
+function headersEng02(monde: MondeEng02, userId = monde.userId): Record<string, string> {
+  return avecCsrf(monde.cookies[userId] ?? monde.cookie)
 }
 
 async function creerUtilisateur(client: PoolClient, siteId: string, role = 'ordonnanceur'): Promise<string> {
@@ -198,7 +205,8 @@ async function creerMondeEng02(options: { swap?: boolean; sharedWorkforce?: bool
     'UPDATE work_order SET created_at = $2 WHERE id = $1',
     [orderIds[1], new Date(REFERENCE.getTime() - 2000)],
   )
-  return { ...base, orderIds, operationIds }
+  const cookie = await cookieSession(pool, base.userId)
+  return { ...base, orderIds, operationIds, cookie, cookies: { [base.userId]: cookie } }
 }
 
 function contexteInitialEng02(monde: MondeEng02): ContextePlanification {
@@ -355,7 +363,7 @@ async function engagerExterneEng02(monde: MondeEng02, startSeconds: number): Pro
 function requeteRestorePreviewEng02(versionId: string, monde: MondeEng02, reason: string) {
   return new NextRequest(`http://mespa.invalid/api/v1/versions/${versionId}/restore-preview`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-mespa-user': monde.userId },
+    headers: { 'content-type': 'application/json', ...headersEng02(monde) },
     body: JSON.stringify({ schemaVersion: 1, reason }),
   })
 }
@@ -371,7 +379,7 @@ function requeteRestoreApplyEng02(versionId: string, monde: MondeEng02, input: {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      'x-mespa-user': monde.userId,
+      ...headersEng02(monde),
       'idempotency-key': input.key,
       ...(input.ifMatch ? { 'if-match': input.ifMatch } : {}),
     },
@@ -392,7 +400,7 @@ function requeteCreationEng02(monde: MondeEng02, options: { parentSimulationId?:
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      'x-mespa-user': monde.userId,
+      ...headersEng02(monde),
       'idempotency-key': crypto.randomUUID(),
     },
     body: JSON.stringify({
@@ -425,7 +433,7 @@ async function creerResultatEng02(monde: MondeEng02): Promise<string> {
 function requetePreviewEng02(simulationId: string, monde: MondeEng02, workOrderIds: string[]) {
   return new NextRequest(`http://mespa.invalid/api/v1/simulations/${simulationId}/preview`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-mespa-user': monde.userId },
+    headers: { 'content-type': 'application/json', ...headersEng02(monde) },
     body: JSON.stringify({ schemaVersion: 1, workOrderIds }),
   })
 }
@@ -442,7 +450,7 @@ function requeteApplyEng02(simulationId: string, monde: MondeEng02, input: {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      'x-mespa-user': input.userId ?? monde.userId,
+      ...headersEng02(monde, input.userId),
       ...(input.key ? { 'idempotency-key': input.key } : {}),
       ...(input.ifMatch ? { 'if-match': input.ifMatch } : {}),
     },
@@ -710,6 +718,7 @@ avecBase('ENG-02 · fraîcheur, expiration et acteur', () => {
       expect(preview.status).toBe(200)
       const proposition = await preview.json()
       const otherUser = await enTransaction(pool, client => creerUtilisateur(client, monde.siteId))
+      monde.cookies[otherUser] = await cookieSession(pool, otherUser)
       const otherActor = await appliquerSimulationHttp(requeteApplyEng02(simulationId, monde, {
         workOrderIds: selection,
         previewToken: proposition.previewToken,
@@ -1091,7 +1100,7 @@ avecBase('ENG-02 · atomicité et abandon', () => {
       const proposition = await preview.json()
       const discarded = await abandonnerSimulationHttp(new NextRequest(`http://mespa.invalid/api/v1/simulations/${simulationId}/discard`, {
         method: 'POST',
-        headers: { 'x-mespa-user': monde.userId },
+        headers: headersEng02(monde),
       }), params)
       expect(discarded.status).toBe(200)
       expect(await discarded.json()).toMatchObject({ cycle: 'DISCARDED' })
@@ -1331,7 +1340,7 @@ avecBase('ENG-02 · refus des résultats non engageables', () => {
       expect(unverified.status).toBe(409)
       const clientSegments = await previsualiserSimulation(new NextRequest(`http://mespa.invalid/api/v1/simulations/${simulationId}/preview`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-mespa-user': monde.userId },
+        headers: { 'content-type': 'application/json', ...headersEng02(monde) },
         body: JSON.stringify({ schemaVersion: 1, workOrderIds: selection, segmentsProposes: [] }),
       }), params)
       expect(clientSegments.status).toBe(422)

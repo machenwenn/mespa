@@ -22,6 +22,7 @@ import {
 
 import { construireContexteAvecPool } from '../lib/contexte'
 import { GET as lirePlan } from '../app/api/v1/sections/[id]/plan/route'
+import { headersSession } from './session-helper'
 
 vi.mock('../lib/db', () => ({ getPool: () => pool }))
 
@@ -166,7 +167,7 @@ avecBase('GAM-02 · opérations réelles dans la projection web', () => {
 
     const response = await lirePlan(
       new NextRequest(`http://mespa.invalid/api/v1/sections/${sectionId}/plan`, {
-        headers: { 'x-mespa-user': userId },
+        headers: await headersSession(pool, userId),
       }),
       { params: Promise.resolve({ id: sectionId }) },
     )

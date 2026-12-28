@@ -75,6 +75,13 @@ describe('CAL-01 · plages, exceptions et capacité', () => {
     expect(fenetres).toEqual([{ startUtcMs: Date.UTC(2027, 0, 11, 21, 0), endUtcMs: Date.UTC(2027, 0, 12, 5, 0) }])
   })
 
+  it('ADM-02 · compte sept heures réelles pour la nuit du passage à l’heure d’été', () => {
+    const nuit: Cycle = { id: 'n', shifts: [{ daysOfWeek: [6], startLocal: '22:00', endLocal: '06:00' }] }
+    const fenetres = fenetresOuvertes(PARIS, nuit, [], Date.UTC(2027, 2, 27, 0, 0), Date.UTC(2027, 2, 28, 12, 0))
+    expect(fenetres).toEqual([{ startUtcMs: Date.UTC(2027, 2, 27, 21, 0), endUtcMs: Date.UTC(2027, 2, 28, 4, 0) }])
+    expect(capaciteCalendaireSecondes(fenetres)).toBe(7 * 3600)
+  })
+
   it('une pause permise découpe une tâche interruptible, une tâche continue attend', () => {
     const ouvertes = [{ startUtcMs: 8 * H, endUtcMs: 12 * H }, { startUtcMs: 13 * H, endUtcMs: 17 * H }]
     // 5 h de charge avec pause de 12 h à 13 h : segments 08–12 et 13–14.

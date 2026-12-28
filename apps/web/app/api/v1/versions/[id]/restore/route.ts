@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server'
 import { getPool } from '@/lib/db'
 import { erreurVersProblem, problemDetail } from '@/lib/erreurs'
 import { lireSession } from '@/lib/session'
+import { estCsrfValide } from '@/lib/csrf'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,8 +32,11 @@ function restorationPrecondition(correlationId: string, detail: string): NextRes
 
 export async function POST(req: NextRequest, { params }: Params): Promise<NextResponse> {
   const correlationId = crypto.randomUUID()
-  const session = lireSession(req)
+  const session = await lireSession(req)
   if (!session) return problemDetail('UNAUTHENTICATED', 'session absente ou expirée', correlationId)
+  if (!estCsrfValide(req)) {
+    return problemDetail('FORBIDDEN', 'origine ou jeton CSRF refusé', correlationId)
+  }
   const { id: versionId } = await params
   const cleIdempotence = IdempotencyKey.safeParse(req.headers.get('idempotency-key'))
   if (!cleIdempotence.success) return restorationPrecondition(correlationId, 'en-tête Idempotency-Key UUID requis')

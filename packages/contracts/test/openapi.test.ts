@@ -6,6 +6,14 @@ import { describe, expect, it } from 'vitest'
 import { API_VERSION, buildOpenApi, CreateSimulation, MoveOperation, ProblemDetails, SimulationApply } from '../src/index.js'
 
 const ROUTES_ATTENDUES = [
+  '/api/v1/auth/csrf',
+  '/api/v1/auth/bootstrap',
+  '/api/v1/auth/login',
+  '/api/v1/auth/mfa',
+  '/api/v1/auth/logout',
+  '/api/v1/administration/commands',
+  '/api/v1/administration/calendar-preview',
+  '/api/v1/administration/release-preview',
   '/api/v1/work-orders',
   '/api/v1/work-orders/{id}/release',
   '/api/v1/sections/{id}/plan',
@@ -107,6 +115,22 @@ describe('document OpenAPI', () => {
     }
     expect(preview.additionalProperties).toBe(false)
     expect(preview.properties).not.toHaveProperty('segmentsProposes')
+  })
+
+  it('documente les 19 commandes strictes et les durées explicitement requises', () => {
+    const doc = buildOpenApi()
+    const admin = doc.components.schemas.AdminCommand as { oneOf: unknown[] }
+    expect(admin.oneOf).toHaveLength(19)
+    const step = doc.components.schemas.RoutingStepInput as {
+      required: string[]
+      properties: Record<string, { default?: unknown }>
+    }
+    expect(step.required).toEqual(expect.arrayContaining(['setupSeconds', 'startupSeconds', 'slotIds']))
+    expect(step.properties.setupSeconds).not.toHaveProperty('default')
+    expect(step.properties.startupSeconds).not.toHaveProperty('default')
+    expect(step.properties).toHaveProperty('groupIds')
+    expect(doc.components.securitySchemes).toHaveProperty('csrfHeader')
+    expect(doc.components.securitySchemes).toHaveProperty('mfaPendingCookie')
   })
 
   it('garde le schéma ProblemDetails cohérent avec le schéma Zod', () => {

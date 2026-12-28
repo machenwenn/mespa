@@ -2,6 +2,8 @@
 // Propriétaire explicite par table ; le domaine ne lit jamais ces tables directement.
 
 export * from './db.js'
+export * from './autorisations.js'
+export * from './auth.js'
 export * from './erreurs.js'
 export * from './verrous.js'
 export * from './referentiels.js'
@@ -13,3 +15,9 @@ export * from './photographie.js'
 export * from './profils.js'
 export * from './engagement.js'
 export * from './restauration.js'
+export * from './commande-admin.js'
+export * from './administration.js'
+export * from './utilisateurs.js'
+export * from './atelier.js'
+export * from './execution-admin.js'
+export * from './consultation-admin.js'

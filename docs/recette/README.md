@@ -14,7 +14,7 @@ Les contrôles Node, les tests de paquets et les essais PostgreSQL apportent des
 | PRI-02 | [MES-023](../missions/MES-023.md) · [Preuve locale en revue](MES-023-preuve.md) · Les urgences respectent les protections et chaque compromis est quantifiable. |
 | VER-02 | [MES-024](../missions/MES-024.md) · Le contrôleur bloque tout plan qui enfreint une contrainte de la photographie d’origine. |
 | ENG-02 | [MES-025](../missions/MES-025.md) · [Preuve locale en revue](MES-025-preuve.md) · La sélection exacte est revalidée en base et engagée une seule fois. |
-| ADM-02 | [MES-026](../missions/MES-026.md) · Un administrateur configure un atelier et libère un OF sans SQL manuel. |
+| ADM-02 | [MES-026](../missions/MES-026.md) · [Preuve locale en revue](MES-026-preuve.md) · Un administrateur configure un atelier et libère un OF sans SQL manuel. |
 | GNT-02 | [MES-027](../missions/MES-027.md) · Deux sessions convergent après une translation stricte, un conflit et une reconnexion. |
 | CMP-02 | [MES-028](../missions/MES-028.md) · L’ordonnanceur compare, confirme une sélection et prépare une restauration depuis le navigateur. |
 | E2E-02 | [MES-029](../missions/MES-029.md) · Deux navigateurs traversent le système réel, y compris calcul, conflit et redémarrage. |

@@ -118,13 +118,11 @@ avecBase('HUM-02 · capacités PostgreSQL et calendriers du personnel', () => {
       const hiddenCalendars = await lireCalendriers(client, unauthorized, [], referenceMs, horizonSeconds)
       expect(await lirePools(client, unauthorized, hiddenCalendars.calendars, referenceMs, horizonSeconds)).toEqual([])
 
-      await client.query(
+      await expect(client.query(
         `INSERT INTO calendar_assignment (calendar_id, pool_id, cycle_id, from_at, to_at)
          VALUES ($1, $2, $3, '2027-01-12T00:00:00Z', '2027-01-12T12:00:00Z')`,
         [calendarId, poolId, cycleId],
-      )
-      const ambiguous = await lireCalendriers(client, authorized, [], referenceMs, horizonSeconds)
-      await expect(lirePools(client, authorized, ambiguous.calendars, referenceMs, horizonSeconds)).rejects.toThrow('chevauchantes')
+      )).rejects.toThrow('calendar_assignment_pool_sans_chevauchement')
     })
   })
 })

@@ -46,7 +46,7 @@ export function offsetFuseau(tz: string, utcMs: number): number {
     Number(parts.year), Number(parts.month) - 1, Number(parts.day),
     Number(parts.hour), Number(parts.minute), Number(parts.second),
   )
-  return asUtc - utcMs
+  return asUtc - Math.floor(utcMs / 1000) * 1000
 }
 
 export type LocalResolution =
@@ -76,6 +76,41 @@ function parseHHMM(texte: string): { hour: number; minute: number } {
   return { hour: Number(m[1]), minute: Number(m[2]) }
 }
 
+type DateLocale = Pick<LocalTime, 'year' | 'month' | 'day'>
+
+function dateLocale(tz: string, utcMs: number): DateLocale {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(utcMs)
+  const valeurs = Object.fromEntries(parts.map(part => [part.type, part.value]))
+  return { year: Number(valeurs.year), month: Number(valeurs.month), day: Number(valeurs.day) }
+}
+
+function utcDeDateLocale(date: DateLocale): number {
+  return Date.UTC(date.year, date.month - 1, date.day)
+}
+
+function dateDepuisUtc(utcMs: number): DateLocale {
+  const date = new Date(utcMs)
+  return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() }
+}
+
+function ajouterJours(date: DateLocale, jours: number): DateLocale {
+  return dateDepuisUtc(utcDeDateLocale(date) + jours * 86_400_000)
+}
+
+function resoudreHoraire(tz: string, date: DateLocale, texte: string): number {
+  const horaire = parseHHMM(texte)
+  const resolution = localVersUtc(tz, { ...date, hour: horaire.hour, minute: horaire.minute })
+  if (!resolution.ok) {
+    throw new Error(`horaire local ${texte} ${resolution.reason} dans ${tz} le ${date.year}-${date.month}-${date.day}`)
+  }
+  return resolution.utcMs
+}
+
 /** Plages ouvertes d'un cycle sur [fromUtcMs, toUtcMs[, exceptions soustraites (union). */
 export function fenetresOuvertes(
   tz: string,
@@ -87,36 +122,23 @@ export function fenetresOuvertes(
   if (toUtcMs <= fromUtcMs) return []
   const brut: Window[] = []
   const dayMs = 86_400_000
-  // Parcourt jour par jour en heure locale du site.
-  let jour = Math.floor(fromUtcMs / dayMs)
-  const dernierJour = Math.ceil(toUtcMs / dayMs)
-  while (jour <= dernierJour) {
-    const debutJourUtc = jour * dayMs
-    // Jour de la semaine local à ce jour UTC (approximation midi UTC, suffisant pour choisir le quart).
-    const dowLocal = new Date(debutJourUtc + 12 * 3_600_000).getUTCDay()
-    const dow = dowLocal === 0 ? 7 : dowLocal
+  const premierJour = utcDeDateLocale(dateLocale(tz, fromUtcMs - 2 * dayMs))
+  const dernierJour = utcDeDateLocale(dateLocale(tz, toUtcMs + 2 * dayMs))
+  for (let jour = premierJour; jour <= dernierJour; jour += dayMs) {
+    const date = dateDepuisUtc(jour)
+    const dowUtc = new Date(jour).getUTCDay()
+    const dow = dowUtc === 0 ? 7 : dowUtc
     for (const shift of cycle.shifts) {
       if (!shift.daysOfWeek.includes(dow)) continue
       const debut = parseHHMM(shift.startLocal)
       const fin = parseHHMM(shift.endLocal)
-      // Résout via la date locale du jour considéré.
-      const baseLocal = new Date(debutJourUtc)
-      const annee = Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric' }).format(baseLocal))
-      const mois = Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'numeric' }).format(baseLocal))
-      const jourLocal = Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, day: 'numeric' }).format(baseLocal))
-      const resDebut = localVersUtc(tz, { year: annee, month: mois, day: jourLocal, hour: debut.hour, minute: debut.minute })
-      const resFin = localVersUtc(tz, { year: annee, month: mois, day: jourLocal, hour: fin.hour, minute: fin.minute })
-      if (!resDebut.ok || !resFin.ok) {
-        throw new Error(`horaire local ${resDebut.ok ? shift.endLocal : shift.startLocal} inexistant ou ambigu dans ${tz} le ${annee}-${mois}-${jourLocal}`)
-      }
-      const start = resDebut.utcMs
-      let end = resFin.utcMs
-      if (end <= start) end += dayMs // quart de nuit traversant minuit
+      const start = resoudreHoraire(tz, date, shift.startLocal)
+      const finLeLendemain = fin.hour * 60 + fin.minute <= debut.hour * 60 + debut.minute
+      const end = resoudreHoraire(tz, finLeLendemain ? ajouterJours(date, 1) : date, shift.endLocal)
       const a = Math.max(start, fromUtcMs)
       const b = Math.min(end, toUtcMs)
       if (b > a) brut.push({ startUtcMs: a, endUtcMs: b })
     }
-    jour += 1
   }
   return soustraireExceptions(fusionner(brut), exceptions, fromUtcMs, toUtcMs)
 }
