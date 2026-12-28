@@ -126,6 +126,27 @@ export const MoveResult = z.strictObject({
 })
 
 /** Projection fenêtrée d'un plan avec ETag, curseur, version et horodatage. */
+export const PlanOperationProjection = z.strictObject({
+  operationId: Uuid,
+  orderId: Uuid,
+  code: z.string().min(1),
+  position: z.int().positive(),
+  orderState: z.string().min(1),
+  operationState: z.enum(['PENDING', 'IN_PROGRESS', 'COMPLETED']),
+  durationSeconds: z.int().positive(),
+  remainingSeconds: z.int().nonnegative(),
+  placed: z.boolean(),
+  interruptible: z.boolean(),
+  pauseRule: z.enum(['AUCUNE', 'PAUSES_EXCLUES']),
+  slotIds: z.array(Uuid),
+  predecessors: z.array(z.strictObject({
+    operationId: Uuid,
+    delaySeconds: z.int().nonnegative(),
+    completedAt: IsoTimestamp.nullable(),
+  })),
+  earliestStartSeconds: z.number().optional(),
+})
+
 export const PlanProjection = z.strictObject({
   schemaVersion: SchemaVersion,
   sectionId: Uuid,
@@ -135,12 +156,26 @@ export const PlanProjection = z.strictObject({
   segments: z.array(
     z.strictObject({
       operationId: Uuid,
-      orderId: Uuid,
+      orderId: Uuid.nullable(),
       slotId: Uuid,
       startAt: IsoTimestamp,
       endAt: IsoTimestamp,
     }),
   ),
+  operations: z.array(PlanOperationProjection).default([]),
+  unplaced: z.array(z.strictObject({
+    operationId: Uuid,
+    orderId: Uuid,
+    reasons: z.array(z.strictObject({ code: z.string().min(1), detail: z.string().min(1) })),
+  })).default([]),
+  diagnostics: z.array(z.strictObject({
+    code: z.string().min(1),
+    orderId: Uuid,
+    operationId: Uuid.optional(),
+    stepCode: z.string().optional(),
+    detail: z.string().min(1),
+  })).default([]),
+  totalRemainingSeconds: z.int().nonnegative().default(0),
   nextCursor: z.string().min(1).optional(),
 })
 
@@ -174,5 +209,6 @@ export type CreateSimulation = z.infer<typeof CreateSimulation>
 export type SimulationApply = z.infer<typeof SimulationApply>
 export type SimulationAccepted = z.infer<typeof SimulationAccepted>
 export type PlanProjection = z.infer<typeof PlanProjection>
+export type PlanOperationProjection = z.infer<typeof PlanOperationProjection>
 export type MoveResult = z.infer<typeof MoveResult>
 export type SseEvent = z.infer<typeof SseEvent>

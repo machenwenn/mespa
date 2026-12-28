@@ -17,6 +17,7 @@ import {
   appendAudit,
   appendOutbox,
   controlerDroit,
+  controlerOperationsEngageables,
   enregistrerRecu,
   ErreurCommandePlanning,
   lireExceptionsChevauchantes,
@@ -133,6 +134,7 @@ export async function previsualiserApplicationSimulation(
       start: relatif(origine, s.startAt),
       end: relatif(origine, s.endAt),
     }))
+    await controlerOperationsEngageables(client, proposes.map(segment => segment.operationId), c.workOrderIds)
 
     // Exceptions datées relues dans la transaction (REQ-GANTT-005.4).
     const slotIds = [...new Set([...actifs, ...proposes].map(s => s.slotId))]
@@ -282,6 +284,11 @@ export async function appliquerSimulation(
         start: relatif(origine, new Date(s.startAt)),
         end: relatif(origine, new Date(s.endAt)),
       }))
+      await controlerOperationsEngageables(
+        client,
+        segmentsRecomposes.map(segment => segment.operationId),
+        c.workOrderIds,
+      )
 
       const slotIds = [...new Set(segmentsRecomposes.map(s => s.slotId))]
       const exceptions = await lireExceptionsChevauchantes(client, slotIds, origine, origine + c.contexte.horizonSeconds * 1000)

@@ -28,6 +28,7 @@ import {
 import type { Pool, PoolClient } from 'pg'
 
 import { enTransaction } from './db.js'
+import { diagnosticsOperationsNonEngageables } from './of.js'
 
 /** Codes stables alignés sur les codes d'erreur du contrat (packages/contracts). */
 export type CodeErreurCommande =
@@ -421,6 +422,25 @@ function construireInput(contexte: ContextePlanification, segments: PlanSegment[
   }
 }
 
+export async function controlerOperationsEngageables(
+  client: PoolClient,
+  operationIds: string[],
+  workOrderIds: string[] = [],
+): Promise<void> {
+  const diagnostics = await diagnosticsOperationsNonEngageables(client, [...new Set(operationIds)], [...new Set(workOrderIds)])
+  if (diagnostics.length > 0) {
+    throw new ErreurCommandePlanning(
+      'CONFLICT',
+      'engagement refusé : opération ou gamme incomplète',
+      diagnostics.map(diagnostic => ({
+        code: 'UNESTIMATED_OPERATION',
+        operationId: diagnostic.operationId,
+        detail: `${diagnostic.code} : ${diagnostic.detail}`,
+      })),
+    )
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Commandes.
 // ---------------------------------------------------------------------------
@@ -470,6 +490,7 @@ export async function engagerVersionInitiale(pool: Pool, c: CommandeEngagementIn
       start: relatif(origine, s.startAt),
       end: relatif(origine, s.endAt),
     }))
+    await controlerOperationsEngageables(client, segments.map(segment => segment.operationId))
     const slotIds = [...new Set(segments.map(s => s.slotId))]
     const exceptions = await lireExceptionsChevauchantes(client, slotIds, origine, origine + c.contexte.horizonSeconds * 1000)
     const contexte = preparerContexte(c.contexte, exceptions, [])

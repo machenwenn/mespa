@@ -82,20 +82,35 @@ export function verifierPlan(input: PlanInput): ResultatVerification {
     }
   }
 
-  // Précédences.
   for (const o of input.operations) {
-    if (!o.predecessorId) continue
-    const segs = parOperation.get(o.id) ?? []
-    const predSegs = parOperation.get(o.predecessorId) ?? []
-    if (segs.length === 0) continue // non placée : la référence donne la raison
-    if (predSegs.length === 0) {
-      violations.push({ code: 'PREDECESSOR_NOT_SCHEDULABLE', operationId: o.id, detail: `prédécesseur ${o.predecessorId} non placé` })
-      continue
+    if (!Number.isInteger(o.durationSeconds) || o.durationSeconds <= 0) {
+      violations.push({ code: 'UNESTIMATED_OPERATION', operationId: o.id, detail: 'charge réelle absente ou non positive' })
     }
-    const finPred = Math.max(...predSegs.map(s => s.end))
+    const segs = parOperation.get(o.id) ?? []
+    if (segs.length === 0) continue
     const debut = Math.min(...segs.map(s => s.start))
-    if (debut < finPred + o.minDelaySeconds) {
-      violations.push({ code: 'PREDECESSOR_NOT_SCHEDULABLE', operationId: o.id, detail: `début ${debut} < fin prédécesseur ${finPred} + délai ${o.minDelaySeconds}` })
+    if (o.earliestStartSeconds !== undefined && debut < o.earliestStartSeconds) {
+      violations.push({ code: 'PREDECESSOR_NOT_SCHEDULABLE', operationId: o.id, detail: `début ${debut} < borne avancée ${o.earliestStartSeconds}` })
+    }
+    const predecesseurs = [
+      ...(o.predecessorId ? [{ id: o.predecessorId, minDelaySeconds: o.minDelaySeconds, completedEndSeconds: undefined }] : []),
+      ...(o.predecessors ?? []),
+    ]
+    const vus = new Set<string>()
+    for (const predecesseur of predecesseurs) {
+      if (vus.has(predecesseur.id)) continue
+      vus.add(predecesseur.id)
+      const predSegs = parOperation.get(predecesseur.id) ?? []
+      const finPred = predSegs.length > 0
+        ? Math.max(...predSegs.map(s => s.end))
+        : predecesseur.completedEndSeconds
+      if (finPred === undefined) {
+        violations.push({ code: 'PREDECESSOR_NOT_SCHEDULABLE', operationId: o.id, detail: `prédécesseur ${predecesseur.id} non placé ou sans borne terminée` })
+        continue
+      }
+      if (debut < finPred + predecesseur.minDelaySeconds) {
+        violations.push({ code: 'PREDECESSOR_NOT_SCHEDULABLE', operationId: o.id, detail: `début ${debut} < fin prédécesseur ${finPred} + délai ${predecesseur.minDelaySeconds}` })
+      }
     }
   }
 
