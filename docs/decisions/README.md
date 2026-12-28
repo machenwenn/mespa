@@ -36,6 +36,7 @@ Ce registre intègre les arbitrages du cadrage et de la revue. Les décisions ac
 | 0030 | Acté | Protocole de pilote en parallèle (PIL-01) : prérequis, déroulement des journées communes, grille de recueil, modèle de bilan avec décision humaine documentée. | [ADR 0030](0030-pilote-bilan.md) · PIL-01 |
 | 0031 | Retenu pour le lot 2 | Raccorder le modèle industriel et distinguer livraison des composants, recette intégrée et autorisation de pilote. | [ADR 0031](0031-integration.md) · MES-018 à MES-031 |
 | 0032 | Acté | Calcul de charge rationnel unique, reste à faire priorisé et reprise versionnée ; ancienne règle consultable mais non engageable. | [ADR 0032](0032-charge-reste-a-faire.md) · MES-019, CHG-02 |
+| 0033 | Acté pour MES-018, en revue | Publier les gammes relationnelles, figer les opérations à la libération et préserver les identités historiques avec diagnostic. | [ADR 0033](0033-gammes-operations.md) · [GAM-02](../recette/MES-018-preuve.md) |
 
 ## Format pour la suite
 

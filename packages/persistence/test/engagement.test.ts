@@ -12,6 +12,9 @@ import {
   creerSection,
   creerSite,
   creerRessource,
+  creerGammePubliee,
+  creerOF,
+  libererOF,
   deplacerOperation,
   enTransaction,
   engagerVersionInitiale,
@@ -67,10 +70,57 @@ afterAll(async () => {
 // Fabriques de données synthétiques.
 // ---------------------------------------------------------------------------
 
-function operation(id: string, orderId: string, slotId: string, partiel: Partial<PlanOperation> = {}): PlanOperation {
+async function operation(slotId: string, partiel: Partial<PlanOperation> = {}): Promise<PlanOperation> {
+  const section = await pool.query<{ section_id: string; site_id: string }>(
+    `SELECT r.section_id, sec.site_id FROM resource_slot sl
+     JOIN resource r ON r.id = sl.resource_id JOIN section sec ON sec.id = r.section_id
+     WHERE sl.id = $1`,
+    [slotId],
+  )
+  const { section_id: sectionId, site_id: siteId } = section.rows[0]!
+  const of = await creerOF(pool, sectionId, { quantity: 1, unit: 'piece' })
+  const gamme = await creerGammePubliee(pool, {
+    siteId,
+    articleCode: `ARTICLE-${crypto.randomUUID()}`,
+    unit: 'piece',
+    revisionCode: 'REV-TEST',
+    revisionVersion: 1,
+    routingCode: 'GAMME-TEST',
+    routingVersion: 1,
+    steps: [{
+      code: 'OP-TEST',
+      position: 1,
+      quantityReference: 1,
+      quantityUnit: 'piece',
+      rawTimeSeconds: H,
+      rawTimeUnit: 'second',
+      setupSeconds: 0,
+      startupSeconds: 0,
+      efficiencyRatio: 1,
+      efficiencyUnit: 'ratio',
+      interruptible: false,
+      pauseRule: 'AUCUNE',
+      slotIds: [slotId],
+      workforce: (partiel.workforce ?? []).map(besoin => ({
+        poolId: besoin.poolId,
+        setup: 0,
+        startup: 0,
+        run: besoin.count,
+      })),
+      predecessors: [],
+    }],
+  })
+  const liberation = await libererOF(pool, of.id, {
+    routingId: gamme.routingId,
+    gammeRevision: 'REV-TEST',
+    gammeVersion: 1,
+    quantite: 1,
+    unite: 'piece',
+    versionCalcul: '1',
+  })
   return {
-    id,
-    orderId,
+    id: liberation.operationIds[0]!,
+    orderId: of.id,
     durationSeconds: H,
     interruptible: false,
     minDelaySeconds: 0,
@@ -236,12 +286,9 @@ function commandeApplication(
 avecBase('SEL-01 · prévisualisation et application partielle', () => {
   it('prévisualise une sélection, délivre un jeton puis applique dans une transaction', async () => {
     const monde = await creerMonde()
-    const ofA = crypto.randomUUID()
-    const ofB = crypto.randomUUID()
-    const ofC = crypto.randomUUID()
-    const opA = operation(crypto.randomUUID(), ofA, monde.slotId)
-    const opB = operation(crypto.randomUUID(), ofB, monde.slotId)
-    const opC = operation(crypto.randomUUID(), ofC, monde.slotId)
+    const opA = await operation(monde.slotId)
+    const opB = await operation(monde.slotId)
+    const opC = await operation(monde.slotId)
     const ctx = contexte([opA, opB, opC], [{ id: monde.slotId }])
 
     await engagerInitial(monde, [
@@ -257,7 +304,7 @@ avecBase('SEL-01 · prévisualisation et application partielle', () => {
       simulationId,
       acteurId: monde.ordonnanceurId,
       correlationId: crypto.randomUUID(),
-      workOrderIds: [ofA, ofB],
+      workOrderIds: [opA.orderId, opB.orderId],
       segmentsProposes: [
         { operationId: opA.id, slotId: monde.slotId, startAt: instant(50 * H), endAt: instant(51 * H) },
         { operationId: opB.id, slotId: monde.slotId, startAt: instant(60 * H), endAt: instant(61 * H) },
@@ -275,13 +322,13 @@ avecBase('SEL-01 · prévisualisation et application partielle', () => {
 
     // Application avec le jeton : nouvelle version, cycle APPLIED, audit, outbox.
     const application = await appliquerSimulation(pool, commandeApplication(monde, simulationId, {
-      workOrderIds: [ofA, ofB],
+      workOrderIds: [opA.orderId, opB.orderId],
       previewToken: preview.previewToken,
       contexte: ctx,
     }))
     expect(application.version).toBe(2)
     expect(application.rejoue).toBe(false)
-    expect(application.appliedWorkOrderIds).toEqual([ofA, ofB])
+    expect(application.appliedWorkOrderIds).toEqual([opA.orderId, opB.orderId])
 
     // Le cycle de la simulation est passé à APPLIED.
     const sim = await enTransaction(pool, client => lireSimulation(client, simulationId))
@@ -305,7 +352,7 @@ avecBase('SEL-01 · prévisualisation et application partielle', () => {
 
     // Rejeu de la même clé d'idempotence : résultat initial restitué.
     const cmd = commandeApplication(monde, simulationId, {
-      workOrderIds: [ofA, ofB],
+      workOrderIds: [opA.orderId, opB.orderId],
       previewToken: preview.previewToken,
       contexte: ctx,
     })
@@ -322,10 +369,8 @@ avecBase('SEL-01 · prévisualisation et application partielle', () => {
 
   it('refuse la prévisualisation si le plan recomposé est invalide (collision)', async () => {
     const monde = await creerMonde()
-    const ofA = crypto.randomUUID()
-    const ofB = crypto.randomUUID()
-    const opA = operation(crypto.randomUUID(), ofA, monde.slotId)
-    const opB = operation(crypto.randomUUID(), ofB, monde.slotId)
+    const opA = await operation(monde.slotId)
+    const opB = await operation(monde.slotId)
     const ctx = contexte([opA, opB], [{ id: monde.slotId }])
 
     await engagerInitial(monde, [
@@ -341,7 +386,7 @@ avecBase('SEL-01 · prévisualisation et application partielle', () => {
         simulationId,
         acteurId: monde.ordonnanceurId,
         correlationId: crypto.randomUUID(),
-        workOrderIds: [ofB],
+        workOrderIds: [opB.orderId],
         segmentsProposes: [
           { operationId: opB.id, slotId: monde.slotId, startAt: instant(10 * H), endAt: instant(11 * H) },
         ],
@@ -356,10 +401,8 @@ avecBase('SEL-01 · prévisualisation et application partielle', () => {
 
   it('B suppose que A libère son créneau : B seul échoue, A et B ensemble réussissent', async () => {
     const monde = await creerMonde()
-    const ofA = crypto.randomUUID()
-    const ofB = crypto.randomUUID()
-    const opA = operation(crypto.randomUUID(), ofA, monde.slotId)
-    const opB = operation(crypto.randomUUID(), ofB, monde.slotId)
+    const opA = await operation(monde.slotId)
+    const opB = await operation(monde.slotId)
     const ctx = contexte([opA, opB], [{ id: monde.slotId }])
 
     await engagerInitial(monde, [
@@ -380,7 +423,7 @@ avecBase('SEL-01 · prévisualisation et application partielle', () => {
         simulationId,
         acteurId: monde.ordonnanceurId,
         correlationId: crypto.randomUUID(),
-        workOrderIds: [ofB],
+        workOrderIds: [opB.orderId],
         segmentsProposes: proposes,
         contexte: ctx,
       }),
@@ -391,14 +434,14 @@ avecBase('SEL-01 · prévisualisation et application partielle', () => {
       simulationId,
       acteurId: monde.ordonnanceurId,
       correlationId: crypto.randomUUID(),
-      workOrderIds: [ofA, ofB],
+      workOrderIds: [opA.orderId, opB.orderId],
       segmentsProposes: proposes,
       contexte: ctx,
     })
     expect(preview.modifications).toBe(2)
 
     const application = await appliquerSimulation(pool, commandeApplication(monde, simulationId, {
-      workOrderIds: [ofA, ofB],
+      workOrderIds: [opA.orderId, opB.orderId],
       previewToken: preview.previewToken,
       contexte: ctx,
     }))
@@ -407,10 +450,8 @@ avecBase('SEL-01 · prévisualisation et application partielle', () => {
 
   it('refuse une application avec une sélection différente de celle prévisualisée', async () => {
     const monde = await creerMonde()
-    const ofA = crypto.randomUUID()
-    const ofB = crypto.randomUUID()
-    const opA = operation(crypto.randomUUID(), ofA, monde.slotId)
-    const opB = operation(crypto.randomUUID(), ofB, monde.slotId)
+    const opA = await operation(monde.slotId)
+    const opB = await operation(monde.slotId)
     const ctx = contexte([opA, opB], [{ id: monde.slotId }])
 
     await engagerInitial(monde, [
@@ -424,17 +465,17 @@ avecBase('SEL-01 · prévisualisation et application partielle', () => {
       simulationId,
       acteurId: monde.ordonnanceurId,
       correlationId: crypto.randomUUID(),
-      workOrderIds: [ofA],
+      workOrderIds: [opA.orderId],
       segmentsProposes: [
         { operationId: opA.id, slotId: monde.slotId, startAt: instant(50 * H), endAt: instant(51 * H) },
       ],
       contexte: ctx,
     })
 
-    // Application avec une sélection différente (ofA + ofB au lieu de ofA seul).
+    // Application avec une sélection différente (opA.orderId + opB.orderId au lieu de opA.orderId seul).
     await expect(
       appliquerSimulation(pool, commandeApplication(monde, simulationId, {
-        workOrderIds: [ofA, ofB],
+        workOrderIds: [opA.orderId, opB.orderId],
         previewToken: preview.previewToken,
         contexte: ctx,
       })),
@@ -446,9 +487,8 @@ avecBase('SEL-01 · prévisualisation et application partielle', () => {
 
   it('refuse une application sur une version périmée (412 VERSION_STALE)', async () => {
     const monde = await creerMonde()
-    const ofA = crypto.randomUUID()
-    const opA = operation(crypto.randomUUID(), ofA, monde.slotId)
-    const opB = operation(crypto.randomUUID(), crypto.randomUUID(), monde.slotId)
+    const opA = await operation(monde.slotId)
+    const opB = await operation(monde.slotId)
     const ctx = contexte([opA, opB], [{ id: monde.slotId }])
 
     await engagerInitial(monde, [
@@ -462,7 +502,7 @@ avecBase('SEL-01 · prévisualisation et application partielle', () => {
       simulationId,
       acteurId: monde.ordonnanceurId,
       correlationId: crypto.randomUUID(),
-      workOrderIds: [ofA],
+      workOrderIds: [opA.orderId],
       segmentsProposes: [
         { operationId: opA.id, slotId: monde.slotId, startAt: instant(50 * H), endAt: instant(51 * H) },
       ],
@@ -485,7 +525,7 @@ avecBase('SEL-01 · prévisualisation et application partielle', () => {
     // L'application avec le jeton périmé est refusée (VERSION_STALE).
     await expect(
       appliquerSimulation(pool, commandeApplication(monde, simulationId, {
-        workOrderIds: [ofA],
+        workOrderIds: [opA.orderId],
         previewToken: preview.previewToken,
         contexte: ctx,
       })),
@@ -496,8 +536,7 @@ avecBase('SEL-01 · prévisualisation et application partielle', () => {
 
   it('refuse les droits insuffisants (lecteur sans aps.apply)', async () => {
     const monde = await creerMonde()
-    const ofA = crypto.randomUUID()
-    const opA = operation(crypto.randomUUID(), ofA, monde.slotId)
+    const opA = await operation(monde.slotId)
     const ctx = contexte([opA], [{ id: monde.slotId }])
 
     await engagerInitial(monde, [
@@ -512,7 +551,7 @@ avecBase('SEL-01 · prévisualisation et application partielle', () => {
         simulationId,
         acteurId: monde.lecteurId,
         correlationId: crypto.randomUUID(),
-        workOrderIds: [ofA],
+        workOrderIds: [opA.orderId],
         segmentsProposes: [
           { operationId: opA.id, slotId: monde.slotId, startAt: instant(50 * H), endAt: instant(51 * H) },
         ],
@@ -529,8 +568,7 @@ avecBase('SEL-01 · prévisualisation et application partielle', () => {
 avecBase('TX-01 · concurrence sur application de simulation', () => {
   it('deux applications concurrentes du même jeton : une seule réussit', async () => {
     const monde = await creerMonde()
-    const ofA = crypto.randomUUID()
-    const opA = operation(crypto.randomUUID(), ofA, monde.slotId)
+    const opA = await operation(monde.slotId)
     const ctx = contexte([opA], [{ id: monde.slotId }])
 
     await engagerInitial(monde, [
@@ -543,7 +581,7 @@ avecBase('TX-01 · concurrence sur application de simulation', () => {
       simulationId,
       acteurId: monde.ordonnanceurId,
       correlationId: crypto.randomUUID(),
-      workOrderIds: [ofA],
+      workOrderIds: [opA.orderId],
       segmentsProposes: [
         { operationId: opA.id, slotId: monde.slotId, startAt: instant(50 * H), endAt: instant(51 * H) },
       ],
@@ -552,12 +590,12 @@ avecBase('TX-01 · concurrence sur application de simulation', () => {
 
     // Deux applications concurrentes avec des clés d'idempotence différentes.
     const cmd1 = commandeApplication(monde, simulationId, {
-      workOrderIds: [ofA],
+      workOrderIds: [opA.orderId],
       previewToken: preview.previewToken,
       contexte: ctx,
     })
     const cmd2 = commandeApplication(monde, simulationId, {
-      workOrderIds: [ofA],
+      workOrderIds: [opA.orderId],
       previewToken: preview.previewToken,
       contexte: ctx,
     })
@@ -582,8 +620,7 @@ avecBase('TX-01 · concurrence sur application de simulation', () => {
 
   it('un second jeton sur la même simulation après application est refusé (cycle APPLIED)', async () => {
     const monde = await creerMonde()
-    const ofA = crypto.randomUUID()
-    const opA = operation(crypto.randomUUID(), ofA, monde.slotId)
+    const opA = await operation(monde.slotId)
     const ctx = contexte([opA], [{ id: monde.slotId }])
 
     await engagerInitial(monde, [
@@ -596,7 +633,7 @@ avecBase('TX-01 · concurrence sur application de simulation', () => {
       simulationId,
       acteurId: monde.ordonnanceurId,
       correlationId: crypto.randomUUID(),
-      workOrderIds: [ofA],
+      workOrderIds: [opA.orderId],
       segmentsProposes: [
         { operationId: opA.id, slotId: monde.slotId, startAt: instant(50 * H), endAt: instant(51 * H) },
       ],
@@ -604,7 +641,7 @@ avecBase('TX-01 · concurrence sur application de simulation', () => {
     })
 
     await appliquerSimulation(pool, commandeApplication(monde, simulationId, {
-      workOrderIds: [ofA],
+      workOrderIds: [opA.orderId],
       previewToken: preview.previewToken,
       contexte: ctx,
     }))
@@ -615,7 +652,7 @@ avecBase('TX-01 · concurrence sur application de simulation', () => {
         simulationId,
         acteurId: monde.ordonnanceurId,
         correlationId: crypto.randomUUID(),
-        workOrderIds: [ofA],
+        workOrderIds: [opA.orderId],
         segmentsProposes: [
           { operationId: opA.id, slotId: monde.slotId, startAt: instant(60 * H), endAt: instant(61 * H) },
         ],
@@ -628,8 +665,7 @@ avecBase('TX-01 · concurrence sur application de simulation', () => {
 avecBase('CHG-02 · engagement refusé si la règle de charge est dépassée', () => {
   it('ne délivre aucun jeton et ne modifie aucune version pour une ancienne règle', async () => {
     const monde = await creerMonde()
-    const ofA = crypto.randomUUID()
-    const opA = operation(crypto.randomUUID(), ofA, monde.slotId)
+    const opA = await operation(monde.slotId)
     const ctx = contexte([opA], [{ id: monde.slotId }])
     await engagerInitial(monde, [
       { operationId: opA.id, slotId: monde.slotId, debut: 10 * H, fin: 11 * H },
@@ -640,7 +676,7 @@ avecBase('CHG-02 · engagement refusé si la règle de charge est dépassée', (
       simulationId,
       acteurId: monde.ordonnanceurId,
       correlationId: crypto.randomUUID(),
-      workOrderIds: [ofA],
+      workOrderIds: [opA.orderId],
       segmentsProposes: [
         { operationId: opA.id, slotId: monde.slotId, startAt: instant(50 * H), endAt: instant(51 * H) },
       ],

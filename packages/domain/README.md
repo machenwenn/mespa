@@ -6,6 +6,7 @@ Chaque calcul reçoit une horloge et des données explicites.
 | Module | Contenu | Cas de recette |
 |---|---|---|
 | `src/charge.ts` | charge rationnelle = réglage + démarrage + (q / réf) × tempsBrut / efficience, détail des phases, conversions explicites et arrondi supérieur unique | CHG-01, CHG-02 |
+| `src/gamme.ts` | étapes, unités explicites, alternatives, besoins par phase, précédences multiples et validation acyclique | GAM-02 |
 | `src/calendrier.ts` | cycles, quarts, exceptions, fuseau Europe/Paris (Intl), DST, plages [début, fin[, union du travail consommé | CAL-01, CHG-02 |
 | `src/ressources.ts` | slots, anti-chevauchement, cohérence des segments | REQ-RES-001 |
 | `src/effectifs.ts` | effectifs agrégés par plage, vérification cumulative par intervalle | HUM-01 (modèle) |

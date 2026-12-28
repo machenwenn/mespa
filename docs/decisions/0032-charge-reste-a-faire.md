@@ -36,21 +36,22 @@ La règle courante est `CHG-02-rationnel-v1`, exposée par `VERSION_REGLE_CHARGE
 ## Conséquences et compatibilité
 
 - Les champs de contrat ajoutés sont optionnels afin que les anciennes photographies restent lisibles. Une nouvelle exécution exige toutefois la règle courante et les données nécessaires au calcul ; aucun repli silencieux n’est autorisé.
-- Aucune migration SQL n’est nécessaire. Les anciennes simulations et leurs résultats restent consultables, mais ne peuvent plus être prévisualisés ou engagés avec une règle obsolète.
+- MES-019 n’ajoute aucune migration SQL. L’intégration avec MES-018 applique sa migration additive `0007_gammes_operations`. Les anciennes simulations et leurs résultats restent consultables, mais ne peuvent plus être prévisualisés ou engagés avec une règle obsolète.
 - Le coût est un calcul `bigint` par opération et un détail de charge dans `expected`. Les durées restent des secondes entières pour CP-SAT ; Python refuse désormais les flottants et booléens au lieu de les tronquer.
 - `phaseDurations.run` historique n’est plus une source de calcul. Le temps brut de référence et la quantité font autorité ; une marche dérivée explicite est seulement contrôlée.
-- La projection web synthetic et les gammes figées restent sous la responsabilité de MES-018. La construction serveur canonique de toute la photographie reste sous MES-020.
+- L’intégration avec MES-018 (ADR 0033) fournit les gammes figées et supprime la projection web synthetic. La construction serveur canonique de toute la photographie APS reste sous MES-020.
 
 ## Preuves
 
 - Avant : `apps/worker/test/simulation.test.ts`, 360 s observé pour 36 000 s attendus.
 - Après : cas CHG-02 du domaine, contrats, worker et adaptateur ; deux OF avec tableaux inversés ; erreurs stables ; reste validé, quantité restante, plages ouvertes et réservation incertaine.
-- Intégration : migrations 0001 à 0006 sur PostgreSQL 17 isolé, job worker réel persistant un segment de 36 000 s, échec sans résultat sur référence nulle, et refus de prévisualisation d’une ancienne règle sans mutation.
+- Intégration initiale : migrations 0001 à 0006 sur PostgreSQL 17 isolé, job worker réel persistant un segment de 36 000 s, échec sans résultat sur référence nulle, et refus de prévisualisation d’une ancienne règle sans mutation.
+- Intégration avec MES-018 (`68b0530`) : migration `0007` appliquée ; 76 tests domaine, 29 persistance, 19 worker, 7 web, 17 contrats et 10 adaptateur réussis, sans test ignoré. Les recettes GAM-02 et CHG-02 passent sur le même schéma.
 - Solveurs : suite adaptateur et tests Python avec OR-Tools 9.15.6755 et PuLP 3.3.0.
 
 ## Retour arrière
 
-Suspendre les nouveaux calculs et engagements affectés, conserver les photographies et résultats en lecture seule, puis restaurer une version applicative corrigée compatible. Ne pas réactiver l’ancienne formule du worker comme solution de repli. Aucune donnée n’est supprimée et aucune migration n’est à annuler.
+Suspendre les nouveaux calculs et engagements affectés, conserver les photographies et résultats en lecture seule, puis restaurer une version applicative corrigée compatible. Ne pas réactiver l’ancienne formule du worker comme solution de repli. Aucune donnée n’est supprimée. MES-019 n’a pas de migration propre à annuler ; le retour arrière de `0007` reste régi par l’ADR 0033.
 
 ## Condition de révision
 

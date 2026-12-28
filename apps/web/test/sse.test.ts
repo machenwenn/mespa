@@ -14,6 +14,9 @@ import {
   creerSection,
   creerSite,
   creerRessource,
+  creerGammePubliee,
+  creerOF,
+  libererOF,
   enTransaction,
   engagerVersionInitiale,
   lireEvenementsNonPublies,
@@ -78,11 +81,54 @@ async function creerUtilisateur(client: PoolClient, role: string, refId: string)
   return userId
 }
 
-function operation(id: string, slotId: string): PlanOperation {
+async function operation(siteId: string, sectionId: string, slotId: string): Promise<PlanOperation> {
+  const of = await creerOF(pool, sectionId, { quantity: 1, unit: 'piece' })
+  const gamme = await creerGammePubliee(pool, {
+    siteId,
+    articleCode: `ARTICLE-${crypto.randomUUID()}`,
+    unit: 'piece',
+    revisionCode: 'REV-SSE',
+    revisionVersion: 1,
+    routingCode: 'GAMME-SSE',
+    routingVersion: 1,
+    steps: [{
+      code: 'OP-SSE',
+      position: 1,
+      quantityReference: 1,
+      quantityUnit: 'piece',
+      rawTimeSeconds: H,
+      rawTimeUnit: 'second',
+      setupSeconds: 0,
+      startupSeconds: 0,
+      efficiencyRatio: 1,
+      efficiencyUnit: 'ratio',
+      interruptible: false,
+      pauseRule: 'AUCUNE',
+      slotIds: [slotId],
+      workforce: [],
+      predecessors: [],
+    }],
+  })
+  const liberation = await libererOF(pool, of.id, {
+    routingId: gamme.routingId,
+    gammeRevision: 'REV-SSE',
+    gammeVersion: 1,
+    quantite: 1,
+    unite: 'piece',
+    versionCalcul: '1',
+  })
   return {
-    id, orderId: crypto.randomUUID(), durationSeconds: H, interruptible: false,
-    minDelaySeconds: 0, slotIds: [slotId], setupSeconds: 0, workforce: [],
-    started: false, urgent: false, createdSeconds: 0,
+    id: liberation.operationIds[0]!,
+    orderId: of.id,
+    durationSeconds: H,
+    interruptible: false,
+    minDelaySeconds: 0,
+    slotIds: [slotId],
+    setupSeconds: 0,
+    workforce: [],
+    started: false,
+    urgent: false,
+    createdSeconds: 0,
   }
 }
 
@@ -110,10 +156,10 @@ avecBase('SSE-01 · flux d’événements et reprise', () => {
       const sectionId = await creerSection(client, site.id, 'ATELIER-SSE', 'Atelier SSE')
       const { slotId } = await creerRessource(client, sectionId, 'M-SSE', 'broche')
       const userId = await creerUtilisateur(client, 'ordonnanceur', site.id)
-      return { sectionId, slotId, userId }
+      return { siteId: site.id, sectionId, slotId, userId }
     })
 
-    const opA = operation(crypto.randomUUID(), monde.slotId)
+    const opA = await operation(monde.siteId, monde.sectionId, monde.slotId)
     const ctx = contexte([opA], monde.slotId)
 
     // Deux engagements successifs : deux événements plan.committed.
@@ -154,7 +200,7 @@ avecBase('SSE-01 · flux d’événements et reprise', () => {
       const sectionId = await creerSection(client, site.id, 'ATELIER-SSE2', 'Atelier SSE 2')
       const { slotId } = await creerRessource(client, sectionId, 'M-SSE2', 'broche')
       const userId = await creerUtilisateur(client, 'ordonnanceur', site.id)
-      return { sectionId, slotId, userId }
+      return { siteId: site.id, sectionId, slotId, userId }
     })
 
     // Trois événements Outbox simulés (insertions directes).

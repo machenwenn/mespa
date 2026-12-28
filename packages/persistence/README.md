@@ -1,4 +1,4 @@
-# @mespa/persistence — adaptateurs PostgreSQL (MES-010)
+# @mespa/persistence — adaptateurs PostgreSQL (MES-010 et MES-018)
 
 Propriétaire explicite des tables de référentiels et d'OF. SQL via `pg`, migrations
 réversibles dans `infra/migrations`, transactions courtes. Le domaine ne lit jamais ces
@@ -10,7 +10,8 @@ tables directement.
 |---|---|
 | `src/db.ts` | pool, `enTransaction` (BEGIN/COMMIT/ROLLBACK) |
 | `src/referentiels.ts` | site, section, resource, resource_slot, workforce_pool, staffing_window, calendar, calendar_exception |
-| `src/of.ts` | work_order, work_order_external_ref (index partiel unique actives), work_order_snapshot, work_order_progress |
+| `src/gammes.ts` | article, article_revision, routing, routing_step, alternatives, besoins et précédences publiés |
+| `src/of.ts` | work_order, références actives uniques par site, instantané scellé, operation_identity, opérations figées, état vivant et avancement |
 
 ## Preuves (sur PostgreSQL réel, `DATABASE_URL` requis)
 
@@ -20,5 +21,9 @@ tables directement.
 - CAL-01 : exceptions en `timestamptz` relues en UTC, capacité calculée via le domaine,
   effectifs par plage.
 
+- GAM-02 : publication immuable, libération idempotente et atomique, 4 UUID et 39 600 s,
+  précédences multiples, révision suivante, références par site et historique hérité diagnostiqué.
+
 CI : job `persistence` (service postgres + `node scripts/migrate.mjs up`).
-Voir [ADR 0023](../../docs/decisions/0023-persistence.md).
+Voir [ADR 0023](../../docs/decisions/0023-persistence.md), [ADR 0033](../../docs/decisions/0033-gammes-operations.md)
+et la [preuve GAM-02](../../docs/recette/MES-018-preuve.md).

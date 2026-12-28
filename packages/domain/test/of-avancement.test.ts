@@ -40,12 +40,12 @@ describe('OF-01 · références externes et états', () => {
     expect(transitionAutorisee('ARCHIVED', 'DRAFT')).toBe(false)
   })
 
-  it('la libération fige la gamme et refuse un graphe cyclique', () => {
+  it('la libération fige une référence de gamme et refuse une transition illégale', () => {
     const ok = liberer({ etat: 'DRAFT', ref: ref('OF-1') }, {
-      gammeRevision: 'G-1', gammeVersion: 3, grapheOperations: ['op-1', 'op-2'], quantite: 20, unite: 'piece', versionCalcul: '1',
+      routingId: 'gamme-1', gammeRevision: 'G-1', gammeVersion: 3, quantite: 20, unite: 'piece', versionCalcul: '1',
     })
     expect(ok.ok).toBe(true)
-    expect(liberer({ etat: 'COMPLETED' }, { gammeRevision: 'G', gammeVersion: 1, grapheOperations: ['op-1'], quantite: 1, unite: 'u', versionCalcul: '1' }).ok).toBe(false)
+    expect(liberer({ etat: 'COMPLETED' }, { routingId: 'gamme-1', gammeRevision: 'G', gammeVersion: 1, quantite: 1, unite: 'u', versionCalcul: '1' }).ok).toBe(false)
 
     const preds = new Map([['a', 'b'], ['b', 'a']])
     expect(grapheAcyclique(preds)).toBe(false)

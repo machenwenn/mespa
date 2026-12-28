@@ -18,6 +18,7 @@ import {
   appendAudit,
   appendOutbox,
   controlerDroit,
+  controlerOperationsEngageables,
   enregistrerRecu,
   ErreurCommandePlanning,
   lireExceptionsChevauchantes,
@@ -131,6 +132,13 @@ export async function previsualiserApplicationSimulation(
 
     await controlerDroit(client, c.acteurId, 'aps.read', simulation.sectionId)
 
+    const entree = await client.query<{ fingerprint: string; payload: unknown }>(
+      'SELECT si.fingerprint, si.payload FROM simulation s JOIN simulation_input si ON si.id = s.input_id WHERE s.id = $1',
+      [c.simulationId],
+    )
+    controlerRegleChargeSimulation(entree.rows[0]?.payload)
+    const inputFingerprint = entree.rows[0]?.fingerprint ?? ''
+
     const courante = await verrouillerSection(client, simulation.sectionId)
     if (!courante) throw new ErreurCommandePlanning('NOT_FOUND', 'aucun plan engagé sur cette section')
 
@@ -144,6 +152,7 @@ export async function previsualiserApplicationSimulation(
       start: relatif(origine, s.startAt),
       end: relatif(origine, s.endAt),
     }))
+    await controlerOperationsEngageables(client, proposes.map(segment => segment.operationId), c.workOrderIds)
 
     // Exceptions datées relues dans la transaction (REQ-GANTT-005.4).
     const slotIds = [...new Set([...actifs, ...proposes].map(s => s.slotId))]
@@ -154,14 +163,6 @@ export async function previsualiserApplicationSimulation(
     if (!resultat.ok) {
       throw new ErreurCommandePlanning('CONFLICT', 'plan recomposé invalide : la sélection est refusée', resultat.violations)
     }
-
-    // Empreinte de l'entrée de simulation pour lier le jeton à la photographie.
-    const entree = await client.query<{ fingerprint: string; payload: unknown }>(
-      'SELECT si.fingerprint, si.payload FROM simulation s JOIN simulation_input si ON si.id = s.input_id WHERE s.id = $1',
-      [c.simulationId],
-    )
-    controlerRegleChargeSimulation(entree.rows[0]?.payload)
-    const inputFingerprint = entree.rows[0]?.fingerprint ?? ''
 
     const token = crypto.randomUUID()
     const segmentsDto = resultat.segments.map(s => versDto(origine, s))
@@ -295,6 +296,11 @@ export async function appliquerSimulation(
         start: relatif(origine, new Date(s.startAt)),
         end: relatif(origine, new Date(s.endAt)),
       }))
+      await controlerOperationsEngageables(
+        client,
+        segmentsRecomposes.map(segment => segment.operationId),
+        c.workOrderIds,
+      )
 
       const slotIds = [...new Set(segmentsRecomposes.map(s => s.slotId))]
       const exceptions = await lireExceptionsChevauchantes(client, slotIds, origine, origine + c.contexte.horizonSeconds * 1000)

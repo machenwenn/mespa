@@ -3,6 +3,7 @@
 
 export * from './db.js'
 export * from './referentiels.js'
+export * from './gammes.js'
 export * from './of.js'
 export * from './planning.js'
 export * from './simulations.js'

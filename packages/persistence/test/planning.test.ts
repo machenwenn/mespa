@@ -8,6 +8,8 @@ import type { Pool, PoolClient } from 'pg'
 import type { ContextePlanification, PlanOperation, PlageEffectif } from '@mespa/domain'
 import { creerPool, enTransaction } from '../src/db.js'
 import { creerCalendrier, creerPoolEffectif, creerRessource, creerSection, creerSite } from '../src/referentiels.js'
+import { creerGammePubliee } from '../src/gammes.js'
+import { creerOF, libererOF } from '../src/of.js'
 import {
   deplacerOperation,
   engagerVersionInitiale,
@@ -48,10 +50,57 @@ afterAll(async () => {
 // Fabriques de données synthétiques.
 // ---------------------------------------------------------------------------
 
-function operation(id: string, slotId: string, partiel: Partial<PlanOperation> = {}): PlanOperation {
+async function operation(slotId: string, partiel: Partial<PlanOperation> = {}): Promise<PlanOperation> {
+  const section = await pool.query<{ section_id: string; site_id: string }>(
+    `SELECT r.section_id, sec.site_id FROM resource_slot sl
+     JOIN resource r ON r.id = sl.resource_id JOIN section sec ON sec.id = r.section_id
+     WHERE sl.id = $1`,
+    [slotId],
+  )
+  const { section_id: sectionId, site_id: siteId } = section.rows[0]!
+  const of = await creerOF(pool, sectionId, { quantity: 1, unit: 'piece' })
+  const gamme = await creerGammePubliee(pool, {
+    siteId,
+    articleCode: `ARTICLE-${crypto.randomUUID()}`,
+    unit: 'piece',
+    revisionCode: 'REV-TEST',
+    revisionVersion: 1,
+    routingCode: 'GAMME-TEST',
+    routingVersion: 1,
+    steps: [{
+      code: 'OP-TEST',
+      position: 1,
+      quantityReference: 1,
+      quantityUnit: 'piece',
+      rawTimeSeconds: H,
+      rawTimeUnit: 'second',
+      setupSeconds: 0,
+      startupSeconds: 0,
+      efficiencyRatio: 1,
+      efficiencyUnit: 'ratio',
+      interruptible: false,
+      pauseRule: 'AUCUNE',
+      slotIds: [slotId],
+      workforce: (partiel.workforce ?? []).map(besoin => ({
+        poolId: besoin.poolId,
+        setup: 0,
+        startup: 0,
+        run: besoin.count,
+      })),
+      predecessors: [],
+    }],
+  })
+  const liberation = await libererOF(pool, of.id, {
+    routingId: gamme.routingId,
+    gammeRevision: 'REV-TEST',
+    gammeVersion: 1,
+    quantite: 1,
+    unite: 'piece',
+    versionCalcul: '1',
+  })
   return {
-    id,
-    orderId: 'OF-TEST',
+    id: liberation.operationIds[0]!,
+    orderId: of.id,
     durationSeconds: H,
     interruptible: false,
     minDelaySeconds: 0,
@@ -190,8 +239,8 @@ async function engagerInitial(
 avecBase('GNT-01 · déplacement manuel persistant', () => {
   it('déplace une opération, crée une version, audite, émet dans l.outbox et rejoue à l.identique', async () => {
     const monde = await creerMonde()
-    const opA = operation(crypto.randomUUID(), monde.slotId)
-    const opB = operation(crypto.randomUUID(), monde.slotId)
+    const opA = await operation(monde.slotId)
+    const opB = await operation(monde.slotId)
     const ctx = contexte([opA, opB], [{ id: monde.slotId }])
 
     const init = await engagerInitial(monde, [
@@ -269,8 +318,8 @@ avecBase('GNT-01 · déplacement manuel persistant', () => {
 
   it('contrôle les droits côté serveur et refuse un engagement initial invalide', async () => {
     const monde = await creerMonde()
-    const opA = operation(crypto.randomUUID(), monde.slotId)
-    const opB = operation(crypto.randomUUID(), monde.slotId)
+    const opA = await operation(monde.slotId)
+    const opB = await operation(monde.slotId)
     const ctx = contexte([opA, opB], [{ id: monde.slotId }])
 
     // Le lecteur ne possède pas planning.move : refus par défaut.
@@ -310,7 +359,7 @@ avecBase('GNT-01 · déplacement manuel persistant', () => {
 avecBase('Verrous manuels (REQ-GANTT-004)', () => {
   it('pose un verrou avec auteur, motif, périmètre et version, puis le retire avec audit', async () => {
     const monde = await creerMonde()
-    const opA = operation(crypto.randomUUID(), monde.slotId)
+    const opA = await operation(monde.slotId)
     const ctx = contexte([opA], [{ id: monde.slotId }])
     await engagerInitial(monde, [{ operationId: opA.id, slotId: monde.slotId, debut: 80 * H, fin: 81 * H }], ctx)
 
@@ -397,8 +446,8 @@ avecBase('Verrous manuels (REQ-GANTT-004)', () => {
 
   it('verrouille dans la même transaction qu.un déplacement (option explicite)', async () => {
     const monde = await creerMonde()
-    const opA = operation(crypto.randomUUID(), monde.slotId)
-    const opB = operation(crypto.randomUUID(), monde.slotId)
+    const opA = await operation(monde.slotId)
+    const opB = await operation(monde.slotId)
     const ctx = contexte([opA, opB], [{ id: monde.slotId }])
     await engagerInitial(monde, [
       { operationId: opA.id, slotId: monde.slotId, debut: 80 * H, fin: 81 * H },
@@ -434,8 +483,8 @@ avecBase('Verrous manuels (REQ-GANTT-004)', () => {
 avecBase('TX-01 · concurrence et réservations', () => {
   it('deux sessions disputent un créneau vide : une seule réservation réussit', async () => {
     const monde = await creerMonde()
-    const opC = operation(crypto.randomUUID(), monde.slotId)
-    const opD = operation(crypto.randomUUID(), monde.slotId)
+    const opC = await operation(monde.slotId)
+    const opD = await operation(monde.slotId)
     const ctx = contexte([opC, opD], [{ id: monde.slotId }])
     await engagerInitial(monde, [
       { operationId: opC.id, slotId: monde.slotId, debut: 80 * H, fin: 81 * H },
@@ -466,7 +515,8 @@ avecBase('TX-01 · concurrence et réservations', () => {
 
   it('la contrainte d.exclusion interdit tout chevauchement, même hors protocole applicatif', async () => {
     const monde = await creerMonde()
-    const opA = operation(crypto.randomUUID(), monde.slotId)
+    const opA = await operation(monde.slotId)
+    const opB = await operation(monde.slotId)
     const ctx = contexte([opA], [{ id: monde.slotId }])
     await engagerInitial(monde, [{ operationId: opA.id, slotId: monde.slotId, debut: 80 * H, fin: 81 * H }], ctx)
     const versionId = (await pool.query('SELECT id FROM plan_version WHERE section_id = $1', [monde.sectionId])).rows[0]!.id
@@ -478,9 +528,9 @@ avecBase('TX-01 · concurrence et réservations', () => {
       await c2.query('BEGIN')
       const sql = `INSERT INTO plan_segment_active (section_id, version_id, operation_id, slot_id, start_at, end_at)
                    VALUES ($1, $2, $3, $4, $5, $6)`
-      const p1 = c1.query(sql, [monde.sectionId, versionId, crypto.randomUUID(), monde.slotId, instant(120 * H), instant(121 * H)])
+      const p1 = c1.query(sql, [monde.sectionId, versionId, opA.id, monde.slotId, instant(120 * H), instant(121 * H)])
         .then(() => c1.query('COMMIT'))
-      const p2 = c2.query(sql, [monde.sectionId, versionId, crypto.randomUUID(), monde.slotId, instant(120 * H), instant(121 * H)])
+      const p2 = c2.query(sql, [monde.sectionId, versionId, opB.id, monde.slotId, instant(120 * H), instant(121 * H)])
         .then(() => c2.query('COMMIT'))
       const [r1, r2] = await Promise.allSettled([p1, p2])
       const echecs = [r1, r2].filter(r => r.status === 'rejected')
@@ -500,8 +550,8 @@ avecBase('TX-01 · concurrence et réservations', () => {
     const monde = await creerMonde()
     const { slotId: slot2 } = await enTransaction(pool, client => creerRessource(client, monde.sectionId, 'M-02', 'broche-2'))
     const poolId = await enTransaction(pool, client => creerPoolEffectif(client, monde.sectionId, 'EQUIPE-A'))
-    const opE = operation(crypto.randomUUID(), monde.slotId, { workforce: [{ poolId, count: 1 }] })
-    const opF = operation(crypto.randomUUID(), slot2, { workforce: [{ poolId, count: 1 }] })
+    const opE = await operation(monde.slotId, { workforce: [{ poolId, count: 1 }] })
+    const opF = await operation(slot2, { workforce: [{ poolId, count: 1 }] })
     const ctx = contexte(
       [opE, opF],
       [{ id: monde.slotId }, { id: slot2 }],
@@ -524,7 +574,7 @@ avecBase('TX-01 · concurrence et réservations', () => {
   it('ajout d.une maintenance concurrente : exceptions relues dans la transaction de commande', async () => {
     // (a) Maintenance déjà engagée : déplacement refusé, aucune mutation, trace du refus.
     const monde = await creerMonde()
-    const opA = operation(crypto.randomUUID(), monde.slotId)
+    const opA = await operation(monde.slotId)
     const ctx = contexte([opA], [{ id: monde.slotId }])
     await engagerInitial(monde, [{ operationId: opA.id, slotId: monde.slotId, debut: 80 * H, fin: 81 * H }], ctx)
     await creerCalendrierAssigne(monde, [
@@ -544,7 +594,7 @@ avecBase('TX-01 · concurrence et réservations', () => {
     // (b) Concurrence orchestrée : le chemin calendrier prend le même verrou de section
     // (REQ-GANTT-005) et committing sa maintenance pendant que la commande attend.
     const monde2 = await creerMonde()
-    const opA2 = operation(crypto.randomUUID(), monde2.slotId)
+    const opA2 = await operation(monde2.slotId)
     const ctx2 = contexte([opA2], [{ id: monde2.slotId }])
     await engagerInitial(monde2, [{ operationId: opA2.id, slotId: monde2.slotId, debut: 80 * H, fin: 81 * H }], ctx2)
     const calendarId = await creerCalendrierAssigne(monde2, [])
@@ -587,8 +637,8 @@ avecBase('TX-01 · concurrence et réservations', () => {
 avecBase('HIS-01 · historique et restauration', () => {
   it('relit chaque version après déplacement et verrou, et refuse une restauration sur maintenance apparue', async () => {
     const monde = await creerMonde()
-    const opA = operation(crypto.randomUUID(), monde.slotId)
-    const opB = operation(crypto.randomUUID(), monde.slotId)
+    const opA = await operation(monde.slotId)
+    const opB = await operation(monde.slotId)
     const ctx = contexte([opA, opB], [{ id: monde.slotId }])
     await engagerInitial(monde, [
       { operationId: opA.id, slotId: monde.slotId, debut: 80 * H, fin: 81 * H },

@@ -2,6 +2,7 @@
 // Chaque calcul reçoit une horloge et des données explicites.
 
 export * from './charge.js'
+export * from './gamme.js'
 export * from './calendrier.js'
 export * from './ressources.js'
 export * from './effectifs.js'

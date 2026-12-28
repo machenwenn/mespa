@@ -39,9 +39,9 @@ export function reutilisationAutorisee(ancienne: { etat: EtatOF; siteId: string 
 }
 
 export interface InstantaneLiberation {
+  routingId: string
   gammeRevision: string
   gammeVersion: number
-  grapheOperations: string[] // identifiants d'opérations, acyclique exigé
   quantite: number
   unite: string
   versionCalcul: string
@@ -52,8 +52,11 @@ export function liberer(brouillon: { etat: EtatOF; ref?: ReferenceExterne }, ins
   if (brouillon.etat !== 'DRAFT' && brouillon.etat !== 'IMPORTED') {
     return { ok: false, reason: `transition interdite depuis ${brouillon.etat}` }
   }
-  if (instantane.grapheOperations.some(op => !op)) {
-    return { ok: false, reason: 'graphe des opérations incomplet' }
+  if (!instantane.routingId || !instantane.gammeRevision || !Number.isInteger(instantane.gammeVersion) || instantane.gammeVersion <= 0) {
+    return { ok: false, reason: 'référence de gamme publiée incomplète' }
+  }
+  if (!Number.isFinite(instantane.quantite) || instantane.quantite <= 0 || !instantane.unite.trim()) {
+    return { ok: false, reason: 'quantité et unité de libération invalides' }
   }
   return { ok: true, etat: 'RELEASED', instantane }
 }
