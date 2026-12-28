@@ -1,3 +1,7 @@
+import { spawnSync } from 'node:child_process'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -8,6 +12,12 @@ import {
   type OperationIndustrielle,
   type SegmentFixeCas,
 } from '../src/index.js'
+
+const python = process.env.MESPA_PYTHON ?? (process.platform === 'win32'
+  ? join(fileURLToPath(new URL('../../prototype/.venv/Scripts/python.exe', import.meta.url)))
+  : join(fileURLToPath(new URL('../../prototype/.venv/bin/python', import.meta.url))))
+const solveurDispo = spawnSync(python, ['-c', 'import ortools'], { stdio: 'ignore' }).status === 0
+const avecSolveur = describe.skipIf(!solveurDispo)
 
 const LEVELS = [
   { name: 'incompleteOrders', weight: 1 },
@@ -83,7 +93,7 @@ function cas(operations: OperationIndustrielle[], horizon = 400_000): CasIndustr
   }
 }
 
-describe('PRI-02 · adaptateur et vérification indépendante', () => {
+avecSolveur('PRI-02 · adaptateur et vérification indépendante', () => {
   it('place la classe urgente avant la classe standard et compte les OF incomplets', async () => {
     const input = cas([
       operation('A-URGENT', 'OF-A', ['M1'], { weight: 100, due: 0, priorityClass: 'urgency', priorityClassRank: 3 }),
