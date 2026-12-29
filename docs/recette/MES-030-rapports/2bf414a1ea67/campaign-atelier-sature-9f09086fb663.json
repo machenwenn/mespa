@@ -1,0 +1,66 @@
+{
+  "schema": "mespa-performance-campaign-v1",
+  "mission": "MES-030",
+  "case": "PERF-02",
+  "profile": "ATELIER",
+  "variant": "sature",
+  "horizonDays": 30,
+  "sectionKey": "B",
+  "sessions": 1,
+  "concurrent": false,
+  "commit": "9f09086fb6634abb19ea1d6165a0a9e1f265f7b7",
+  "databaseName": "mespa_perf02_atelier_2bf414a1ea67",
+  "port": "35055",
+  "baseURL": "http://localhost:35055",
+  "status": "suspendu",
+  "prepareOnly": false,
+  "createdAt": "2026-12-29T15:30:10.954Z",
+  "preparation": {
+    "profile": "ATELIER",
+    "variant": "sature",
+    "seed": 42,
+    "generatorVersion": "1.0.0",
+    "sha256": "ad4669341310ef7a3886f3e3a6132ca8d621686abc2de21f93249be39d5dfa32",
+    "sectionKey": "B",
+    "sectionCardinalities": {
+      "workOrders": 50,
+      "operations": 250,
+      "segments": 250
+    },
+    "cardinalities": {
+      "resources": 12,
+      "workOrders": 100,
+      "operations": 500,
+      "segments": 500
+    },
+    "locks": 15,
+    "initialSimulationId": null,
+    "initialPlan": {
+      "mode": "gammes-figees-verifiees",
+      "simulationId": null,
+      "segmentCount": 500,
+      "locks": 15
+    }
+  },
+  "measurementWorker": {
+    "workerId": "perf02-2bf414a1ea67-measure",
+    "budgetSeconds": 60
+  },
+  "measurement": {
+    "status": "suspendu",
+    "reasons": [
+      "session 0: gantt-5000: mesure absente",
+      "session 0: calculate-1000: mesure absente",
+      "session 0: couverture non démontrée: queue",
+      "session 0: couverture non démontrée: model",
+      "session 0: couverture non démontrée: solverSearch",
+      "session 0: couverture non démontrée: verification",
+      "session 0: couverture non démontrée: heuristic"
+    ],
+    "artifacts": {
+      "raw": "/tmp/mespa-perf02-final-9f09086/2bf414a1ea67/atelier-sature-9f09086fb663-raw.json",
+      "summary": "/tmp/mespa-perf02-final-9f09086/2bf414a1ea67/atelier-sature-9f09086fb663-summary.md"
+    }
+  },
+  "finishedAt": "2026-12-29T15:31:43.012Z"
+}

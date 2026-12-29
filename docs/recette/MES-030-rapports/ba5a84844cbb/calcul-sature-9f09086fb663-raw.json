@@ -1,0 +1,1349 @@
+{
+  "schema": "mespa-performance-report-v1",
+  "mission": "MES-030",
+  "case": "PERF-02",
+  "commit": "9f09086fb6634abb19ea1d6165a0a9e1f265f7b7",
+  "profile": "CALCUL",
+  "variant": "sature",
+  "load": {
+    "horizonDays": 30,
+    "expectedOperations": 1000,
+    "expectedSegments": 1000,
+    "profileExpectedOperations": 1000,
+    "profileExpectedSegments": 1000,
+    "sectionKey": null,
+    "sectionCount": 1,
+    "sessions": 1,
+    "sessionIndex": 0,
+    "concurrent": false
+  },
+  "seed": 42,
+  "origin": "2027-01-11T00:00:00.000Z",
+  "timezone": "Europe/Paris",
+  "createdAt": "2026-12-29T16:05:15.450Z",
+  "scenario": {
+    "sha256": "b236e975dc6eacf4f8c9014b3090d9533a8bf6c0fa01e1c513e9295cf7ea7c38"
+  },
+  "environment": {
+    "hostLabel": "non déclaré",
+    "referenceHardware": false,
+    "platform": "linux 6.18.62",
+    "cpu": {
+      "model": "INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz",
+      "cores": 5,
+      "cgroupMax": "400000 100000"
+    },
+    "memory": {
+      "totalBytes": 6359326720,
+      "cgroupMax": "4236247040"
+    },
+    "disk": {
+      "blockSize": 4096,
+      "blocks": 105707386,
+      "availableBlocks": 105557733
+    },
+    "containerLimits": "non déclaré",
+    "clientHardware": "non déclaré",
+    "network": "non déclaré",
+    "timezone": "Europe/Paris",
+    "node": "v22.24.0",
+    "python": "Python 3.12.16",
+    "postgresql": "17.12 (Debian 17.12-0+deb13u1)",
+    "browser": {
+      "name": "chromium",
+      "version": "161.0.8219.4"
+    }
+  },
+  "series": [
+    {
+      "id": "plan-read",
+      "warmups": [
+        {
+          "iteration": 1,
+          "phase": "warmup",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 711.3349119999912
+        },
+        {
+          "iteration": 2,
+          "phase": "warmup",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 750.5290469999891
+        },
+        {
+          "iteration": 3,
+          "phase": "warmup",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 643.5614919999789
+        }
+      ],
+      "attempts": [
+        {
+          "iteration": 4,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 631.6448749999981
+        },
+        {
+          "iteration": 5,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 622.6080760000041
+        },
+        {
+          "iteration": 6,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 751.2137900000089
+        },
+        {
+          "iteration": 7,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 651.2041069999977
+        },
+        {
+          "iteration": 8,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 614.063238999981
+        },
+        {
+          "iteration": 9,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 613.2258290000027
+        },
+        {
+          "iteration": 10,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 601.3408859999909
+        },
+        {
+          "iteration": 11,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 574.5927330000268
+        },
+        {
+          "iteration": 12,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 597.731603000022
+        },
+        {
+          "iteration": 13,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 593.1893189999973
+        },
+        {
+          "iteration": 14,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 619.6591389999958
+        },
+        {
+          "iteration": 15,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 611.198275999981
+        },
+        {
+          "iteration": 16,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 646.7879179999873
+        },
+        {
+          "iteration": 17,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 602.7207629999903
+        },
+        {
+          "iteration": 18,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 598.5191240000131
+        },
+        {
+          "iteration": 19,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 636.8444909999962
+        },
+        {
+          "iteration": 20,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 629.8832419999817
+        },
+        {
+          "iteration": 21,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 649.3854359999823
+        },
+        {
+          "iteration": 22,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 609.0082399999956
+        },
+        {
+          "iteration": 23,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 632.3827940000047
+        },
+        {
+          "iteration": 24,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 613.1074269999808
+        },
+        {
+          "iteration": 25,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 591.3200280000165
+        },
+        {
+          "iteration": 26,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 649.0042459999968
+        },
+        {
+          "iteration": 27,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 643.5533390000055
+        },
+        {
+          "iteration": 28,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 579.1641190000228
+        },
+        {
+          "iteration": 29,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 582.1204969999962
+        },
+        {
+          "iteration": 30,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 587.120098000014
+        },
+        {
+          "iteration": 31,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 593.6779370000004
+        },
+        {
+          "iteration": 32,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 598.1161169999978
+        },
+        {
+          "iteration": 33,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1562677,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 592.8296740000078
+        }
+      ],
+      "summary": {
+        "name": "Lecture paginée du plan",
+        "targetMs": 500,
+        "minimumSamples": 30,
+        "count": 30,
+        "totalAttempts": 33,
+        "warmupCount": 3,
+        "errorCount": 0,
+        "timeoutCount": 0,
+        "invalidCount": 0,
+        "conflictCount": 0,
+        "errorRate": 0,
+        "timeoutRate": 0,
+        "invalidRate": 0,
+        "conflictRate": 0,
+        "p50Ms": 611.198275999981,
+        "p95Ms": 651.2041069999977,
+        "maxMs": 751.2137900000089,
+        "meanMs": 617.2405787333332,
+        "standardDeviationMs": 33.28880694302209,
+        "valid": true,
+        "targetMet": false
+      }
+    },
+    {
+      "id": "validated-move",
+      "warmups": [
+        {
+          "iteration": 1,
+          "phase": "warmup",
+          "durationMs": 921.6061209999898,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 2,
+            "replayed": false,
+            "sseDelayMs": 2705.784857999999,
+            "responseBytes": 236071
+          }
+        },
+        {
+          "iteration": 2,
+          "phase": "warmup",
+          "durationMs": 880.0058750000026,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 3,
+            "replayed": false,
+            "sseDelayMs": 2361.935998000001,
+            "responseBytes": 236072
+          }
+        },
+        {
+          "iteration": 3,
+          "phase": "warmup",
+          "durationMs": 816.6403010000067,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 4,
+            "replayed": false,
+            "sseDelayMs": 2566.418119000009,
+            "responseBytes": 236071
+          }
+        }
+      ],
+      "attempts": [
+        {
+          "iteration": 4,
+          "phase": "measurement",
+          "durationMs": 833.5758320000023,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 5,
+            "replayed": false,
+            "sseDelayMs": 2596.0522089999868,
+            "responseBytes": 236072
+          }
+        },
+        {
+          "iteration": 5,
+          "phase": "measurement",
+          "durationMs": 803.7540570000128,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 6,
+            "replayed": false,
+            "sseDelayMs": 2553.9477879999904,
+            "responseBytes": 236071
+          }
+        },
+        {
+          "iteration": 6,
+          "phase": "measurement",
+          "durationMs": 856.9386790000135,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 7,
+            "replayed": false,
+            "sseDelayMs": 2452.9745690000127,
+            "responseBytes": 236072
+          }
+        },
+        {
+          "iteration": 7,
+          "phase": "measurement",
+          "durationMs": 822.0745969999989,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 8,
+            "replayed": false,
+            "sseDelayMs": 2492.6139749999857,
+            "responseBytes": 236071
+          }
+        },
+        {
+          "iteration": 8,
+          "phase": "measurement",
+          "durationMs": 878.6224350000266,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 9,
+            "replayed": false,
+            "sseDelayMs": 2401.4439450000064,
+            "responseBytes": 236072
+          }
+        },
+        {
+          "iteration": 9,
+          "phase": "measurement",
+          "durationMs": 821.9081339999975,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 10,
+            "replayed": false,
+            "sseDelayMs": 2419.8580610000063,
+            "responseBytes": 236072
+          }
+        },
+        {
+          "iteration": 10,
+          "phase": "measurement",
+          "durationMs": 818.9987209999817,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 11,
+            "replayed": false,
+            "sseDelayMs": 2511.6800089999742,
+            "responseBytes": 236073
+          }
+        },
+        {
+          "iteration": 11,
+          "phase": "measurement",
+          "durationMs": 877.6786890000221,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 12,
+            "replayed": false,
+            "sseDelayMs": 2523.937852999952,
+            "responseBytes": 236072
+          }
+        },
+        {
+          "iteration": 12,
+          "phase": "measurement",
+          "durationMs": 885.9134680000134,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 13,
+            "replayed": false,
+            "sseDelayMs": 2383.5561769999913,
+            "responseBytes": 236073
+          }
+        },
+        {
+          "iteration": 13,
+          "phase": "measurement",
+          "durationMs": 820.2539899999974,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 14,
+            "replayed": false,
+            "sseDelayMs": 2476.9688580000075,
+            "responseBytes": 236072
+          }
+        },
+        {
+          "iteration": 14,
+          "phase": "measurement",
+          "durationMs": 776.2797530000098,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 15,
+            "replayed": false,
+            "sseDelayMs": 2532.4771600000095,
+            "responseBytes": 236073
+          }
+        },
+        {
+          "iteration": 15,
+          "phase": "measurement",
+          "durationMs": 813.1583480000263,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 16,
+            "replayed": false,
+            "sseDelayMs": 2517.063930000004,
+            "responseBytes": 236072
+          }
+        },
+        {
+          "iteration": 16,
+          "phase": "measurement",
+          "durationMs": 832.8112010000041,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 17,
+            "replayed": false,
+            "sseDelayMs": 2406.594596000039,
+            "responseBytes": 236073
+          }
+        },
+        {
+          "iteration": 17,
+          "phase": "measurement",
+          "durationMs": 878.078422999999,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 18,
+            "replayed": false,
+            "sseDelayMs": 2331.8721150000347,
+            "responseBytes": 236072
+          }
+        },
+        {
+          "iteration": 18,
+          "phase": "measurement",
+          "durationMs": 806.4059969999944,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 19,
+            "replayed": false,
+            "sseDelayMs": 2488.892160999996,
+            "responseBytes": 236073
+          }
+        },
+        {
+          "iteration": 19,
+          "phase": "measurement",
+          "durationMs": 864.3550300000352,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 20,
+            "replayed": false,
+            "sseDelayMs": 2386.6151409999584,
+            "responseBytes": 236072
+          }
+        },
+        {
+          "iteration": 20,
+          "phase": "measurement",
+          "durationMs": 831.5325329999905,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 21,
+            "replayed": false,
+            "sseDelayMs": 2440.1444249999477,
+            "responseBytes": 236073
+          }
+        },
+        {
+          "iteration": 21,
+          "phase": "measurement",
+          "durationMs": 857.6268500000006,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 22,
+            "replayed": false,
+            "sseDelayMs": 2439.9524739999906,
+            "responseBytes": 236072
+          }
+        },
+        {
+          "iteration": 22,
+          "phase": "measurement",
+          "durationMs": 858.8128750000033,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 23,
+            "replayed": false,
+            "sseDelayMs": 2437.765610000002,
+            "responseBytes": 236073
+          }
+        },
+        {
+          "iteration": 23,
+          "phase": "measurement",
+          "durationMs": 894.230951000005,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 24,
+            "replayed": false,
+            "sseDelayMs": 2304.2049439999973,
+            "responseBytes": 236072
+          }
+        },
+        {
+          "iteration": 24,
+          "phase": "measurement",
+          "durationMs": 869.9145009999629,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 25,
+            "replayed": false,
+            "sseDelayMs": 2295.453793999972,
+            "responseBytes": 236073
+          }
+        },
+        {
+          "iteration": 25,
+          "phase": "measurement",
+          "durationMs": 940.7547999999952,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 26,
+            "replayed": false,
+            "sseDelayMs": 2313.4345719999983,
+            "responseBytes": 236072
+          }
+        },
+        {
+          "iteration": 26,
+          "phase": "measurement",
+          "durationMs": 881.3226879999856,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 27,
+            "replayed": false,
+            "sseDelayMs": 2327.841220000002,
+            "responseBytes": 236073
+          }
+        },
+        {
+          "iteration": 27,
+          "phase": "measurement",
+          "durationMs": 859.0344269999769,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 28,
+            "replayed": false,
+            "sseDelayMs": 2351.6511210000026,
+            "responseBytes": 236072
+          }
+        },
+        {
+          "iteration": 28,
+          "phase": "measurement",
+          "durationMs": 801.813506000035,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 29,
+            "replayed": false,
+            "sseDelayMs": 2404.7257279999903,
+            "responseBytes": 236073
+          }
+        },
+        {
+          "iteration": 29,
+          "phase": "measurement",
+          "durationMs": 857.7781599999871,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 30,
+            "replayed": false,
+            "sseDelayMs": 2353.4892779999645,
+            "responseBytes": 236072
+          }
+        },
+        {
+          "iteration": 30,
+          "phase": "measurement",
+          "durationMs": 865.0057300000335,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 31,
+            "replayed": false,
+            "sseDelayMs": 2335.6948219999904,
+            "responseBytes": 236073
+          }
+        },
+        {
+          "iteration": 31,
+          "phase": "measurement",
+          "durationMs": 918.2512529999949,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 32,
+            "replayed": false,
+            "sseDelayMs": 2365.4859060000163,
+            "responseBytes": 236072
+          }
+        },
+        {
+          "iteration": 32,
+          "phase": "measurement",
+          "durationMs": 843.3644789999817,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 33,
+            "replayed": false,
+            "sseDelayMs": 2338.6661409999942,
+            "responseBytes": 236073
+          }
+        },
+        {
+          "iteration": 33,
+          "phase": "measurement",
+          "durationMs": 831.3718530000187,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "03418fd0-b305-4c18-a6dd-3f7f9efa53c3",
+            "planVersion": 34,
+            "replayed": false,
+            "sseDelayMs": 2380.370106999995,
+            "responseBytes": 236072
+          }
+        }
+      ],
+      "summary": {
+        "name": "Déplacement validé",
+        "targetMs": 1000,
+        "minimumSamples": 30,
+        "count": 30,
+        "totalAttempts": 33,
+        "warmupCount": 3,
+        "errorCount": 0,
+        "timeoutCount": 0,
+        "invalidCount": 0,
+        "conflictCount": 0,
+        "errorRate": 0,
+        "timeoutRate": 0,
+        "invalidRate": 0,
+        "conflictRate": 0,
+        "p50Ms": 856.9386790000135,
+        "p95Ms": 918.2512529999949,
+        "maxMs": 940.7547999999952,
+        "meanMs": 850.0540653333369,
+        "standardDeviationMs": 35.830502509342736,
+        "valid": true,
+        "targetMet": true
+      }
+    },
+    {
+      "id": "calculate-1000",
+      "warmups": [
+        {
+          "iteration": 1,
+          "phase": "warmup",
+          "durationMs": 60001.37916999997,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "f432e093-91e6-48cd-a5fd-d62ef7281f47",
+            "jobId": "5f3c8f0f-028a-43b0-b465-1e4aae5cae8c"
+          }
+        },
+        {
+          "iteration": 2,
+          "phase": "warmup",
+          "durationMs": 60128.99976700003,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "3d4e9836-92c7-4a09-85f9-dae40c203c0b",
+            "jobId": "63c48aa4-d798-4815-ba78-e5bb411e3b6c"
+          }
+        },
+        {
+          "iteration": 3,
+          "phase": "warmup",
+          "durationMs": 60287.639014000015,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "6f0f7eac-4282-4cbc-bf90-a5677b944b5c",
+            "jobId": "d5b1218d-93af-4ec5-b964-da0d81b046e1"
+          }
+        }
+      ],
+      "attempts": [
+        {
+          "iteration": 4,
+          "phase": "measurement",
+          "durationMs": 60070.84412999998,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "0d5b0659-8848-4a8f-8c00-de093a659408",
+            "jobId": "0989e513-3602-4a28-b1b1-1293979b0401"
+          }
+        },
+        {
+          "iteration": 5,
+          "phase": "measurement",
+          "durationMs": 60269.01374800003,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "afcb7a2c-89c8-425b-92b8-8f6631f18258",
+            "jobId": "685ca89c-bf7c-4766-92e4-fc2d2e004ff1"
+          }
+        },
+        {
+          "iteration": 6,
+          "phase": "measurement",
+          "durationMs": 60155.307388000074,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "daf6ff79-522a-475b-a506-271fd9e2a33c",
+            "jobId": "209cd4b3-a33f-4166-ab15-94eda9644234"
+          }
+        },
+        {
+          "iteration": 7,
+          "phase": "measurement",
+          "durationMs": 60218.76556900004,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "5633029c-55ab-46a0-b24f-e3640daa02cc",
+            "jobId": "45559297-6bdb-4e16-a341-1d58ca186531"
+          }
+        },
+        {
+          "iteration": 8,
+          "phase": "measurement",
+          "durationMs": 60049.28098899999,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "e903e684-cb3e-4dc8-bed0-01c97dd985a7",
+            "jobId": "880e61b6-10a4-4b4b-ac74-4fd2ead90850"
+          }
+        },
+        {
+          "iteration": 9,
+          "phase": "measurement",
+          "durationMs": 60280.22996699996,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "66c01b84-e14f-45e9-8c9f-6081f8592766",
+            "jobId": "edb28d25-52c8-40c7-b471-91df0cc06901"
+          }
+        },
+        {
+          "iteration": 10,
+          "phase": "measurement",
+          "durationMs": 60170.02268599998,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "0ed02a0d-dc36-458d-a4e6-acf6cb78c236",
+            "jobId": "3b2f16db-93a7-4859-86fa-b9d8ceea3c1d"
+          }
+        },
+        {
+          "iteration": 11,
+          "phase": "measurement",
+          "durationMs": 60025.45936700003,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "e0db58d3-47dc-47c6-9095-bdc5211ae1e5",
+            "jobId": "c04d3482-c1d8-4dd4-b47c-b740dbdbb4e1"
+          }
+        },
+        {
+          "iteration": 12,
+          "phase": "measurement",
+          "durationMs": 60160.38520900009,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "911a5987-0e9e-4778-94fc-70e23443e6b4",
+            "jobId": "fd0309f6-42fd-4a9b-8591-a4dc1ace73be"
+          }
+        },
+        {
+          "iteration": 13,
+          "phase": "measurement",
+          "durationMs": 60212.657576000085,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "ef921813-a60b-42fa-b0a0-ba5589bb624d",
+            "jobId": "a9ddefb9-07f8-48ce-9d25-069f8f9dd690"
+          }
+        },
+        {
+          "iteration": 14,
+          "phase": "measurement",
+          "durationMs": 60338.035827999935,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "f0df747b-c142-48c5-b6e6-deadd0318af7",
+            "jobId": "49894d70-9aaa-47ca-828c-7974a63f08b2"
+          }
+        },
+        {
+          "iteration": 15,
+          "phase": "measurement",
+          "durationMs": 60271.83497700002,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "2ae29633-2d5f-4cf6-b334-b7476faf64b2",
+            "jobId": "ef8477df-b846-4a0c-a4c6-565b98f46893"
+          }
+        },
+        {
+          "iteration": 16,
+          "phase": "measurement",
+          "durationMs": 60263.51241700002,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "d4940aae-2f2f-4b10-8ba3-d1d5c001e6ad",
+            "jobId": "1ee74241-5496-4b82-8870-113131ce428c"
+          }
+        },
+        {
+          "iteration": 17,
+          "phase": "measurement",
+          "durationMs": 60245.46527200006,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "ff1d18fe-a5ae-457e-b555-cd8f52c76993",
+            "jobId": "c1791686-bb23-4b6e-bca8-fc14e764db39"
+          }
+        },
+        {
+          "iteration": 18,
+          "phase": "measurement",
+          "durationMs": 60158.09453300014,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "75373690-8d8e-480e-ada1-c508ecea85d3",
+            "jobId": "d08e447e-e598-4f39-baaa-b3ca6f0d5f49"
+          }
+        },
+        {
+          "iteration": 19,
+          "phase": "measurement",
+          "durationMs": 60001.24822800001,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "f49518b5-7271-437b-abdc-139febdc0c69",
+            "jobId": "c72410fc-bdc9-44d8-8ed0-f7cc33a48894"
+          }
+        },
+        {
+          "iteration": 20,
+          "phase": "measurement",
+          "durationMs": 60081.84704199992,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "d5e093a2-b9f0-4161-853a-9b0d3d831946",
+            "jobId": "3ed7fb4a-44f7-4ab1-bc1f-fc34e1d300b4"
+          }
+        },
+        {
+          "iteration": 21,
+          "phase": "measurement",
+          "durationMs": 60203.83116699988,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "7fa596fa-3d14-4aa2-b9d4-ab1e1f6784f2",
+            "jobId": "c7971e92-c6b4-4b85-ad98-30b9f94ddfa0"
+          }
+        },
+        {
+          "iteration": 22,
+          "phase": "measurement",
+          "durationMs": 60007.190342999995,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "6634a0a9-740a-4042-8dc5-409c6d776a7a",
+            "jobId": "6435d225-e9ce-4755-ba8d-5882fca42be9"
+          }
+        },
+        {
+          "iteration": 23,
+          "phase": "measurement",
+          "durationMs": 60066.83266100008,
+          "ok": false,
+          "timeout": true,
+          "error": "résultat vérifié non disponible dans le délai",
+          "detail": {
+            "simulationId": "cfa89a6d-14f4-496e-997c-883be0013442",
+            "jobId": "75ddcb19-4ede-4dfe-928c-cf8503c5f2f4"
+          }
+        }
+      ],
+      "summary": {
+        "name": "Calcul vérifié de 1 000 opérations",
+        "targetMs": 60000,
+        "minimumSamples": 20,
+        "count": 0,
+        "totalAttempts": 23,
+        "warmupCount": 3,
+        "errorCount": 23,
+        "timeoutCount": 23,
+        "invalidCount": 0,
+        "conflictCount": 0,
+        "errorRate": 1,
+        "timeoutRate": 1,
+        "invalidRate": 0,
+        "conflictRate": 0,
+        "p50Ms": null,
+        "p95Ms": null,
+        "maxMs": null,
+        "meanMs": null,
+        "standardDeviationMs": null,
+        "valid": false,
+        "targetMet": null
+      }
+    }
+  ],
+  "coldStart": {
+    "browserLaunchMs": 634.6171400000167,
+    "initialRenderMs": 1813.3297500000044,
+    "firstRender": {
+      "version": "1",
+      "domSegments": 147,
+      "domRows": 12,
+      "axisTicks": 7,
+      "resourceRows": 12,
+      "scrollLeft": 844
+    }
+  },
+  "coverage": {
+    "browser": true,
+    "network": true,
+    "api": true,
+    "queue": false,
+    "model": false,
+    "solverSearch": false,
+    "verification": false,
+    "engagement": true,
+    "sse": true,
+    "postgresql": true,
+    "heuristic": false
+  },
+  "notMeasured": [
+    "gantt-5000: non sélectionné",
+    "local-gesture: non sélectionné"
+  ],
+  "artifacts": {
+    "raw": "/tmp/mespa-perf02-final-9f09086/ba5a84844cbb/calcul-sature-9f09086fb663-raw.json",
+    "summary": "/tmp/mespa-perf02-final-9f09086/ba5a84844cbb/calcul-sature-9f09086fb663-summary.md"
+  }
+}

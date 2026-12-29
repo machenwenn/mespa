@@ -38,9 +38,9 @@ Graine proposée 42, origine UTC `2027-01-11T00:00:00Z`, fuseau `Europe/Paris`. 
 | GNT-02 | [Gantt interactif, déplacements et SSE](../missions/MES-027.md) · [Preuve locale en revue](MES-027-preuve.md) | Deux sessions convergent après une translation stricte, un conflit et une reconnexion. |
 | CMP-02 | [Scénarios, explications et restauration](../missions/MES-028.md) · [Preuve locale en revue](MES-028-preuve.md) | L’ordonnanceur compare, confirme une sélection et prépare une restauration depuis le navigateur. |
 | E2E-02 | [Parcours industriel automatisé](../missions/MES-029.md) · [Preuve locale en revue](MES-029-preuve.md) · [Runbook](../exploitation/e2e-02-runbook.md) | Deux navigateurs traversent le système réel, y compris calcul, conflit et redémarrage. |
-| PERF-02 | [Mesure de charge et reprise en environnement isolé](../missions/MES-030.md) · [Preuve locale en cours](MES-030-preuve.md) | Mesurer le trajet complet de 1 000 opérations et vérifier une restauration isolée. |
+| PERF-02 | [Mesure de charge et reprise en environnement isolé](../missions/MES-030.md) · [Preuve locale avec écarts bloquants](MES-030-preuve.md) | Mesurer le trajet complet de 1 000 opérations et vérifier une restauration isolée. |
 | REC-02 | [Recette préalable au pilote en parallèle](../missions/MES-031.md) | Un dossier de preuves permet de décider si l’essai sur site peut commencer. |
-| OPS-02 | [Reprise isolée](../missions/MES-030.md) · [Preuve locale en cours](MES-030-preuve.md) | RPO et RTO réellement mesurés, versions intactes, aucun effet rejoué deux fois. |
+| OPS-02 | [Reprise isolée](../missions/MES-030.md) · [Preuve locale réussie](MES-030-preuve.md) | RPO et RTO réellement mesurés, versions intactes, aucun effet rejoué deux fois. |
 
 ## Règles d’interprétation
 

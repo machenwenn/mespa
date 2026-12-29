@@ -1,0 +1,1398 @@
+{
+  "schema": "mespa-performance-report-v1",
+  "mission": "MES-030",
+  "case": "PERF-02",
+  "commit": "9f09086fb6634abb19ea1d6165a0a9e1f265f7b7",
+  "profile": "ATELIER",
+  "variant": "normal",
+  "load": {
+    "horizonDays": 30,
+    "expectedOperations": 250,
+    "expectedSegments": 250,
+    "profileExpectedOperations": 500,
+    "profileExpectedSegments": 500,
+    "sectionKey": "A",
+    "sectionCount": 2,
+    "sessions": 2,
+    "sessionIndex": 0,
+    "concurrent": true
+  },
+  "seed": 42,
+  "origin": "2027-01-11T00:00:00.000Z",
+  "timezone": "Europe/Paris",
+  "createdAt": "2026-12-29T16:34:39.570Z",
+  "scenario": {
+    "sha256": "b236e975dc6eacf4f8c9014b3090d9533a8bf6c0fa01e1c513e9295cf7ea7c38"
+  },
+  "environment": {
+    "hostLabel": "non déclaré",
+    "referenceHardware": false,
+    "platform": "linux 6.18.62",
+    "cpu": {
+      "model": "INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz",
+      "cores": 5,
+      "cgroupMax": "400000 100000"
+    },
+    "memory": {
+      "totalBytes": 6359326720,
+      "cgroupMax": "4236247040"
+    },
+    "disk": {
+      "blockSize": 4096,
+      "blocks": 105707386,
+      "availableBlocks": 105557733
+    },
+    "containerLimits": "non déclaré",
+    "clientHardware": "non déclaré",
+    "network": "non déclaré",
+    "timezone": "Europe/Paris",
+    "node": "v22.24.0",
+    "python": "Python 3.12.16",
+    "postgresql": "17.12 (Debian 17.12-0+deb13u1)",
+    "browser": {
+      "name": "chromium",
+      "version": "161.0.8219.4"
+    }
+  },
+  "series": [
+    {
+      "id": "plan-read",
+      "warmups": [
+        {
+          "iteration": 1,
+          "phase": "warmup",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 368.1409760000006
+        },
+        {
+          "iteration": 2,
+          "phase": "warmup",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 308.3770940000013
+        },
+        {
+          "iteration": 3,
+          "phase": "warmup",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 311.5358990000004
+        }
+      ],
+      "attempts": [
+        {
+          "iteration": 4,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 281.5157959999997
+        },
+        {
+          "iteration": 5,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 272.61421000000155
+        },
+        {
+          "iteration": 6,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 360.28376600000047
+        },
+        {
+          "iteration": 7,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 192.18472800000018
+        },
+        {
+          "iteration": 8,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 266.35143700000117
+        },
+        {
+          "iteration": 9,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 243.74209300000075
+        },
+        {
+          "iteration": 10,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 254.65096500000072
+        },
+        {
+          "iteration": 11,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 229.38811300000089
+        },
+        {
+          "iteration": 12,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 257.72696299999916
+        },
+        {
+          "iteration": 13,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 265.2692040000002
+        },
+        {
+          "iteration": 14,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 229.27040800000032
+        },
+        {
+          "iteration": 15,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 256.9626189999999
+        },
+        {
+          "iteration": 16,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 246.6628729999993
+        },
+        {
+          "iteration": 17,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 257.2299889999995
+        },
+        {
+          "iteration": 18,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 267.86698400000023
+        },
+        {
+          "iteration": 19,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 259.49015099999997
+        },
+        {
+          "iteration": 20,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 248.41717299999982
+        },
+        {
+          "iteration": 21,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 322.90266099999826
+        },
+        {
+          "iteration": 22,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 165.26448700000037
+        },
+        {
+          "iteration": 23,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 314.64482599999974
+        },
+        {
+          "iteration": 24,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 294.0096139999987
+        },
+        {
+          "iteration": 25,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 251.2062189999997
+        },
+        {
+          "iteration": 26,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 255.7541420000016
+        },
+        {
+          "iteration": 27,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 238.59105599999748
+        },
+        {
+          "iteration": 28,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 245.38952500000232
+        },
+        {
+          "iteration": 29,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 255.10806799999773
+        },
+        {
+          "iteration": 30,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 339.47724500000186
+        },
+        {
+          "iteration": 31,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 187.01676000000225
+        },
+        {
+          "iteration": 32,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 252.6718370000017
+        },
+        {
+          "iteration": 33,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 505.23741000000155
+        }
+      ],
+      "summary": {
+        "name": "Lecture paginée du plan",
+        "targetMs": 500,
+        "minimumSamples": 30,
+        "count": 30,
+        "totalAttempts": 33,
+        "warmupCount": 3,
+        "errorCount": 0,
+        "timeoutCount": 0,
+        "invalidCount": 0,
+        "conflictCount": 0,
+        "errorRate": 0,
+        "timeoutRate": 0,
+        "invalidRate": 0,
+        "conflictRate": 0,
+        "p50Ms": 255.7541420000016,
+        "p95Ms": 360.28376600000047,
+        "maxMs": 505.23741000000155,
+        "meanMs": 267.2300440666669,
+        "standardDeviationMs": 59.45640428340503,
+        "valid": true,
+        "targetMet": true
+      }
+    },
+    {
+      "id": "local-gesture",
+      "warmups": [
+        {
+          "iteration": 1,
+          "phase": "warmup",
+          "durationMs": 324.60591600000043,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 2,
+          "phase": "warmup",
+          "durationMs": 290.2878100000016,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 3,
+          "phase": "warmup",
+          "durationMs": 297.2209890000013,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        }
+      ],
+      "attempts": [
+        {
+          "iteration": 4,
+          "phase": "measurement",
+          "durationMs": 319.65012900000147,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 5,
+          "phase": "measurement",
+          "durationMs": 290.8913709999979,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 6,
+          "phase": "measurement",
+          "durationMs": 296.14985199999865,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 7,
+          "phase": "measurement",
+          "durationMs": 294.53792800000156,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 8,
+          "phase": "measurement",
+          "durationMs": 287.81310799999846,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 9,
+          "phase": "measurement",
+          "durationMs": 297.53925700000036,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 10,
+          "phase": "measurement",
+          "durationMs": 293.6852399999989,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 11,
+          "phase": "measurement",
+          "durationMs": 313.9194690000004,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 12,
+          "phase": "measurement",
+          "durationMs": 294.7435609999993,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 13,
+          "phase": "measurement",
+          "durationMs": 299.7085139999981,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 14,
+          "phase": "measurement",
+          "durationMs": 315.26174099999844,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 15,
+          "phase": "measurement",
+          "durationMs": 198.86889000000156,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 16,
+          "phase": "measurement",
+          "durationMs": 193.15986699999848,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 17,
+          "phase": "measurement",
+          "durationMs": 289.4545140000009,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 18,
+          "phase": "measurement",
+          "durationMs": 303.4722320000001,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 19,
+          "phase": "measurement",
+          "durationMs": 304.61815800000113,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 20,
+          "phase": "measurement",
+          "durationMs": 283.5139600000002,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 21,
+          "phase": "measurement",
+          "durationMs": 216.17571399999724,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 22,
+          "phase": "measurement",
+          "durationMs": 275.9983350000002,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 23,
+          "phase": "measurement",
+          "durationMs": 291.77237100000275,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 24,
+          "phase": "measurement",
+          "durationMs": 275.8547609999987,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 25,
+          "phase": "measurement",
+          "durationMs": 295.0973980000017,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 26,
+          "phase": "measurement",
+          "durationMs": 285.49689800000124,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 27,
+          "phase": "measurement",
+          "durationMs": 304.99425300000075,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 28,
+          "phase": "measurement",
+          "durationMs": 272.4441579999984,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 29,
+          "phase": "measurement",
+          "durationMs": 393.4054060000017,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 30,
+          "phase": "measurement",
+          "durationMs": 193.5396680000049,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 31,
+          "phase": "measurement",
+          "durationMs": 182.97300300000643,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 32,
+          "phase": "measurement",
+          "durationMs": 193.52155499999935,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 33,
+          "phase": "measurement",
+          "durationMs": 264.80981299999985,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "c6f9280c-7e9f-4040-834d-2076316b79f0",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        }
+      ],
+      "summary": {
+        "name": "Geste local après chargement",
+        "targetMs": 200,
+        "minimumSamples": 30,
+        "count": 30,
+        "totalAttempts": 33,
+        "warmupCount": 3,
+        "errorCount": 0,
+        "timeoutCount": 0,
+        "invalidCount": 0,
+        "conflictCount": 0,
+        "errorRate": 0,
+        "timeoutRate": 0,
+        "invalidRate": 0,
+        "conflictRate": 0,
+        "p50Ms": 290.8913709999979,
+        "p95Ms": 319.65012900000147,
+        "maxMs": 393.4054060000017,
+        "meanMs": 277.4357041333336,
+        "standardDeviationMs": 46.024805931916205,
+        "valid": true,
+        "targetMet": false
+      }
+    },
+    {
+      "id": "validated-move",
+      "warmups": [
+        {
+          "iteration": 1,
+          "phase": "warmup",
+          "durationMs": 606.5602270000018,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 2,
+            "replayed": false,
+            "sseDelayMs": 568.6397919999945,
+            "responseBytes": 58937
+          }
+        },
+        {
+          "iteration": 2,
+          "phase": "warmup",
+          "durationMs": 73.74891800000478,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 412: {\"type\":\"https://mespa.invalid/problems/version_stale\",\"title\":\"Version HTTP périmée\",\"status\":412,\"detail\":\"version attendue 2, version courante 3\",\"code\":\"VERSION_STALE\",\"correlationId\":\"0ea0d447-d04a-454a-8cf3-7b941e6b3568\",\"violations\":[]}"
+        },
+        {
+          "iteration": 3,
+          "phase": "warmup",
+          "durationMs": 181.62479400000302,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 4,
+            "replayed": false,
+            "sseDelayMs": 1560.8210649999965,
+            "responseBytes": 58938
+          }
+        }
+      ],
+      "attempts": [
+        {
+          "iteration": 4,
+          "phase": "measurement",
+          "durationMs": 193.1136009999973,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 5,
+            "replayed": false,
+            "sseDelayMs": 1422.1231000000043,
+            "responseBytes": 58937
+          }
+        },
+        {
+          "iteration": 5,
+          "phase": "measurement",
+          "durationMs": 190.4191090000022,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 6,
+            "replayed": false,
+            "sseDelayMs": 1623.297430999999,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 6,
+          "phase": "measurement",
+          "durationMs": 181.62527099999716,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 7,
+            "replayed": false,
+            "sseDelayMs": 1648.6080470000015,
+            "responseBytes": 58937
+          }
+        },
+        {
+          "iteration": 7,
+          "phase": "measurement",
+          "durationMs": 188.30462899999839,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 8,
+            "replayed": false,
+            "sseDelayMs": 1628.5802610000028,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 8,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": true,
+          "error": "page.waitForFunction: Timeout 10000ms exceeded.",
+          "durationMs": 10477.836068999997
+        },
+        {
+          "iteration": 9,
+          "phase": "measurement",
+          "durationMs": 17.905283000000054,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 412: {\"type\":\"https://mespa.invalid/problems/version_stale\",\"title\":\"Version HTTP périmée\",\"status\":412,\"detail\":\"version attendue 14, version courante 15\",\"code\":\"VERSION_STALE\",\"correlationId\":\"71c8fb89-c83d-4e7e-8369-f9b083f0c8c4\",\"violations\":[]}"
+        },
+        {
+          "iteration": 10,
+          "phase": "measurement",
+          "durationMs": 190.3341819999987,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 16,
+            "replayed": false,
+            "sseDelayMs": 1330.564354999995,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 11,
+          "phase": "measurement",
+          "durationMs": 180.73029800000222,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 17,
+            "replayed": false,
+            "sseDelayMs": 1350.5967249999958,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 12,
+          "phase": "measurement",
+          "durationMs": 170.7406109999938,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 18,
+            "replayed": false,
+            "sseDelayMs": 1614.9306989999968,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 13,
+          "phase": "measurement",
+          "durationMs": 198.97048099999665,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 19,
+            "replayed": false,
+            "sseDelayMs": 1573.280279000006,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 14,
+          "phase": "measurement",
+          "durationMs": 191.0323539999954,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 20,
+            "replayed": false,
+            "sseDelayMs": 1662.9929980000015,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 15,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": true,
+          "error": "page.waitForFunction: Timeout 10000ms exceeded.",
+          "durationMs": 10400.696687000003
+        },
+        {
+          "iteration": 16,
+          "phase": "measurement",
+          "durationMs": 8.187725999989198,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 412: {\"type\":\"https://mespa.invalid/problems/version_stale\",\"title\":\"Version HTTP périmée\",\"status\":412,\"detail\":\"version attendue 26, version courante 27\",\"code\":\"VERSION_STALE\",\"correlationId\":\"2d14df3c-0abd-43a8-a2d5-3ad1caf154ef\",\"violations\":[]}"
+        },
+        {
+          "iteration": 17,
+          "phase": "measurement",
+          "durationMs": 162.50598300001002,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 28,
+            "replayed": false,
+            "sseDelayMs": 1387.2217630000087,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 18,
+          "phase": "measurement",
+          "durationMs": 178.4660109999968,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 29,
+            "replayed": false,
+            "sseDelayMs": 1361.7563589999918,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 19,
+          "phase": "measurement",
+          "durationMs": 199.4618860000046,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 30,
+            "replayed": false,
+            "sseDelayMs": 1535.8666789999988,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 20,
+          "phase": "measurement",
+          "durationMs": 179.52549200000067,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 31,
+            "replayed": false,
+            "sseDelayMs": 1582.060863000006,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 21,
+          "phase": "measurement",
+          "durationMs": 176.75439299999562,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 32,
+            "replayed": false,
+            "sseDelayMs": 1564.7746749999933,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 22,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": true,
+          "error": "page.waitForFunction: Timeout 10000ms exceeded.",
+          "durationMs": 10662.719310999993
+        },
+        {
+          "iteration": 23,
+          "phase": "measurement",
+          "durationMs": 199.699827000004,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 40,
+            "replayed": false,
+            "sseDelayMs": 1241.6158770000038,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 24,
+          "phase": "measurement",
+          "durationMs": 184.94559999999183,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 41,
+            "replayed": false,
+            "sseDelayMs": 1339.1043040000077,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 25,
+          "phase": "measurement",
+          "durationMs": 185.38998999999603,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 42,
+            "replayed": false,
+            "sseDelayMs": 1556.0078480000084,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 26,
+          "phase": "measurement",
+          "durationMs": 228.19043000000238,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 43,
+            "replayed": false,
+            "sseDelayMs": 1462.1628480000072,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 27,
+          "phase": "measurement",
+          "durationMs": 196.36970199999632,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 44,
+            "replayed": false,
+            "sseDelayMs": 1543.2469490000076,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 28,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": true,
+          "error": "page.waitForFunction: Timeout 10000ms exceeded.",
+          "durationMs": 10629.558753999998
+        },
+        {
+          "iteration": 29,
+          "phase": "measurement",
+          "durationMs": 176.36471300000267,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 52,
+            "replayed": false,
+            "sseDelayMs": 1310.437592999995,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 30,
+          "phase": "measurement",
+          "durationMs": 201.5670809999865,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 53,
+            "replayed": false,
+            "sseDelayMs": 1254.1704819999868,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 31,
+          "phase": "measurement",
+          "durationMs": 200.96097500000906,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 54,
+            "replayed": false,
+            "sseDelayMs": 1442.250755000001,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 32,
+          "phase": "measurement",
+          "durationMs": 181.94901400001254,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 55,
+            "replayed": false,
+            "sseDelayMs": 1513.9032679999946,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 33,
+          "phase": "measurement",
+          "durationMs": 208.67918099999952,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "4084c13a-11ad-4a1c-81cd-ebd542f67516",
+            "planVersion": 56,
+            "replayed": false,
+            "sseDelayMs": 1498.8363710000122,
+            "responseBytes": 58939
+          }
+        }
+      ],
+      "summary": {
+        "name": "Déplacement validé",
+        "targetMs": 1000,
+        "minimumSamples": 30,
+        "count": 24,
+        "totalAttempts": 33,
+        "warmupCount": 3,
+        "errorCount": 7,
+        "timeoutCount": 4,
+        "invalidCount": 0,
+        "conflictCount": 3,
+        "errorRate": 0.21212121212121213,
+        "timeoutRate": 0.12121212121212122,
+        "invalidRate": 0,
+        "conflictRate": 0.09090909090909091,
+        "p50Ms": 188.30462899999839,
+        "p95Ms": 208.67918099999952,
+        "maxMs": 228.19043000000238,
+        "meanMs": 189.4208672499996,
+        "standardDeviationMs": 13.494646238819282,
+        "valid": false,
+        "targetMet": null
+      }
+    }
+  ],
+  "coldStart": {
+    "browserLaunchMs": 382.76782300000195,
+    "initialRenderMs": 2154.2008520000018,
+    "firstRender": {
+      "version": "1",
+      "domSegments": 24,
+      "domRows": 6,
+      "axisTicks": 8,
+      "resourceRows": 6,
+      "scrollLeft": 2392
+    }
+  },
+  "coverage": {
+    "browser": true,
+    "network": true,
+    "api": true,
+    "queue": false,
+    "model": false,
+    "solverSearch": false,
+    "verification": false,
+    "engagement": true,
+    "sse": false,
+    "postgresql": true,
+    "heuristic": false
+  },
+  "notMeasured": [
+    "gantt-5000: non sélectionné",
+    "calculate-1000: non sélectionné",
+    "SSE: aucun délai navigateur mesuré"
+  ],
+  "artifacts": {
+    "raw": "/tmp/mespa-perf02-final-9f09086/c95af8ab2da2/atelier-normal-9f09086fb663-s0-raw.json",
+    "summary": "/tmp/mespa-perf02-final-9f09086/c95af8ab2da2/atelier-normal-9f09086fb663-s0-summary.md"
+  }
+}
