@@ -106,6 +106,7 @@ export interface OperationIndustrielle {
   priorityClassRank?: number
   referenceSegments?: SegmentFixeCas[]
   hintSegments?: SegmentFixeCas[]
+  hintPlaced?: boolean
   zones?: { frozenUntilSeconds: number; limitedUntilSeconds: number }
   interruptible: boolean
   eligibleSlotIds: string[]
@@ -170,6 +171,7 @@ export interface CasIndustriel {
     threads: number
     timeBudgetSeconds: number
     deterministicTimeBudget?: number
+    hintsEnabled?: boolean
     objective: unknown
   }
   profile?: unknown
@@ -455,6 +457,12 @@ function chargerIndustriel(json: unknown): CasIndustriel {
     if (typeof operation.interruptible !== 'boolean' || typeof operation.started !== 'boolean' || typeof operation.fixedRequired !== 'boolean') {
       throw new Error(`drapeaux invalides pour ${operation.id}`)
     }
+    if (operation.hintPlaced !== undefined && typeof operation.hintPlaced !== 'boolean') {
+      throw new Error(`hintPlaced booléen requis pour ${operation.id}`)
+    }
+    if (operation.hintPlaced === false && (operation.hintSegments?.length ?? 0) > 0) {
+      throw new Error(`amorce placée et non placée contradictoire pour ${operation.id}`)
+    }
     if (!Array.isArray(operation.eligibleSlotIds) || operation.eligibleSlotIds.length === 0) {
       throw new Error(`slots éligibles requis pour ${operation.id}`)
     }
@@ -572,6 +580,9 @@ function chargerIndustriel(json: unknown): CasIndustriel {
   entier(cas.parameters?.timeBudgetSeconds, 'parameters.timeBudgetSeconds', 1)
   if (cas.parameters.deterministicTimeBudget !== undefined && (typeof cas.parameters.deterministicTimeBudget !== 'number' || !Number.isFinite(cas.parameters.deterministicTimeBudget) || cas.parameters.deterministicTimeBudget <= 0 || cas.parameters.deterministicTimeBudget > 3600)) {
     throw new Error('parameters.deterministicTimeBudget invalide')
+  }
+  if (cas.parameters.hintsEnabled !== undefined && typeof cas.parameters.hintsEnabled !== 'boolean') {
+    throw new Error('parameters.hintsEnabled booléen requis')
   }
   const objective = cas.parameters.objective as { levels?: unknown } | undefined
   if (objective?.levels !== undefined) {

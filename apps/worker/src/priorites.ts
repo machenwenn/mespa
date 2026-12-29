@@ -28,6 +28,26 @@ function uniqueOperations(operations: PlanOperation[]): PlanOperation[] {
   return [...new Map(operations.map(operation => [operation.id, operation])).values()]
 }
 
+function chargeReservation(
+  operation: PlanOperation,
+  references: PlanSegment[],
+): Pick<PlanOperation, 'durationSeconds' | 'setupSeconds' | 'baseSetupSeconds' | 'phaseDurations'> {
+  const phaseDurations = references.every(segment => segment.phases)
+    ? references.reduce<NonNullable<PlanOperation['phaseDurations']>>((total, segment) => ({
+        setup: total.setup + segment.phases!.setup,
+        startup: total.startup + segment.phases!.startup,
+        run: total.run + segment.phases!.run,
+        unallocated: total.unallocated + segment.phases!.unallocated,
+      }), { setup: 0, startup: 0, run: 0, unallocated: 0 })
+    : undefined
+  return {
+    durationSeconds: references.reduce((total, segment) => total + segment.end - segment.start, 0),
+    setupSeconds: references.reduce((total, segment) => total + (segment.phases?.setup ?? operation.setupSeconds), 0),
+    baseSetupSeconds: operation.baseSetupSeconds ?? operation.setupSeconds,
+    phaseDurations,
+  }
+}
+
 export function projeterPriorites(
   entree: SimulationInput,
   charges: Map<string, ChargeOperationResult>,
@@ -62,11 +82,16 @@ export function projeterPriorites(
     const references = activeByOperation.get(operation.id) ?? []
     const selected = executableIds.has(operation.id)
     return references.length > 0 && (!selected || operation.started || operation.locked || photograph.externalOperationIds.has(operation.id) || references.some(segment => zoneTouchee(segment.start, segment.end, photograph.contexte.zones) === 'gelee'))
-  }).map(operation => ({
-    ...operation,
-    started: true,
-    referenceSegments: activeByOperation.get(operation.id) ?? [],
-  }))
+  }).map(operation => {
+    const references = activeByOperation.get(operation.id) ?? []
+    const reservation = !executableIds.has(operation.id) || photograph.externalOperationIds.has(operation.id)
+    return {
+      ...operation,
+      ...(reservation ? chargeReservation(operation, references) : {}),
+      started: true,
+      referenceSegments: references,
+    }
+  })
   const hardIds = new Set(hardOperations.map(operation => operation.id))
   const executableOperations = operations.filter(operation => executableIds.has(operation.id) && !hardIds.has(operation.id))
   const baseOperations = uniqueOperations([...hardOperations, ...executableOperations])

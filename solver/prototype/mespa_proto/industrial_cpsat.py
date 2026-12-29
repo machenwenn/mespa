@@ -15,6 +15,7 @@ from .model import (
     IndustrialSolution,
     PhaseSeconds,
     Window,
+    operation_references,
 )
 from .workforce import project_workforce, static_workforce_reasons
 
@@ -255,6 +256,46 @@ def _objective_passes(problem: IndustrialProblem) -> list[dict]:
         names.add(name)
         result.append({"name": name, "weight": weight})
     return result
+
+
+def _complete_solution_hint(
+    model: cp_model.CpModel,
+    deadline: float,
+    deterministic_budget: float | None,
+    threads: int,
+    seed: int,
+) -> float:
+    proto = model.Proto()
+    hint = proto.solution_hint
+    prefixes = ("placed_", "on_", "start_", "end_", "setup_", "empty_", "first_arc_", "last_arc_", "arc_")
+    if not any(proto.variables[index].name.startswith(prefixes) for index in hint.vars):
+        return 0
+    repair = model.Clone()
+    for index, value in zip(hint.vars, hint.values):
+        repair.Add(repair.get_int_var_from_proto_index(index) == value)
+    repair.ClearHints()
+    repair.ClearObjective()
+    remaining = deadline - time.perf_counter()
+    if remaining <= 0:
+        model.clear_hints()
+        return 0
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = remaining
+    solver.parameters.num_search_workers = threads
+    solver.parameters.random_seed = seed
+    if deterministic_budget is not None:
+        solver.parameters.max_deterministic_time = deterministic_budget
+    status = solver.Solve(repair)
+    consumed = solver.deterministic_time
+    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        model.clear_hints()
+        return consumed
+    model.clear_hints()
+    for index in range(len(proto.variables)):
+        variable = model.get_int_var_from_proto_index(index)
+        repair_variable = repair.get_int_var_from_proto_index(index)
+        model.add_hint(variable, solver.Value(repair_variable))
+    return consumed
 
 
 def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int = 1, seed: int = 0) -> IndustrialSolution:
@@ -656,10 +697,13 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
                     break
                 hinted_nodes.append((index, node, True, reservation.start, reservation.end))
                 continue
-            references = node.operation.hint_segments or node.operation.reference_segments
+            references = operation_references(node.operation)
             if _is_fixed(node.operation):
                 fixed = _fixed_segments(node.operation)
                 hinted_nodes.append((index, node, True, min(segment.start for segment in fixed), max(segment.end for segment in fixed)))
+                continue
+            if node.operation.hint_placed is False:
+                hinted_nodes.append((index, node, False, 0, 0))
                 continue
             if not references or len({segment.slot_id for segment in references}) != 1:
                 complete_hints = False
@@ -801,7 +845,7 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
     makespan = model.NewIntVar(0, problem.horizon, "makespan")
     model.AddMaxEquality(makespan, [effective_ends[operation.id] for operation in problem.operations])
     for order_id, operations in order_operations.items():
-        reference_segments = [operation.hint_segments or operation.reference_segments for operation in operations]
+        reference_segments = [operation_references(operation) for operation in operations]
         complete_reference = all(references for references in reference_segments)
         reference_end = max(
             (segment.end for references in reference_segments for segment in references),
@@ -813,7 +857,7 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
         if order_id in order_lates and due is not None:
             model.AddHint(order_lates[order_id], max(0, reference_end - due))
     model.AddHint(makespan, max(
-        (segment.end for operation in problem.operations for segment in (operation.hint_segments or operation.reference_segments)),
+        (segment.end for operation in problem.operations for segment in operation_references(operation)),
         default=0,
     ))
 
@@ -855,7 +899,10 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
             passes.append({"name": name, "weight": weight, "level": level_index, "expression": weight * makespan, "referenceKey": name})
 
     for operation in problem.operations:
-        references = operation.hint_segments or operation.reference_segments
+        if operation.hint_placed is False:
+            model.AddHint(placed[operation.id], 0)
+            continue
+        references = operation_references(operation)
         if not references or _is_fixed(operation):
             continue
         reference_start = min(segment.start for segment in references)
@@ -873,6 +920,20 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
     deterministic_budget = problem.parameters.get("deterministicTimeBudget")
     if deterministic_budget is not None and (isinstance(deterministic_budget, bool) or not isinstance(deterministic_budget, (int, float)) or deterministic_budget <= 0):
         raise ValueError("deterministicTimeBudget positif requis")
+    hints_enabled = problem.parameters.get("hintsEnabled", True)
+    if not isinstance(hints_enabled, bool):
+        raise ValueError("hintsEnabled booléen requis")
+    if not hints_enabled:
+        model.clear_hints()
+    pass_deterministic_budget = deterministic_budget / len(passes) if deterministic_budget is not None else None
+    repair_deadline = time.perf_counter() + max(0, (deadline - time.perf_counter()) / 2)
+    repair_deterministic = _complete_solution_hint(
+        model,
+        repair_deadline,
+        pass_deterministic_budget / 2 if pass_deterministic_budget is not None else None,
+        threads,
+        seed,
+    )
     names = {
         cp_model.OPTIMAL: "OPTIMAL",
         cp_model.FEASIBLE: "FEASIBLE",
@@ -895,8 +956,11 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
         solver.parameters.max_time_in_seconds = remaining
         solver.parameters.num_search_workers = threads
         solver.parameters.random_seed = seed
-        if deterministic_budget is not None:
-            solver.parameters.max_deterministic_time = deterministic_budget / len(passes)
+        if pass_deterministic_budget is not None:
+            pass_budget = pass_deterministic_budget
+            if pass_index == 0:
+                pass_budget = max(pass_deterministic_budget / 2, pass_deterministic_budget - repair_deterministic)
+            solver.parameters.max_deterministic_time = pass_budget
         model.Minimize(objective_pass["expression"])
         status = solver.Solve(model)
         status_name = names.get(status, "UNKNOWN")

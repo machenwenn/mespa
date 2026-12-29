@@ -146,7 +146,8 @@ function sansAmorceReference(cas: CasSolveur | CasIndustriel): CasSolveur | CasI
   if (!('format' in cas)) return cas
   return {
     ...cas,
-    operations: cas.operations.map(operation => ({ ...operation, hintSegments: [] })),
+    operations: cas.operations.map(operation => ({ ...operation, hintSegments: [], hintPlaced: undefined })),
+    parameters: { ...cas.parameters, hintsEnabled: false },
   }
 }
 

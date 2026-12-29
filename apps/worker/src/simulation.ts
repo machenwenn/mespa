@@ -328,6 +328,7 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
       priorityClass: priority.priorityClass,
       priorityClassRank: priority.priorityClassRank,
       referenceSegments,
+      hintPlaced: (hintByOperation.get(op.id)?.length ?? 0) > 0,
       hintSegments: (hintByOperation.get(op.id) ?? []).map(segment => ({
         operationId: op.id,
         orderId: op.orderId,

@@ -666,6 +666,7 @@ export function reservationPlanOperation(reservations: ReservationContext[]): Pl
     slotIds: [...new Set(reservations.map(reservation => reservation.slotId))],
     setupKey: first.setupKey,
     setupSeconds: reservations.reduce((sum, reservation) => sum + reservation.setupSeconds, 0),
+    baseSetupSeconds: first.baseSetupSeconds,
     phaseDurations: sumPhases(segments),
     workforce: first.workforceNeeds.map(need => ({ poolId: need.poolId, count: need.run })),
     workforcePhases: first.workforceNeeds,

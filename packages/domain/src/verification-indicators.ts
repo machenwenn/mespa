@@ -325,7 +325,9 @@ export function verifyPriorityAndIndicators(
         add('INDICATOR_MISMATCH', 'order', orderId, `résultat explicable altéré pour ${key}`, { orderId, expected, observed: observed[key] })
       }
     }
-    const operations = [...context.operations.values()].filter(operation => operation.selected && operation.order.id === orderId)
+    const operations = [...context.operations.values()]
+      .filter(operation => operation.selected && operation.order.id === orderId)
+      .sort((a, b) => a.source.id.localeCompare(b.source.id))
     const reasons = operations.flatMap(operation => raw.unplaced.get(operation.source.id) ?? [])
     const expectedConstraint = reasons.length > 0
       ? { activeConstraint: reasons[0], causeType: 'verified' }

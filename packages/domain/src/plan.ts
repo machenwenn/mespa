@@ -50,6 +50,7 @@ export interface PlanOperation {
   slotIds: string[]
   setupKey?: string
   setupSeconds: number
+  baseSetupSeconds?: number
   workforce: BesoinHumain[]
   workforcePhases?: BesoinHumainPhase[]
   phaseDurations?: PhaseSeconds
@@ -111,6 +112,7 @@ export type CodeViolation =
 export interface Violation {
   code: CodeViolation
   operationId?: string
+  predecessorId?: string
   slotId?: string
   poolId?: string
   start?: number

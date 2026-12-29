@@ -84,7 +84,7 @@ function essaisPlacementSlot(
 ): PlanSegment[] | null {
   const windows = slotWindows(input, slotId)
   if (windows.length === 0) return null
-  const baseSetup = op.phaseDurations?.setup ?? op.setupSeconds
+  const baseSetup = op.baseSetupSeconds ?? op.phaseDurations?.setup ?? op.setupSeconds
   const adjusted: PlanOperation = {
     ...op,
     durationSeconds: op.durationSeconds - baseSetup + expectedSetup,
@@ -258,6 +258,16 @@ export function construireReference(
     const reasons = initiaux.filter(violation => violation.operationId === operationId)
     return reasons.length > 0 ? [{ operationId, reasons }] : []
   })
+  const predecesseursAbsentsInitiaux = new Set(initiaux.filter(violation => {
+    if (violation.code !== 'PREDECESSOR_NOT_SCHEDULABLE' || !violation.operationId || !violation.predecessorId) return false
+    const operation = operationsById.get(violation.operationId)
+    const predecessor = [
+      ...(operation?.predecessorId ? [{ id: operation.predecessorId, completedEndSeconds: undefined }] : []),
+      ...(operation?.predecessors ?? []),
+    ].find(candidate => candidate.id === violation.predecessorId)
+    if (!predecessor) return false
+    return predecessor.completedEndSeconds === undefined && !segmentsInitiaux.some(segment => segment.operationId === predecessor.id)
+  }).map(violation => JSON.stringify(violation)))
 
   for (const op of ordre) {
     if (proteges.has(op.id)) continue
@@ -302,7 +312,8 @@ export function construireReference(
         if (ajoutEffectifInvalide(input, op, segs, operationsById)) continue
         const avec = { ...input, segments: [...input.segments, ...segs] }
         const rapport = verifierPlacement(avec)
-        if (rapport.ok) {
+        const nouvellesViolations = rapport.violations.filter(violation => !predecesseursAbsentsInitiaux.has(JSON.stringify(violation)))
+        if (nouvellesViolations.length === 0) {
           input.segments.push(...segs)
           occupied.push(...segs)
           segmentsBySlot.set(slotId, occupied)
@@ -317,5 +328,10 @@ export function construireReference(
     }
   }
 
-  return { segments: input.segments, unplaced, ordre: ordre.map(o => o.id) }
+  const violationsFinales = verifierPlacement(input).violations
+  const unplacedFinaux = unplaced.filter(entry => {
+    const placed = input.segments.some(segment => segment.operationId === entry.operationId)
+    return !placed || violationsFinales.some(violation => violation.operationId === entry.operationId)
+  })
+  return { segments: input.segments, unplaced: unplacedFinaux, ordre: ordre.map(o => o.id) }
 }

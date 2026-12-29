@@ -428,6 +428,52 @@ describe('OPT-04 · projection industrielle depuis la photographie', () => {
     expect(cas.setupRules[0]).toMatchObject({ fromSetupKey: 'SERIE-A', toSetupKey: 'SERIE-B', setupSeconds: 900 })
   })
 
+  it('conserve le délai maximal dans l’amorce de référence', () => {
+    const entree = entreeCharge()
+    const successorId = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+    entree.workOrders = entree.workOrders.map(order => ({ ...order, quantity: 10 }))
+    entree.operations[0] = {
+      ...entree.operations[0]!,
+      started: true,
+      progress: { validatedRemainingSeconds: 3600, validatedAt: REF },
+    }
+    entree.operations[1] = {
+      ...entree.operations[1]!,
+      started: true,
+      progress: { validatedRemainingSeconds: 3600, validatedAt: REF },
+    }
+    entree.operations.push({
+      ...entree.operations[1]!,
+      id: successorId,
+      started: false,
+      progress: undefined,
+      predecessors: [{ operationId: OP_1, minDelaySeconds: 0, maxDelaySeconds: 120 }],
+    })
+    entree.activeSegments = [
+      {
+        operationId: OP_1,
+        orderId: OF_1,
+        sectionId: SECTION,
+        slotId: SLOT,
+        startAt: REF,
+        endAt: '2027-01-11T09:00:00Z',
+      },
+      {
+        operationId: OP_2,
+        orderId: OF_2,
+        sectionId: SECTION,
+        slotId: SLOT,
+        startAt: '2027-01-11T09:00:00Z',
+        endAt: '2027-01-11T10:00:00Z',
+      },
+    ]
+
+    const cas = construireCasSolveur(entree)
+    const successor = cas.operations.find(operation => operation.id === successorId)
+    expect(successor?.hintSegments).toEqual([])
+    expect(successor?.hintPlaced).toBe(false)
+  })
+
   it('distingue le réglage de base du réglage observé dans une réservation', () => {
     const entree = entreeCharge()
     entree.workOrders[1]!.selected = false

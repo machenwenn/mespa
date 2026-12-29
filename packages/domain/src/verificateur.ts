@@ -26,7 +26,7 @@ export function expectedSetupPlan(
   operation: PlanOperation,
   previousKey: string | null | undefined,
 ): number | null {
-  const base = operation.phaseDurations?.setup ?? operation.setupSeconds
+  const base = operation.baseSetupSeconds ?? operation.phaseDurations?.setup ?? operation.setupSeconds
   if (operation.setupKey === undefined || previousKey === undefined) return base
   const rules = input.setupRules ?? []
   if (previousKey !== null) {
@@ -151,11 +151,14 @@ export function verifierPlan(input: PlanInput): ResultatVerification {
         ? Math.max(...predSegs.map(s => s.end))
         : predecesseur.completedEndSeconds
       if (finPred === undefined) {
-        violations.push({ code: 'PREDECESSOR_NOT_SCHEDULABLE', operationId: o.id, detail: `prédécesseur ${predecesseur.id} non placé ou sans borne terminée` })
+        violations.push({ code: 'PREDECESSOR_NOT_SCHEDULABLE', operationId: o.id, predecessorId: predecesseur.id, detail: `prédécesseur ${predecesseur.id} non placé ou sans borne terminée` })
         continue
       }
       if (debut < finPred + predecesseur.minDelaySeconds) {
-        violations.push({ code: 'PREDECESSOR_NOT_SCHEDULABLE', operationId: o.id, detail: `début ${debut} < fin prédécesseur ${finPred} + délai ${predecesseur.minDelaySeconds}` })
+        violations.push({ code: 'PREDECESSOR_NOT_SCHEDULABLE', operationId: o.id, predecessorId: predecesseur.id, detail: `début ${debut} < fin prédécesseur ${finPred} + délai ${predecesseur.minDelaySeconds}` })
+      }
+      if (predecesseur.maxDelaySeconds !== undefined && debut > finPred + predecesseur.maxDelaySeconds) {
+        violations.push({ code: 'PREDECESSOR_NOT_SCHEDULABLE', operationId: o.id, predecessorId: predecesseur.id, detail: `début ${debut} > fin prédécesseur ${finPred} + délai maximal ${predecesseur.maxDelaySeconds}` })
       }
     }
   }

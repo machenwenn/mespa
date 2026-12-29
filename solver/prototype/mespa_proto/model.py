@@ -240,12 +240,17 @@ class IndustrialOperation:
     priority_class: str = "standard"
     priority_class_rank: int = 99
     reference_segments: tuple[FixedSegment, ...] = ()
-    hint_segments: tuple[FixedSegment, ...] = ()
+    hint_segments: tuple[FixedSegment, ...] | None = None
+    hint_placed: bool | None = None
     zones: tuple[int, int] | None = None
 
     @property
     def production_seconds(self) -> int:
         return self.phases.production
+
+
+def operation_references(operation: IndustrialOperation) -> tuple[FixedSegment, ...]:
+    return operation.reference_segments if operation.hint_segments is None else operation.hint_segments
 
 
 @dataclass(frozen=True)
@@ -416,11 +421,11 @@ class IndustrialProblem:
                     or segment.end > horizon
                 ):
                     raise ValueError(f"segment de référence incohérent pour {operation_id}")
-            hint_segments = tuple(
+            hint_segments = None if raw.get("hintSegments") is None else tuple(
                 fixed_segment(value, f"segment d’amorce de {operation_id}")
-                for value in raw.get("hintSegments", [])
+                for value in raw["hintSegments"]
             )
-            for segment in hint_segments:
+            for segment in hint_segments or ():
                 slot = slot_map.get(segment.slot_id)
                 if (
                     segment.operation_id != operation_id
@@ -431,6 +436,11 @@ class IndustrialProblem:
                     or segment.end > horizon
                 ):
                     raise ValueError(f"segment d’amorce incohérent pour {operation_id}")
+            hint_placed = raw.get("hintPlaced")
+            if hint_placed is not None and not isinstance(hint_placed, bool):
+                raise ValueError(f"hintPlaced booléen requis pour {operation_id}")
+            if hint_placed is False and hint_segments:
+                raise ValueError(f"amorce placée et non placée contradictoire pour {operation_id}")
             predecessors = []
             for raw_predecessor in raw.get("predecessors", []):
                 minimum = _integer(raw_predecessor.get("minDelaySeconds"), f"délai minimal de {operation_id}", 0)
@@ -463,7 +473,7 @@ class IndustrialProblem:
             needs = validate_needs(raw.get("workforceNeeds", []), operation_id)
             validate_fixed_phases(fixed, needs, operation_id)
             validate_fixed_phases(reference_segments, needs, operation_id)
-            validate_fixed_phases(hint_segments, needs, operation_id)
+            validate_fixed_phases(hint_segments or (), needs, operation_id)
             setup_key = raw.get("setupKey")
             if setup_key is not None:
                 setup_key = _identifier(setup_key, f"setupKey de {operation_id}")
@@ -489,6 +499,7 @@ class IndustrialProblem:
                 priority_class_rank=priority_class_rank,
                 reference_segments=reference_segments,
                 hint_segments=hint_segments,
+                hint_placed=hint_placed,
                 zones=zones,
             )
             operations.append(operation)

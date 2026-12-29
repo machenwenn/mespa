@@ -1465,6 +1465,7 @@ export function contexteDomainDepuisPhotographie(
       predecessors: operation.predecessors.map(predecessor => ({
         id: predecessor.operationId,
         minDelaySeconds: predecessor.minDelaySeconds,
+        maxDelaySeconds: predecessor.maxDelaySeconds,
         completedEndSeconds: predecessor.completedAt ? relatifPhoto(predecessor.completedAt) : undefined,
       })),
       earliestStartSeconds: relatifPhoto(operation.earliestStart),

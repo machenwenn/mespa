@@ -7,6 +7,7 @@ import { construireReference } from '../src/reference.js'
 import { comparerPriorite, explicationDepartage, ORDRE_INITIAL, type ContextePriorite } from '../src/priorites.js'
 import { translationStricte, zoneTouchee, ZONES_INITIALES } from '../src/zones.js'
 import { verifierPlan } from '../src/verificateur.js'
+import { reservationPlanOperation } from '../src/verification-shared.js'
 
 const H = 3600
 
@@ -66,6 +67,73 @@ describe('SEQ-01 · la référence respecte les prédécesseurs avant les dépar
       [predecessor.id, 0],
       [successor.id, H],
     ])
+  })
+
+  it('place les prédécesseurs de plusieurs successeurs protégés dans des OF distincts', () => {
+    const operations = ['A', 'B'].flatMap(order => {
+      const predecessor = op({
+        id: `${order}-predecessor`,
+        orderId: `OF-${order}`,
+        durationSeconds: H,
+        slotIds: [`S-${order}`],
+      })
+      const successor = op({
+        id: `${order}-successor`,
+        orderId: `OF-${order}`,
+        durationSeconds: H,
+        slotIds: [`S-${order}`],
+        started: true,
+        predecessors: [{ id: predecessor.id, minDelaySeconds: 0 }],
+        referenceSegments: [{ operationId: `${order}-successor`, slotId: `S-${order}`, start: H, end: 2 * H }],
+      })
+      return [successor, predecessor]
+    })
+    const input = base({
+      operations,
+      slots: ['A', 'B'].map(order => ({ id: `S-${order}`, windows: [{ start: 0, end: 24 * H }] })),
+    })
+
+    const reference = construireReference(input)
+    expect(reference.segments).toHaveLength(4)
+    expect(reference.unplaced).toEqual([])
+    expect(verifierPlan({ ...input, segments: reference.segments }).ok).toBe(true)
+  })
+
+  it('refuse un successeur placé au-delà du délai maximal de son prédécesseur', () => {
+    const predecessor = op({
+      id: 'z-predecessor',
+      durationSeconds: H,
+      started: true,
+      referenceSegments: [{ operationId: 'z-predecessor', slotId: 'S1', start: 0, end: H }],
+    })
+    const blocker = op({
+      id: 'y-blocker',
+      durationSeconds: 2 * H,
+      started: true,
+      referenceSegments: [{ operationId: 'y-blocker', slotId: 'S1', start: H, end: 3 * H }],
+    })
+    const successor = op({
+      id: 'a-successor',
+      durationSeconds: H,
+      predecessors: [{ id: predecessor.id, minDelaySeconds: 0, maxDelaySeconds: H }],
+    })
+    const input = base({ operations: [successor, blocker, predecessor] })
+
+    const reference = construireReference(input)
+    expect(reference.segments.some(segment => segment.operationId === successor.id)).toBe(false)
+    expect(reference.unplaced).toContainEqual(expect.objectContaining({ operationId: successor.id }))
+    const late = verifierPlan({
+      ...input,
+      segments: [
+        ...predecessor.referenceSegments!,
+        ...blocker.referenceSegments!,
+        { operationId: successor.id, slotId: 'S1', start: 3 * H, end: 4 * H },
+      ],
+    })
+    expect(late.violations).toContainEqual(expect.objectContaining({
+      code: 'PREDECESSOR_NOT_SCHEDULABLE',
+      operationId: successor.id,
+    }))
   })
 })
 
@@ -177,6 +245,45 @@ describe('SEQ-01 · réglage de la référence selon le voisin', () => {
     expect(reference.unplaced).toEqual([])
     const segment = reference.segments.find(candidate => candidate.operationId === inserted.id)!
     expect([segment.start, segment.end, segment.phases?.setup]).toEqual([0, H, 0])
+    expect(verifierPlan({ ...input, segments: reference.segments }).ok).toBe(true)
+  })
+
+  it('conserve le réglage de base d’une réservation lorsque le voisin change', () => {
+    const fixed = reservationPlanOperation([{
+      operationId: 'z-fixed',
+      orderId: 'OF-2',
+      sectionId: 'SECTION',
+      slotId: 'S1',
+      resourceId: 'R1',
+      start: 4 * H,
+      end: 5 * H,
+      phases: { setup: 0, startup: 0, run: H, unallocated: 0 },
+      fixed: true,
+      setupKey: 'X',
+      setupSeconds: 0,
+      baseSetupSeconds: H,
+      workforceNeeds: [],
+      eligibleSlotIds: ['S1'],
+      interruptible: false,
+      started: true,
+      createdSeconds: 0,
+      external: false,
+    }])
+    const inserted = op({
+      id: 'a-inserted',
+      orderId: 'OF-1',
+      durationSeconds: H,
+      setupKey: 'Y',
+      setupSeconds: 0,
+      phaseDurations: { setup: 0, startup: 0, run: H, unallocated: 0 },
+    })
+    const input = base({
+      operations: [inserted, fixed],
+      slots: [{ id: 'S1', windows: [{ start: 0, end: 24 * H }], initialSetupKey: 'Y' }],
+    })
+
+    const reference = construireReference(input)
+    expect(reference.segments.find(segment => segment.operationId === inserted.id)).toMatchObject({ start: 5 * H, end: 6 * H })
     expect(verifierPlan({ ...input, segments: reference.segments }).ok).toBe(true)
   })
 })

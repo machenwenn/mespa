@@ -27,11 +27,11 @@ async function refuseAdminApply(ctx: ScenarioContext, simulationId: string): Pro
   const { world, runtime, adminPage, adminContext } = ctx
   await openPlanning(adminPage, runtime, world.sections.A.id, `simulation=${simulationId}`)
   await waitScenario(adminPage, simulationId)
-  const orderId = world.orders[ctx.orderKeys[0]]!.orderId
-  await selectApplyOrders(adminPage, [orderId])
+  const orderIds = ctx.orderKeys.map(key => world.orders[key]!.orderId)
+  await selectApplyOrders(adminPage, orderIds)
   await expect(adminPage.getByTestId('apply-preview')).toBeDisabled()
   const previewResponse = await postCsrf(adminContext, runtime, `/api/v1/simulations/${simulationId}/preview`, {
-    schemaVersion: 1, workOrderIds: [orderId],
+    schemaVersion: 1, workOrderIds: orderIds,
   })
   const previewBody = await previewResponse.text()
   expect(previewResponse.status(), previewBody.slice(0, 16_000)).toBe(200)
@@ -39,7 +39,7 @@ async function refuseAdminApply(ctx: ScenarioContext, simulationId: string): Pro
   const before = await planSnapshot(runtime.pool, world.sections.A.id)
   const applyResponse = await postCsrf(adminContext, runtime, `/api/v1/simulations/${simulationId}/apply`, {
     schemaVersion: 1,
-    workOrderIds: [orderId],
+    workOrderIds: orderIds,
     previewToken: preview.previewToken,
     reason: 'Tentative admin sans droit aps.apply E2E-02',
   }, {
