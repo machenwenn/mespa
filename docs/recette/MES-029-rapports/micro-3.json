@@ -5,7 +5,7 @@
   "seed": 42,
   "origin": "2027-01-11T00:00:00.000Z",
   "timezone": "Europe/Paris",
-  "commit": "577a7dabe5e85386cbbc38d04698d8ca48867854",
+  "commit": "b31aba21a6b2b18e833c7e48651f7f408186fab6",
   "status": "passed",
   "skipped": 0,
   "checks": {
@@ -45,7 +45,7 @@
     },
     "microInitialAssignments": {
       "version": 7,
-      "unplacedOperationId": "5a2fc88f-6b54-408a-ace0-fc1de602798e"
+      "unplacedOperationId": "782d107d-f42c-41a1-9298-a69f0c1c2cdb"
     },
     "initialGantt": {
       "version": 7,
@@ -63,13 +63,13 @@
       "unplaced": 0
     },
     "realSimulation": {
-      "simulationId": "2bd30bd2-9200-4437-bca4-8ff37b6c77a3",
-      "jobId": "4430e42f-39f0-4ed6-88b1-16ff5fd6977e",
-      "inputId": "69fb6f18-cf6d-4a13-8bd8-a7eed6b1464c",
-      "correlationId": "9cbd6826-59cd-4398-884f-b42de180a519",
-      "workerId": "worker-e2e-f21f2fc356f9-3",
-      "workerProcessId": 37004,
-      "webProcessId": 36997,
+      "simulationId": "2ad3d07d-a914-4908-9506-86cd935c4aa9",
+      "jobId": "a2cd0940-06e2-4e3e-a42a-eab20a0fd490",
+      "inputId": "318d83ab-e003-41ab-8008-cc3a63fa971a",
+      "correlationId": "321fcfe5-5aff-4234-ae6d-dfadef830989",
+      "workerId": "worker-e2e-042c6925d36f-3",
+      "workerProcessId": 42954,
+      "webProcessId": 42947,
       "verification": "ACCEPTED"
     },
     "adminApplyRefused": {
@@ -78,16 +78,16 @@
       "unchanged": true
     },
     "breakdownVariant": {
-      "simulationId": "2e1ad13c-6f4c-45ff-b605-de7c32301240",
-      "parentSimulationId": "2bd30bd2-9200-4437-bca4-8ff37b6c77a3",
+      "simulationId": "d3adcc93-f42b-4970-8f9a-1e29fa764dd1",
+      "parentSimulationId": "2ad3d07d-a914-4908-9506-86cd935c4aa9",
       "comparable": true,
       "activeVersion": 8,
-      "resourceId": "d7645bce-691e-4439-a6ec-03848e561eb4",
+      "resourceId": "a0cc079a-2ffe-4a2e-9f91-01b5ff9f89d3",
       "startAt": "2027-01-14T08:00:00.000Z",
       "endAt": "2027-01-14T10:00:00.000Z"
     },
     "moveAndSse": {
-      "operationId": "7ff4c3c3-e891-42fd-8260-4ec0fc8e6bdb",
+      "operationId": "9bd55257-0add-4dc6-b850-b7da3968fef0",
       "from": "2027-01-14T19:00:00.000Z",
       "to": "2027-01-14T23:00:00.000Z",
       "version": 9,
@@ -102,10 +102,10 @@
       "unchanged": true
     },
     "applyReplayAndReconnect": {
-      "simulationId": "416c308f-ca66-4fe9-8ee9-7ef792b9b109",
+      "simulationId": "e84ca2b4-caba-477f-82e7-943bdd151fc8",
       "appliedVersion": 10,
-      "appliedOrderId": "51d679fc-80b5-4fbd-bb11-27a4eb6bec4e",
-      "excludedOrderId": "da8b7f8b-87e1-493d-b1f4-ecaecacb1e1c",
+      "appliedOrderId": "0923f746-968e-436e-821c-fa23df10a7ba",
+      "excludedOrderId": "8c357636-5651-4458-aba4-768163b431cb",
       "excludedUnchanged": true,
       "replayed": true,
       "versions": 10,
@@ -117,10 +117,10 @@
       "versionsPreserved": 10,
       "locksPreserved": 1,
       "resultsPreserved": 3,
-      "oldWorkerProcessId": 37004,
-      "oldWebProcessId": 36997,
-      "newWorkerProcessId": 37341,
-      "newWebProcessId": 37340,
+      "oldWorkerProcessId": 42954,
+      "oldWebProcessId": 42947,
+      "newWorkerProcessId": 43293,
+      "newWebProcessId": 43292,
       "heartbeatsBefore": 40,
       "heartbeatsAfter": 41
     },
@@ -133,8 +133,8 @@
       "readerWriteStatus": 403,
       "readerCrossSectionStatus": 403,
       "schedulerCrossSectionStatus": 403,
-      "secondSimulationId": "3cb2baec-b4ff-4c56-9796-b5b4ea9023a6",
-      "secondSection": "2abe0eed-9f4f-4a33-b275-36ab2e924825",
+      "secondSimulationId": "7064ad8b-83f1-40d7-b27a-40445b578472",
+      "secondSection": "388bfffd-275d-49cf-932b-46ab33dbb36e",
       "outsideOperations": 0,
       "sectionAUnchanged": true
     }

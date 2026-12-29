@@ -146,3 +146,148 @@
 [worker] worker arrêté proprement
 
 [worker] arrêt code=0 signal=null
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:38235
+- Network:       http://127.0.0.1:38235
+[32m[1m✓[22m[39m Ready in 123ms
+
+[worker] worker « worker-e2e-042c6925d36f-3 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 40ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job a2cd0940-06e2-4e3e-a42a-eab20a0fd490 : processus CP-SAT démarré (pid 43264)
+
+[worker] job a2cd0940-06e2-4e3e-a42a-eab20a0fd490 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 68ade370-76d4-45c6-be79-6c15b6f97f3f : processus CP-SAT démarré (pid 43272)
+
+[worker] job 68ade370-76d4-45c6-be79-6c15b6f97f3f : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 3ed66ec5-67ea-4f20-8ff4-14f45dd83730 : processus CP-SAT démarré (pid 43283)
+
+[worker] job 3ed66ec5-67ea-4f20-8ff4-14f45dd83730 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[web] arrêt code=null signal=SIGKILL
+[worker] worker « worker-e2e-042c6925d36f-3 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+- Local:         http://127.0.0.1:38235
+- Network:       http://127.0.0.1:38235
+[32m[1m✓[22m[39m Ready in 124ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 36ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 4fd62e0e-c8de-4b9e-8285-a8271863c1a8 : processus CP-SAT démarré (pid 43371)
+
+[worker] job 4fd62e0e-c8de-4b9e-8285-a8271863c1a8 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[web] arrêt code=143 signal=null
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null

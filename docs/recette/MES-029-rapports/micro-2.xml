@@ -1,6 +1,6 @@
-<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="58.285144">
-<testsuite name="e2e-02.spec.ts" timestamp="2026-12-29T11:20:23.181Z" hostname="" tests="1" failures="0" skipped="0" time="55.55" errors="0">
-<testcase name="E2E-02 · MICRO · deux navigateurs, calcul, conflit, reprise et restauration" classname="e2e-02.spec.ts" time="55.55">
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="58.768476">
+<testsuite name="e2e-02.spec.ts" timestamp="2026-12-29T11:31:14.324Z" hostname="" tests="1" failures="0" skipped="0" time="55.646" errors="0">
+<testcase name="E2E-02 · MICRO · deux navigateurs, calcul, conflit, reprise et restauration" classname="e2e-02.spec.ts" time="55.646">
 </testcase>
 </testsuite>
 </testsuites>

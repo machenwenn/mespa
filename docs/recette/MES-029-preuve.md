@@ -1,10 +1,10 @@
 # MES-029 · E2E-02 · preuve technique
 
 - **Exigence** : deux navigateurs authentifiés traversent le système réel, y compris calcul, conflit, redémarrage et interruption CP-SAT.
-- **Statut** : validation du candidat en cours ; ce champ sera remplacé par le résultat final et le SHA exact.
+- **Statut** : critères obligatoires locaux satisfaits sur le SHA applicatif exact ; revue humaine et CI distante en attente.
 - **Commit de départ** : `577a7dabe5e85386cbbc38d04698d8ca48867854` (`main`).
-- **Commit applicatif testé** : **EN ATTENTE DU COMMIT CANDIDAT**.
-- **Commit de preuve** : **EN ATTENTE** ; il ne contiendra que ce rapport et les artefacts finaux.
+- **Commit applicatif testé** : `b31aba21a6b2b18e833c7e48651f7f408186fab6`.
+- **Commit de preuve** : commit documentaire distinct portant ce rapport et les artefacts finaux ; son SHA est indiqué dans la PR. Il ne modifie ni le code ni les tests exécutés.
 - **Mission suivante** : MES-030 non commencée.
 
 ## Environnement et préparation
@@ -91,30 +91,30 @@ Les mesures MICRO ci-dessous sont communes aux trois exécutions ; les valeurs d
 
 | Profil | Résultat | Tests ignorés | Liens |
 |---|---|---:|---|
-| MICRO itération 1 | **EN ATTENTE DE VALIDATION FINALE** | 0 | [JUnit](MES-029-rapports/micro-1.xml) · [mesures](MES-029-rapports/micro-1.json) · [log](MES-029-rapports/micro-1.log) |
-| MICRO itération 2 | **EN ATTENTE DE VALIDATION FINALE** | 0 | [JUnit](MES-029-rapports/micro-2.xml) · [mesures](MES-029-rapports/micro-2.json) · [log](MES-029-rapports/micro-2.log) |
-| MICRO itération 3 | **EN ATTENTE DE VALIDATION FINALE** | 0 | [JUnit](MES-029-rapports/micro-3.xml) · [mesures](MES-029-rapports/micro-3.json) · [log](MES-029-rapports/micro-3.log) |
-| ATELIER | **EN ATTENTE DE VALIDATION FINALE** | 0 | [JUnit](MES-029-rapports/atelier-1.xml) · [mesures](MES-029-rapports/atelier-1.json) · [log](MES-029-rapports/atelier-1.log) |
-| Résumés | **EN ATTENTE DU SHA CANDIDAT** | — | [MICRO](MES-029-rapports/summary-micro.json) · [ATELIER](MES-029-rapports/summary-atelier.json) |
+| MICRO itération 1 | 1 test Playwright réussi en 56,81 s, 15 groupes de contrôles | 0 | [JUnit](MES-029-rapports/micro-1.xml) · [mesures](MES-029-rapports/micro-1.json) · [log](MES-029-rapports/micro-1.log) |
+| MICRO itération 2 | 1 test Playwright réussi en 55,65 s, 15 groupes de contrôles | 0 | [JUnit](MES-029-rapports/micro-2.xml) · [mesures](MES-029-rapports/micro-2.json) · [log](MES-029-rapports/micro-2.log) |
+| MICRO itération 3 | 1 test Playwright réussi en 56,74 s, 15 groupes de contrôles | 0 | [JUnit](MES-029-rapports/micro-3.xml) · [mesures](MES-029-rapports/micro-3.json) · [log](MES-029-rapports/micro-3.log) |
+| ATELIER | 1 test Playwright réussi en 315,37 s, 16 groupes, 500 opérations et reprise unique | 0 | [JUnit](MES-029-rapports/atelier-1.xml) · [mesures](MES-029-rapports/atelier-1.json) · [log](MES-029-rapports/atelier-1.log) |
+| Résumés | SHA `b31aba21a6b2b18e833c7e48651f7f408186fab6` confirmé dans tous les fichiers | — | [MICRO](MES-029-rapports/summary-micro.json) · [ATELIER](MES-029-rapports/summary-atelier.json) |
 
 Les JSON contiennent 15 groupes de contrôles MICRO et 16 groupes ATELIER, avec les identifiants de job, worker, processus et navigateurs. Les logs sont expurgés des secrets, cookies et URL de connexion. Les captures d’échec sous `apps/web/test-results/` ne sont pas commitées comme preuves de succès.
 
 ## Contrôles complémentaires
 
-| Commande | Résultat avant commit | Résultat final |
-|---|---|---|
-| `pnpm lint` | Réussi | **EN ATTENTE** |
-| `pnpm typecheck` | Réussi | **EN ATTENTE** |
-| `DATABASE_URL=... MESPA_PYTHON=... pnpm test` | 428 tests réussis, zéro ignoré | **EN ATTENTE** |
-| `pnpm build` | Réussi dans les commandes E2E | **EN ATTENTE** |
-| `node scripts/check.mjs` | En attente du présent rapport | **EN ATTENTE** |
-| `node --test scripts/recette.test.mjs` | 5 tests réussis | **EN ATTENTE** |
-| `pnpm --filter @mespa/web test` | 59 tests réussis dans `pnpm test` | **EN ATTENTE** |
-| `pnpm --filter @mespa/worker test` | 63 tests réussis dans `pnpm test` | **EN ATTENTE** |
-| `pnpm test:migration` | 15 tests réussis, zéro ignoré | **EN ATTENTE** |
-| `python -m unittest discover -s tests` depuis `solver/prototype` | 37 tests réussis | **EN ATTENTE** |
-| `node --test scripts/e2e-02.test.mjs` | 3 tests réussis | **EN ATTENTE** |
-| `git diff --check` et `git diff --cached --check` | Réussis | **EN ATTENTE** |
+| Commande sur `b31aba21a6b2b18e833c7e48651f7f408186fab6` | Résultat final |
+|---|---|
+| `pnpm lint` | Réussi |
+| `pnpm typecheck` | Réussi |
+| `DATABASE_URL=... MESPA_PYTHON=... pnpm test` | 428 tests réussis, zéro ignoré |
+| `pnpm build` | Réussi, y compris Next.js compilé |
+| `node scripts/check.mjs` | 72 documents, 460 liens locaux, 31 missions et 39 cas vérifiés |
+| `node --test scripts/recette.test.mjs` | 5 tests réussis, zéro ignoré |
+| `pnpm --filter @mespa/web test` | 59 tests réussis, zéro ignoré |
+| `pnpm --filter @mespa/worker test` | 63 tests réussis, zéro ignoré |
+| `pnpm test:migration` | 15 tests réussis, zéro ignoré |
+| `python -m unittest discover -s tests` depuis `solver/prototype` | 37 tests réussis, zéro ignoré |
+| `node --test scripts/e2e-02.test.mjs` | 3 tests réussis, zéro ignoré |
+| `git diff --check` et `git diff --cached --check` | Réussis avant le commit de preuve ; rejoués sur son index |
 
 Droits et non-mutation : les refus administrateur, lecteur et inter-section sont accompagnés d’une comparaison de snapshot. Idempotence : le rejeu d’apply restitue le même reçu sans nouvelle version. Concurrence et reprise : les verrous, versions, résultats, baux et heartbeats sont relus après redémarrage et après SIGKILL. Audit et événements : les commandes d’administration et les transitions SSE sont exercées par les consommateurs réels.
 
@@ -138,4 +138,4 @@ Droits et non-mutation : les refus administrateur, lecteur et inter-section sont
 
 ## Conclusion
 
-**EN ATTENTE DE VALIDATION FINALE.** La conclusion définitive indiquera si tous les critères obligatoires locaux sont satisfaits sur le SHA applicatif exact. La décision d’exploitation reste hors de ce rapport.
+**Critères obligatoires locaux satisfaits sur `b31aba21a6b2b18e833c7e48651f7f408186fab6`.** Les douze étapes, les trois MICRO vierges, l’ATELIER 100 OF / 500 opérations, l’interruption CP-SAT avec reprise unique, les migrations et les contrôles communs ont été exécutés sans test critique ignoré. Restent explicitement non vérifiés : la CI GitHub distante, la revue humaine et toute décision d’exploitation. MES-030 n’a pas été commencée.
