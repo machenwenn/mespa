@@ -146,6 +146,10 @@ export function compareSnapshots(before, after) {
   return { equal: differences.length === 0, differences }
 }
 
+export function isDistinctWalCoverage(markerSegment, coverageSegment) {
+  return Boolean(markerSegment && coverageSegment && markerSegment !== coverageSegment)
+}
+
 export function evaluateRecovery({
   mode,
   incidentInjected,
@@ -275,7 +279,8 @@ async function markSourceTransaction(url) {
   try {
     const marked = await client.query(`SELECT txid_current()::text AS xid, now() AS at,
       pg_logical_emit_message(true, 'MESPA_OPS02', 'transaction technique de reprise') AS wal_position`)
-    const segment = await client.query('SELECT pg_walfile_name(pg_switch_wal() - 1) AS name')
+    const segment = await client.query('SELECT pg_walfile_name(pg_current_wal_lsn()) AS name')
+    await client.query('SELECT pg_switch_wal()')
     return {
       xid: marked.rows[0].xid,
       at: new Date(marked.rows[0].at).toISOString(),
@@ -291,7 +296,8 @@ async function switchSourceWal(url) {
   const client = new pg.Client({ connectionString: url })
   await client.connect()
   try {
-    const segment = await client.query('SELECT pg_walfile_name(pg_switch_wal() - 1) AS name')
+    const segment = await client.query('SELECT pg_walfile_name(pg_current_wal_lsn()) AS name')
+    await client.query('SELECT pg_switch_wal()')
     return { segment: segment.rows[0].name }
   } finally {
     await client.end()
@@ -436,6 +442,7 @@ async function physicalRecovery(target, env) {
     const after = await snapshotDatabase(target.targetUrl)
     const comparison = compareSnapshots(before, after)
     const markerRecovered = after.lastCommittedXid === marker.xid
+    const coverageSegmentDistinct = isDistinctWalCoverage(marker.segment, coverage.segment)
     const recoveredMs = after.lastCommittedAt ? Date.parse(after.lastCommittedAt) : null
     const verification = await runVerificationCommand(env.MESPA_OPS02_VERIFY_COMMAND, target.targetUrl)
     const rollback = await runVerificationCommand(env.MESPA_OPS02_APPLICATION_ROLLBACK_COMMAND, target.targetUrl)
@@ -448,7 +455,7 @@ async function physicalRecovery(target, env) {
       incidentInjected: Boolean(env.MESPA_OPS02_SOURCE_STOP_COMMAND),
       incidentAt: incidentAt.toISOString(),
       marker,
-      walCovered: markerRecovered,
+      walCovered: markerRecovered && coverageSegmentDistinct,
       markerRecovered,
       walArchive: {
         archiveMode: walSettings.archive_mode,
@@ -458,6 +465,7 @@ async function physicalRecovery(target, env) {
         requiredSegmentArchived: true,
         coverageSegment: coverage.segment,
         coverageSegmentArchived: true,
+        coverageSegmentDistinct,
         recoveryTarget: 'fin des WAL archivés après commutation de couverture',
       },
       rpoSeconds: recoveredMs === null ? null : (incidentMs - recoveredMs) / 1000,

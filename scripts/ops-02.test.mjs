@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {
   compareSnapshots,
   evaluateRecovery,
+  isDistinctWalCoverage,
   sanitizeDatabaseUrl,
   validateRecoveryTarget,
 } from './ops-02.mjs'
@@ -91,6 +92,12 @@ test('OPS-02 · comparaison des versions, relations, reçus, événements et aud
   assert.deepEqual(comparison.differences.map(difference => difference.table).sort(), ['outbox_message', 'plan_version'])
 })
 
+test('OPS-02 · le segment de couverture WAL doit être distinct du marqueur', () => {
+  assert.equal(isDistinctWalCoverage('000000010000000000000053', '000000010000000000000054'), true)
+  assert.equal(isDistinctWalCoverage('000000010000000000000053', '000000010000000000000053'), false)
+  assert.equal(isDistinctWalCoverage('000000010000000000000053', ''), false)
+})
+
 test('OPS-02 · RPO et RTO mesurés, WAL et absence de double effet requis', () => {
   const base = {
     mode: 'physical',
@@ -108,6 +115,7 @@ test('OPS-02 · RPO et RTO mesurés, WAL et absence de double effet requis', () 
   }
   assert.equal(evaluateRecovery(base).status, 'réussi')
   assert.equal(evaluateRecovery({ ...base, mode: 'logical', walCovered: false, rpoSeconds: null }).status, 'suspendu')
+  assert.equal(evaluateRecovery({ ...base, walCovered: false }).status, 'suspendu')
   assert.equal(evaluateRecovery({ ...base, rpoSeconds: 301 }).status, 'échoué')
   assert.equal(evaluateRecovery({ ...base, rtoSeconds: 14_401 }).status, 'échoué')
   assert.equal(evaluateRecovery({ ...base, noDuplicateEffect: false }).status, 'échoué')
