@@ -200,6 +200,7 @@ class FixedSegment:
     setup_key: str | None
     setup_seconds: int
     phases: PhaseSeconds | None = None
+    base_setup_seconds: int | None = None
 
 
 @dataclass(frozen=True)
@@ -326,6 +327,8 @@ class IndustrialProblem:
             setup_key = raw.get("setupKey")
             if setup_key is not None:
                 setup_key = _identifier(setup_key, f"{label}.setupKey")
+            setup_seconds = _integer(raw.get("setupSeconds"), f"{label}.setupSeconds", 0)
+            base_setup_seconds = _integer(raw.get("baseSetupSeconds", setup_seconds), f"{label}.baseSetupSeconds", 0)
             return FixedSegment(
                 operation_id=_identifier(raw.get("operationId"), f"{label}.operationId"),
                 order_id=_identifier(raw.get("orderId"), f"{label}.orderId"),
@@ -334,8 +337,9 @@ class IndustrialProblem:
                 start=start,
                 end=end,
                 setup_key=setup_key,
-                setup_seconds=_integer(raw.get("setupSeconds"), f"{label}.setupSeconds", 0),
+                setup_seconds=setup_seconds,
                 phases=PhaseSeconds.from_dict(raw["phases"], f"{label}.phases") if raw.get("phases") is not None else None,
+                base_setup_seconds=base_setup_seconds,
             )
 
         def validate_needs(raw_needs: list, label: str) -> tuple[WorkforceNeed, ...]:
@@ -522,6 +526,7 @@ class IndustrialProblem:
                 setup_key=segment.setup_key,
                 setup_seconds=segment.setup_seconds,
                 phases=segment.phases,
+                base_setup_seconds=segment.base_setup_seconds,
                 external=raw["external"],
                 workforce_needs=needs,
             ))

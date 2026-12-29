@@ -9,6 +9,8 @@ describe('parseConfig', () => {
       intervalMs: INTERVALLE_MS_DEFAUT,
       once: false,
       workerId: 'worker-local',
+      leaseSeconds: 30,
+      budgetSeconds: 30,
     })
   })
 
@@ -18,12 +20,16 @@ describe('parseConfig', () => {
       MESPA_WORKER_INTERVAL_MS: '5000',
       MESPA_WORKER_ONCE: '1',
       MESPA_WORKER_ID: 'worker-test',
+      MESPA_WORKER_LEASE_SECONDS: '2',
+      MESPA_WORKER_BUDGET_SECONDS: '7',
     })
     expect(config).toEqual({
       databaseUrl: 'postgres://mespa:mespa@db:5432/mespa',
       intervalMs: 5000,
       once: true,
       workerId: 'worker-test',
+      leaseSeconds: 2,
+      budgetSeconds: 7,
     })
   })
 
@@ -36,5 +42,12 @@ describe('parseConfig', () => {
     expect(() => parseConfig({ MESPA_WORKER_INTERVAL_MS: '500' })).toThrow(/MESPA_WORKER_INTERVAL_MS invalide/)
     expect(() => parseConfig({ MESPA_WORKER_INTERVAL_MS: '2.5' })).toThrow(/MESPA_WORKER_INTERVAL_MS invalide/)
     expect(() => parseConfig({ MESPA_WORKER_INTERVAL_MS: '999999' })).toThrow(/MESPA_WORKER_INTERVAL_MS invalide/)
+  })
+
+  it('borne le bail et le budget mural injectés pour la recette', () => {
+    expect(() => parseConfig({ MESPA_WORKER_LEASE_SECONDS: '0' })).toThrow(/MESPA_WORKER_LEASE_SECONDS invalide/)
+    expect(() => parseConfig({ MESPA_WORKER_LEASE_SECONDS: '1.5' })).toThrow(/MESPA_WORKER_LEASE_SECONDS invalide/)
+    expect(() => parseConfig({ MESPA_WORKER_BUDGET_SECONDS: '0' })).toThrow(/MESPA_WORKER_BUDGET_SECONDS invalide/)
+    expect(() => parseConfig({ MESPA_WORKER_BUDGET_SECONDS: '3601' })).toThrow(/MESPA_WORKER_BUDGET_SECONDS invalide/)
   })
 })

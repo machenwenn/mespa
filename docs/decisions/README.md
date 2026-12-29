@@ -46,6 +46,7 @@ Ce registre intègre les arbitrages du cadrage et de la revue. Les décisions ac
 | 0040 | Acté pour MES-026, preuve technique locale en revue | Amorçage unique, sessions PostgreSQL, MFA/CSRF, administration scopée et idempotente, groupes figés à la publication et récupération locale auditée. | [ADR 0040](0040-administration-acces-local.md) · [ADM-02](../recette/MES-026-preuve.md) |
 | 0041 | Acté pour MES-027, preuve technique locale en revue | Gantt virtualisé sur deux axes, projection active paginée et révisée, translation/affectation strictement recalculées côté serveur, intentions conservées, SSE non destructeur et chemins chauds indexés. | [ADR 0041](0041-gantt-interactif.md) · [GNT-02](../recette/MES-027-preuve.md) |
 | 0042 | Acté pour MES-028, preuve technique locale en revue | Scénarios persistés et paramétrables, comparaison du domaine limitée aux résultats vérifiés, indicateurs uniques, engagement ENG-02 réutilisé, restauration vivante et lecture seule par migration 0014. | [ADR 0042](0042-scenarios-comparaison.md) · [CMP-02](../recette/MES-028-preuve.md) |
+| 0043 | Acté pour MES-029, preuve technique locale en revue | Parcours E2E sur bases jetables, deux navigateurs authentifiés, Next compilé, worker et CP-SAT distincts ; traçabilité terminale par migration 0015 et distinction entre base et réglage observé des réservations. | [ADR 0043](0043-parcours-industriel-e2e.md) · [E2E-02](../recette/MES-029-preuve.md) |
 
 ## Format pour la suite
 

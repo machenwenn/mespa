@@ -173,6 +173,12 @@ const commands = [
   }),
   z.strictObject({
     ...CommandBase,
+    kind: z.literal('workforce.share'),
+    poolId: Uuid,
+    sectionId: Uuid,
+  }),
+  z.strictObject({
+    ...CommandBase,
     kind: z.literal('routing.draft'),
     siteId: Uuid,
     articleCode: Code,

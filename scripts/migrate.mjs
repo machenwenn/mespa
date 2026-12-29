@@ -1,5 +1,5 @@
 // Runner de migrations réversible de développement (MES-001).
-// Usage : node scripts/migrate.mjs up|down|status
+// Usage : node scripts/migrate.mjs up [version_cible]|down|status
 // Les migrations vivent dans infra/migrations sous la forme NNNN_nom.up.sql / NNNN_nom.down.sql.
 
 import { readdirSync, readFileSync } from 'node:fs'
@@ -70,12 +70,16 @@ async function retire(client, migration) {
 
 async function main() {
   const commande = process.argv[2] ?? 'status'
-  if (!['up', 'down', 'status'].includes(commande)) {
-    console.error('usage : node scripts/migrate.mjs up|down|status')
+  const cible = process.argv[3]
+  if (!['up', 'down', 'status'].includes(commande) || (cible !== undefined && commande !== 'up')) {
+    console.error('usage : node scripts/migrate.mjs up [version_cible]|down|status')
     process.exit(2)
   }
 
   const migrations = decouvreMigrations()
+  if (cible !== undefined && !migrations.some(migration => migration.version === cible)) {
+    throw new Error(`migration cible inconnue : ${cible}`)
+  }
   const client = new pg.Client({ connectionString: urlConnexion })
   await client.connect()
   try {
@@ -87,10 +91,11 @@ async function main() {
         console.log(`${appliquees.has(migration.version) ? 'appliquée' : 'en attente'} : ${migration.version}`)
       }
     } else if (commande === 'up') {
-      for (const migration of migrations) {
+      const cibles = cible === undefined ? migrations : migrations.filter(migration => migration.version <= cible)
+      for (const migration of cibles) {
         if (!appliquees.has(migration.version)) await applique(client, migration)
       }
-      if (migrations.every(m => appliquees.has(m.version))) console.log('base déjà à jour')
+      if (cibles.every(m => appliquees.has(m.version))) console.log('base déjà à jour')
     } else {
       const aRetirer = [...appliquees].sort().reverse()
       if (aRetirer.length === 0) {

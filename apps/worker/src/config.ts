@@ -10,17 +10,21 @@ export interface WorkerConfig {
   intervalMs: number
   once: boolean
   workerId: string
+  leaseSeconds: number
+  budgetSeconds: number
+}
+
+function parseBoundedInteger(raw: string | undefined, name: string, fallback: number, min: number, max: number): number {
+  if (raw === undefined || raw === '') return fallback
+  const value = Number(raw)
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw new Error(`${name} invalide : « ${raw} » (entier entre ${min} et ${max} attendu)`)
+  }
+  return value
 }
 
 function parseInterval(raw: string | undefined): number {
-  if (raw === undefined || raw === '') return INTERVALLE_MS_DEFAUT
-  const value = Number(raw)
-  if (!Number.isInteger(value) || value < INTERVALLE_MS_MIN || value > INTERVALLE_MS_MAX) {
-    throw new Error(
-      `MESPA_WORKER_INTERVAL_MS invalide : « ${raw} » (entier entre ${INTERVALLE_MS_MIN} et ${INTERVALLE_MS_MAX} ms attendu)`,
-    )
-  }
-  return value
+  return parseBoundedInteger(raw, 'MESPA_WORKER_INTERVAL_MS', INTERVALLE_MS_DEFAUT, INTERVALLE_MS_MIN, INTERVALLE_MS_MAX)
 }
 
 export function parseConfig(env: NodeJS.ProcessEnv): WorkerConfig {
@@ -38,5 +42,7 @@ export function parseConfig(env: NodeJS.ProcessEnv): WorkerConfig {
     intervalMs: parseInterval(env.MESPA_WORKER_INTERVAL_MS),
     once: env.MESPA_WORKER_ONCE === '1',
     workerId: env.MESPA_WORKER_ID ?? 'worker-local',
+    leaseSeconds: parseBoundedInteger(env.MESPA_WORKER_LEASE_SECONDS, 'MESPA_WORKER_LEASE_SECONDS', 30, 1, 300),
+    budgetSeconds: parseBoundedInteger(env.MESPA_WORKER_BUDGET_SECONDS, 'MESPA_WORKER_BUDGET_SECONDS', 30, 1, 3600),
   }
 }

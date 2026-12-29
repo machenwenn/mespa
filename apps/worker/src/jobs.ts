@@ -53,6 +53,7 @@ export interface OptionsWorker {
   pythonPath?: string
   /** Une seule itération puis arrêt (tests, MESPA_WORKER_ONCE). */
   once?: boolean
+  onSolverStart?: (jobId: string, pid: number) => void
   resolveur?: WorkerResolver
   now?: () => Date
 }
@@ -158,6 +159,7 @@ export async function traiterProchainJob(
           threads: entreeValidee.parameters.threads,
           seed: entreeValidee.parameters.seed,
           signal: calculAnnulation.signal,
+          onSolverStart: options.onSolverStart ? pid => options.onSolverStart!(job.id, pid) : undefined,
           photographie: entreeValidee,
         })
 

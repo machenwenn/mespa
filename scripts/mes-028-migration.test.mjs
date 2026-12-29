@@ -23,7 +23,9 @@ const active = Boolean(databaseUrl && isolated && process.env.MESPA_MIGRATION_TE
 const skip = active ? false : 'Base loopback *_migration et MESPA_MIGRATION_TEST_ALLOW_RESET=1 requis'
 
 function migrate(command) {
-  return spawnSync(process.execPath, ['scripts/migrate.mjs', command], {
+  const argumentsCli = ['scripts/migrate.mjs', command]
+  if (command === 'up') argumentsCli.push('0014_scenarios_lecture')
+  return spawnSync(process.execPath, argumentsCli, {
     cwd: root,
     env: { ...process.env, DATABASE_URL: databaseUrl },
     encoding: 'utf8',

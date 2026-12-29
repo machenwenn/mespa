@@ -1,0 +1,6 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="57.44180600000001">
+<testsuite name="e2e-02.spec.ts" timestamp="2026-12-29T11:19:20.244Z" hostname="" tests="1" failures="0" skipped="0" time="54.811" errors="0">
+<testcase name="E2E-02 · MICRO · deux navigateurs, calcul, conflit, reprise et restauration" classname="e2e-02.spec.ts" time="54.811">
+</testcase>
+</testsuite>
+</testsuites>

@@ -31,6 +31,7 @@ export interface OptionsSolveur {
   signal?: AbortSignal
   photographie?: SimulationInput
   checkedAt?: Date
+  onSolverStart?: (pid: number) => void
 }
 
 export function verifyIndustrialOutput(
@@ -61,12 +62,14 @@ async function executerPython(
   argumentsCli: string[],
   budget: number,
   signal: AbortSignal | undefined,
+  onSolverStart: ((pid: number) => void) | undefined,
 ): Promise<ExecutionPython> {
   return new Promise<ExecutionPython>((resolu, rejete) => {
     const proc = spawn(python, argumentsCli, {
       cwd: join(RACINE, 'solver/prototype'),
       stdio: ['ignore', 'ignore', 'pipe'],
     })
+    if (proc.pid !== undefined) onSolverStart?.(proc.pid)
     let stderr = ''
     let settled = false
     let aborted = false
@@ -152,6 +155,7 @@ export async function resoudre(casBrut: unknown, options: OptionsSolveur = {}): 
       ],
       budget,
       options.signal,
+      options.onSolverStart,
     )
     if (execution.code === 130) return { ok: false, statut: 'CANCELLED', detail: 'calcul annulé' }
     if (execution.code === 124) return { ok: false, statut: 'FAILED', detail: `processus solveur dépassé après ${budget} s de budget` }

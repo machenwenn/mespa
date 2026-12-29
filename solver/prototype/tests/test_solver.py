@@ -297,6 +297,18 @@ class TestOpt04(unittest.TestCase):
         state_c = next(state for state in with_margin.operation_states if state.operation_id == "C")
         self.assertEqual(state_c.setup_seconds, 1800)
 
+    def test_reservation_distingue_base_et_reglage_observe(self):
+        reservation = fixed("R", "OF-R", "M1", "R1", 3600, 7200, "A", 0)
+        reservation.update({"baseSetupSeconds": 60, "external": False, "workforceNeeds": []})
+        case = industrial(
+            [operation("B", "OF-B", 3600, ["M1"], setup_key="B")],
+            [slot("M1", "R1", [(0, 7200)], "A")],
+            reservations=[reservation],
+            horizon=7200,
+        )
+        solution = self.solve(case)
+        self.assertEqual(solution.status, "INFEASIBLE")
+
     def test_ressource_indisponible_et_dependants_visibles(self):
         case = industrial(
             [

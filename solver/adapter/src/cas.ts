@@ -120,6 +120,7 @@ export interface OperationIndustrielle {
 
 export interface ReservationIndustrielle extends SegmentFixeCas {
   external: boolean
+  baseSetupSeconds?: number
   workforceNeeds?: BesoinHumainCas[]
 }
 
@@ -515,6 +516,7 @@ function chargerIndustriel(json: unknown): CasIndustriel {
       throw new Error(`réservation ${index} hors ressource ou horizon`)
     }
     if (typeof reservation.external !== 'boolean') throw new Error(`origine de réservation invalide pour ${reservation.operationId}`)
+    entier(reservation.baseSetupSeconds ?? reservation.setupSeconds, `reservations[${index}].baseSetupSeconds`, 0)
     validerBesoins(reservation.workforceNeeds ?? [], `réservation ${reservation.operationId}`)
     validerPhasesFixes([reservation], reservation.workforceNeeds ?? [], `réservation ${reservation.operationId}`)
   }

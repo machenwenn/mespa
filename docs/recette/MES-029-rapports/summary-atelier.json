@@ -1,0 +1,28 @@
+{
+  "mission": "MES-029",
+  "case": "E2E-02",
+  "profile": "ATELIER",
+  "seed": 42,
+  "origin": "2027-01-11T00:00:00.000Z",
+  "timezone": "Europe/Paris",
+  "commit": "577a7dabe5e85386cbbc38d04698d8ca48867854",
+  "environment": {
+    "node": "v22.24.0",
+    "python": "/tmp/mespa-mes029-venv/bin/python",
+    "ortools": "9.15.6755"
+  },
+  "runs": [
+    {
+      "iteration": 1,
+      "runId": "dffc6984fec3-1",
+      "databaseName": "mespa_e2e_atelier_dffc6984fec3-1",
+      "port": "45613",
+      "startedAt": "2026-12-29T11:05:04.011Z",
+      "finishedAt": "2026-12-29T11:12:14.237Z",
+      "status": "passed",
+      "junit": "docs/recette/MES-029-rapports/atelier-1.xml",
+      "measures": "docs/recette/MES-029-rapports/atelier-1.json",
+      "log": "docs/recette/MES-029-rapports/atelier-1.log"
+    }
+  ]
+}

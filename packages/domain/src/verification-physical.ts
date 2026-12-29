@@ -503,7 +503,7 @@ export function verifyStructureAndPhysical(
       start: segment.start,
       end: segment.end,
       setupKey: operation?.source.setupKey ?? reservation?.setupKey,
-      baseSetup: operation?.phases.setup ?? reservation?.setupSeconds ?? 0,
+      baseSetup: reservation?.baseSetupSeconds ?? operation?.phases.setup ?? reservation?.setupSeconds ?? 0,
       observedSetup: 0,
       segments: [],
     }

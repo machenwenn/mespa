@@ -53,7 +53,7 @@ La comparaison du navigateur porte sur la référence engagée et deux variantes
 
 ### Administration et accès local · ADM-02
 
-Les pages `/amorcage`, `/connexion` et `/administration` utilisent les routes suivantes. Les schémas stricts sont dans `packages/contracts/src/administration.ts` et le document OpenAPI expose les 19 variantes de `AdminCommand`.
+Les pages `/amorcage`, `/connexion` et `/administration` utilisent les routes suivantes. Les schémas stricts sont dans `packages/contracts/src/administration.ts` et le document OpenAPI expose les 20 variantes de `AdminCommand`. La création d’une section initialise son profil APS version 1 dans la même transaction ; `workforce.share` partage un effectif entre deux sections du même site avec les mêmes contrôles de droit, d’audit et d’idempotence.
 
 | Méthode et chemin | Protection et droit | Effet |
 |---|---|---|

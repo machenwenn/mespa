@@ -127,6 +127,30 @@ avecSolveur('OPT-04 · processus Python industriel réel', () => {
     expect(verifierResultatIndustriel(cas, collision).length).toBeGreaterThan(0)
   }, 60_000)
 
+  it('utilise le réglage de base quand le voisin d’une réservation change', async () => {
+    const cas = casIndustrial()
+    cas.horizon = 7_200
+    cas.slots = [{ id: SLOT_1, resourceId: RESOURCE_1, initialSetupKey: 'A', windows: [{ start: 0, end: 7_200 }] }]
+    cas.operations[0] = { ...cas.operations[0]!, eligibleSlotIds: [SLOT_1], setupKey: 'B' }
+    cas.reservations = [{
+      operationId: OPERATION_2,
+      orderId: ORDER,
+      slotId: SLOT_1,
+      resourceId: RESOURCE_1,
+      start: 3_600,
+      end: 7_200,
+      setupKey: 'A',
+      setupSeconds: 0,
+      baseSetupSeconds: 60,
+      external: false,
+      workforceNeeds: [],
+    }]
+    const sortie = await resoudre(cas, { budgetSeconds: 10 })
+    expect(sortie.ok).toBe(true)
+    if (!sortie.ok) return
+    expect(sortie.resultat.status).toBe('INFEASIBLE')
+  }, 60_000)
+
   it('annule le processus isolé sur signal', async () => {
     const controller = new AbortController()
     const promesse = resoudre(casIndustrial(), { budgetSeconds: 30, signal: controller.signal })

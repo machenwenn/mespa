@@ -87,14 +87,16 @@ export async function construireContexteSection(
       .map(predecessor => predecessor.completedEndSeconds! + predecessor.minDelaySeconds)
     const segmentsOperation = segmentsByOperation.get(operation.operationId) ?? []
     const segmentInitial = segmentsOperation[0]
-    const phaseDurations = segmentsOperation.length > 0 && segmentsOperation.every(segment => segment.phases)
+    const basePhaseDurations = { setup: operation.setupSeconds, startup: operation.startupSeconds, run: operation.runSeconds, unallocated: 0 }
+    const observedPhaseDurations = segmentsOperation.length > 0 && segmentsOperation.every(segment => segment.phases)
       ? segmentsOperation.reduce<{ setup: number; startup: number; run: number; unallocated: number }>((total, segment) => ({
           setup: total.setup + segment.phases!.setup,
           startup: total.startup + segment.phases!.startup,
           run: total.run + segment.phases!.run,
           unallocated: total.unallocated + segment.phases!.unallocated,
         }), { setup: 0, startup: 0, run: 0, unallocated: 0 })
-      : { setup: operation.setupSeconds, startup: operation.startupSeconds, run: operation.runSeconds, unallocated: 0 }
+      : basePhaseDurations
+    const phaseDurations = operation.remainingSeconds === operation.durationSeconds ? basePhaseDurations : observedPhaseDurations
     const verrou = verrousByOperation.get(operation.operationId)
     return {
       id: operation.operationId,

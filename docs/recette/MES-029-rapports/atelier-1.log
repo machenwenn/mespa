@@ -1,0 +1,2750 @@
+[worker] worker « worker-e2e-481ea34b3b15-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:37737
+- Network:       http://127.0.0.1:37737
+
+[web] [32m[1m✓[22m[39m Ready in 129ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 32ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[web] arrêt code=143 signal=null
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[worker] worker « worker-e2e-d8adaaa36ccc-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:41801
+- Network:       http://127.0.0.1:41801
+
+[web] [32m[1m✓[22m[39m Ready in 122ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 36ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[web] arrêt code=143 signal=null
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[worker] worker « worker-e2e-61f1215d57c1-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:38437
+- Network:       http://127.0.0.1:38437
+
+[web] [32m[1m✓[22m[39m Ready in 125ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 32ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job bd856f0b-1e95-414d-bdd3-352338241f9e : failed (échec de la vérification indépendante :
+ - réglage de voisin incorrect pour d9601a19-9b9f-4e0e-85bd-2e05ccb9223d sur 19da6c16-a3e8-4c0a-ab18-89071b4d22f9: 60 != 0
+ - réglage de voisin incorrect pour 400c0466-4754-40e7-919f-4a709fd7cee5 sur 19da6c16-a3e8-4c0a-ab18-89071b4d22f9: 60 != 0
+ - réglage de voisin incorrect pour d9e0031c-1f82-498b-91e3-e25edf8f4d0b sur 19da6c16-a3e8-4c0a-ab18-89071b4d22f9: 60 != 0
+ - réglage de voisin incorrect pour caa5b45c-9cb3-4e59-9a83-46ae87aefd70 sur 19da6c16-a3e8-4c0a-ab18-89071b4d22f9: 60 != 0
+ - réglage de voisin incorrect pour 4b9788d2-7904-41cc-bcd7-f77170a82bbd sur 19da6c16-a3e8-4c0a-ab18-89071b4d22f9: 60 != 0
+ - réglage de voisin incorrect pour 813843dd-0dce-4358-99d0-76e8bedb5b76 sur 19da6c16-a3e8-4c0a-ab18-89071b4d22f9: 60 != 0
+ - réglage de voisin incorrect pour a595e421-0f05-4e24-aadb-e24b9ee4bee5 sur 19da6c16-a3e8-4c0a-ab18-89071b4d22f9: 60 != 0
+ - réglage de voisin incorrect pour 393a0b88-fcb3-4dbd-aedc-26561092706c sur 19da6c16-a3e8-4c0a-ab1)
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[web] arrêt code=143 signal=null
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[worker] worker « worker-e2e-901bd710c8f8-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:35901
+- Network:       http://127.0.0.1:35901
+
+[web] [32m[1m✓[22m[39m Ready in 127ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 37ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job dd6247f0-96f0-43b6-87ea-ab40f58495d9 : failed (solution originale invalide : SETUP_CONFLICT)
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[web] arrêt code=143 signal=null
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:36885
+- Network:       http://127.0.0.1:36885
+[32m[1m✓[22m[39m Ready in 120ms
+
+[worker] worker « worker-e2e-70af0b4c7ac7-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 34ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job af153709-762d-483f-9b88-2732be2c0151 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job ed8da77b-71b9-4e30-a3d4-97f6ba360af8 : failed (échec de la vérification indépendante :
+ - segment hors fenêtre pour 90f361f9-c2dd-4404-beca-7a0e56f0ba35
+)
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[web] arrêt code=143 signal=null
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[worker] worker « worker-e2e-34512ddecf15-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:40189
+- Network:       http://127.0.0.1:40189
+
+[web] [32m[1m✓[22m[39m Ready in 157ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 34ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job b481b7e1-55e0-482b-bb80-4e39146d4448 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 9e4f74b5-d9ae-4232-9e7d-c2fa8bb899ab : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[web] arrêt code=143 signal=null
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[worker] worker « worker-e2e-01006bb07c4c-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:46493
+- Network:       http://127.0.0.1:46493
+
+[web] [32m[1m✓[22m[39m Ready in 117ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 32ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 8704b459-a011-4863-bd6a-b6acd7a618f1 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 7ea23b9f-33b9-4d20-b0d5-04ef96458e0a : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[web] arrêt code=143 signal=null
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[worker] worker « worker-e2e-ba0e5e61b5b2-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:34077
+- Network:       http://127.0.0.1:34077
+
+[web] [32m[1m✓[22m[39m Ready in 140ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 43ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 0f2fbee4-2f4f-487d-b534-0eea128ef7e6 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job c3c11533-fc6b-49d5-84c5-7f6ab64644ad : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job cce6ddfc-8a53-45c4-8a74-2244219ba7b6 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[web] arrêt code=null signal=SIGKILL
+[worker] worker « worker-e2e-ba0e5e61b5b2-1 » démarré (intervalle 1000 ms)
+sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:34077
+
+[web] - Network:       http://127.0.0.1:34077
+
+[web] [32m[1m✓[22m[39m Ready in 135ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 42ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[web] arrêt code=143 signal=null
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:36795
+- Network:       http://127.0.0.1:36795
+[32m[1m✓[22m[39m Ready in 131ms
+
+[worker] worker « worker-e2e-7edd911f1125-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 41ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job dcc1355d-e47f-4a73-bc23-6f924eb7460a : processus CP-SAT démarré (pid 25238)
+
+[worker] job dcc1355d-e47f-4a73-bc23-6f924eb7460a : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job a4db87a8-fde6-4fee-b529-f40f31aa1a72 : processus CP-SAT démarré (pid 25258)
+
+[worker] job a4db87a8-fde6-4fee-b529-f40f31aa1a72 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 53c3e025-466f-48e6-9ca8-269474575717 : processus CP-SAT démarré (pid 25279)
+
+[worker] job 53c3e025-466f-48e6-9ca8-269474575717 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[web] arrêt code=143 signal=null
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[worker] worker « worker-e2e-96d13aef2e31-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:43407
+- Network:       http://127.0.0.1:43407
+
+[web] [32m[1m✓[22m[39m Ready in 137ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 48ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 3448fada-fc53-4a73-b9ae-dce9d543625c : processus CP-SAT démarré (pid 25809)
+
+[worker] job 3448fada-fc53-4a73-b9ae-dce9d543625c : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 3012a338-b248-4025-9fb3-2e6d2f292ab3 : processus CP-SAT démarré (pid 25826)
+
+[worker] job 3012a338-b248-4025-9fb3-2e6d2f292ab3 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 5ec710bf-b4e4-43bf-b949-804a6d417040 : processus CP-SAT démarré (pid 25846)
+
+[worker] job 5ec710bf-b4e4-43bf-b949-804a6d417040 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[web] arrêt code=null signal=SIGKILL
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:43407
+
+[web] - Network:       http://127.0.0.1:43407
+
+[web] [32m[1m✓[22m[39m Ready in 133ms
+
+[worker] worker « worker-e2e-96d13aef2e31-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 40ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 390f88d2-c4a2-434c-8ceb-b39242cfdd66 : processus CP-SAT démarré (pid 25941)
+
+[worker] job 390f88d2-c4a2-434c-8ceb-b39242cfdd66 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[worker] worker « worker-e2e-96d13aef2e31-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 4ba12963-e4ca-4a42-9243-e6441a389395 : processus CP-SAT démarré (pid 25960)
+
+[worker] arrêt code=null signal=SIGKILL
+[worker] worker « worker-e2e-96d13aef2e31-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 4ba12963-e4ca-4a42-9243-e6441a389395 : processus CP-SAT démarré (pid 25972)
+
+[worker] job 4ba12963-e4ca-4a42-9243-e6441a389395 : failed (solution originale invalide : INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, INDICATOR_MISMATCH, LOCK_CONFLICT, LOCK_CONFLICT, LOCK_CONFLICT, LOCK_CONFLICT, LOCK_CONFLICT, LOCK_CONFLICT, LOCK_CONFLICT, LOCK_CONFLICT, LOCK_CONFLICT, LOCK_CONFLICT, LOCK_CONFLICT, LOCK_CONFLICT, LOCK_CONFLICT, LOCK_CONFLICT, LOCK_CONFLICT, LOCK_CONFLICT, OBJECTIVE_MISMATCH, SOLVER_STATUS_UNKNOWN)
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[web] arrêt code=143 signal=null
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[worker] worker « worker-e2e-5da60a87cce6-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:35877
+- Network:       http://127.0.0.1:35877
+
+[web] [32m[1m✓[22m[39m Ready in 139ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 53ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 9013637d-f724-4f7d-b021-10a92828dfb4 : processus CP-SAT démarré (pid 26988)
+
+[worker] job 9013637d-f724-4f7d-b021-10a92828dfb4 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job c7fc3b0f-6a3e-4460-806d-4d47a6378fe3 : processus CP-SAT démarré (pid 27007)
+
+[worker] job c7fc3b0f-6a3e-4460-806d-4d47a6378fe3 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 9e1ee359-fbbf-42fd-80fa-31fd21f8d4a7 : processus CP-SAT démarré (pid 27027)
+
+[worker] job 9e1ee359-fbbf-42fd-80fa-31fd21f8d4a7 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[web] arrêt code=null signal=SIGKILL
+[worker] worker « worker-e2e-5da60a87cce6-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:35877
+- Network:       http://127.0.0.1:35877
+
+[web] [32m[1m✓[22m[39m Ready in 125ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 37ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 0bc8cd7c-4509-45d9-a694-e8182dc56761 : processus CP-SAT démarré (pid 27130)
+
+[worker] job 0bc8cd7c-4509-45d9-a694-e8182dc56761 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[worker] worker « worker-e2e-5da60a87cce6-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 6b06567c-8419-40ad-9d69-df02528f95b5 : processus CP-SAT démarré (pid 27150)
+
+[worker] arrêt code=null signal=SIGKILL
+[worker] worker « worker-e2e-5da60a87cce6-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 6b06567c-8419-40ad-9d69-df02528f95b5 : processus CP-SAT démarré (pid 27162)
+
+[worker] job 6b06567c-8419-40ad-9d69-df02528f95b5 : failed (solution originale invalide : OBJECTIVE_MISMATCH)
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[web] arrêt code=143 signal=null
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[worker] worker « worker-e2e-1b8c59fd4d37-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+- Local:         http://127.0.0.1:44823
+- Network:       http://127.0.0.1:44823
+
+[web] [32m[1m✓[22m[39m Ready in 128ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 34ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job f520b536-8bc2-498e-b1c1-5bd80f4e8158 : processus CP-SAT démarré (pid 27802)
+
+[worker] job f520b536-8bc2-498e-b1c1-5bd80f4e8158 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 11d93a07-4682-443d-84a4-5dd493f07d69 : processus CP-SAT démarré (pid 27818)
+
+[worker] job 11d93a07-4682-443d-84a4-5dd493f07d69 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 418fde39-2f6e-4510-8d01-53743ff3d528 : processus CP-SAT démarré (pid 27839)
+
+[worker] job 418fde39-2f6e-4510-8d01-53743ff3d528 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[web] arrêt code=null signal=SIGKILL
+[worker] worker « worker-e2e-1b8c59fd4d37-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:44823
+- Network:       http://127.0.0.1:44823
+
+[web] [32m[1m✓[22m[39m Ready in 136ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 38ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 4fcfa61b-5241-410f-be0a-805c34d03738 : processus CP-SAT démarré (pid 27935)
+
+[worker] job 4fcfa61b-5241-410f-be0a-805c34d03738 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[worker] worker « worker-e2e-1b8c59fd4d37-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[worker] job b8be2652-0e52-445d-aea7-c9dc1cec3aed : processus CP-SAT démarré (pid 27955)
+
+[worker] arrêt code=null signal=SIGKILL
+[worker] worker « worker-e2e-1b8c59fd4d37-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[worker] job b8be2652-0e52-445d-aea7-c9dc1cec3aed : processus CP-SAT démarré (pid 27966)
+
+[worker] job b8be2652-0e52-445d-aea7-c9dc1cec3aed : failed (solution originale invalide : OBJECTIVE_MISMATCH)
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[web] arrêt code=143 signal=null
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[worker] worker « worker-e2e-4d35c53287e5-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:33019
+
+[web] - Network:       http://127.0.0.1:33019
+
+[web] [32m[1m✓[22m[39m Ready in 118ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 33ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 372c6a57-538c-41f3-b164-f93f376991da : processus CP-SAT démarré (pid 28849)
+
+[worker] job 372c6a57-538c-41f3-b164-f93f376991da : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[web] arrêt code=143 signal=null
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[worker] worker « worker-e2e-dffc6984fec3-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:45613
+
+[web] - Network:       http://127.0.0.1:45613
+
+[web] [32m[1m✓[22m[39m Ready in 118ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 31ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 859c1ed8-6f33-40ed-bed7-5a120b497d36 : processus CP-SAT démarré (pid 29565)
+
+[worker] job 859c1ed8-6f33-40ed-bed7-5a120b497d36 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 6d6be8e9-b243-43d5-ae48-a25092481f69 : processus CP-SAT démarré (pid 29581)
+
+[worker] job 6d6be8e9-b243-43d5-ae48-a25092481f69 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 920ad2c6-fe21-4ae4-b987-26854e340b84 : processus CP-SAT démarré (pid 29601)
+
+[worker] job 920ad2c6-fe21-4ae4-b987-26854e340b84 : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[web] arrêt code=null signal=SIGKILL
+[worker] worker « worker-e2e-dffc6984fec3-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[web] [1m[38;2;173;127;168m▲ Next.js 16.5.3[39m[22m
+
+[web] - Local:         http://127.0.0.1:45613
+
+[web] - Network:       http://127.0.0.1:45613
+
+[web] [32m[1m✓[22m[39m Ready in 130ms
+
+[web] [32m[1m✓[22m[39m Running next.config.ts took 35ms
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 2bf0c416-3c82-49aa-aa80-422a2a6751bc : processus CP-SAT démarré (pid 29736)
+
+[worker] job 2bf0c416-3c82-49aa-aa80-422a2a6751bc : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] sonde ok, battement enregistré
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null
+[worker] worker « worker-e2e-dffc6984fec3-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 4cf3503f-df75-4b7b-9197-fed9387f46ad : processus CP-SAT démarré (pid 29755)
+
+[worker] arrêt code=null signal=SIGKILL
+[worker] worker « worker-e2e-dffc6984fec3-1 » démarré (intervalle 1000 ms)
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 4cf3503f-df75-4b7b-9197-fed9387f46ad : processus CP-SAT démarré (pid 29767)
+
+[worker] job 4cf3503f-df75-4b7b-9197-fed9387f46ad : succeeded
+
+[worker] sonde ok, battement enregistré
+
+[worker] job 7bcffdf7-eeff-4410-93cf-608ee0f63ebd : processus CP-SAT démarré (pid 29799)
+
+[worker] job 7bcffdf7-eeff-4410-93cf-608ee0f63ebd : succeeded
+
+[worker] signal SIGTERM reçu, arrêt du worker
+
+[web] arrêt code=143 signal=null
+[worker] worker arrêté proprement
+
+[worker] arrêt code=0 signal=null

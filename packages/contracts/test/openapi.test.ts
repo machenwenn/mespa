@@ -121,10 +121,10 @@ describe('document OpenAPI', () => {
     expect(preview.properties).not.toHaveProperty('segmentsProposes')
   })
 
-  it('documente les 19 commandes strictes et les durées explicitement requises', () => {
+  it('documente les 20 commandes strictes et les durées explicitement requises', () => {
     const doc = buildOpenApi()
     const admin = doc.components.schemas.AdminCommand as { oneOf: unknown[] }
-    expect(admin.oneOf).toHaveLength(19)
+    expect(admin.oneOf).toHaveLength(20)
     const step = doc.components.schemas.RoutingStepInput as {
       required: string[]
       properties: Record<string, { default?: unknown }>

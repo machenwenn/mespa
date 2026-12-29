@@ -274,11 +274,13 @@ avecBase('JOB-01 · bail persistant, reprise et fencing', () => {
     const resultat = await enTransaction(pool, client => lireResultatSimulation(client, bail2!.job.simulationId))
     expect(resultat).toBeDefined()
     expect(resultat!.solverStatus).toBe('OPTIMAL')
+    expect(resultat!.workerId).toBe('worker-2')
 
     // Le job est SUCCEEDED, plus aucun bail actif.
     const jobFinal = await enTransaction(pool, client => lireJob(client, job.id))
     expect(jobFinal!.state).toBe('SUCCEEDED')
     expect(jobFinal!.leaseWorkerId).toBeNull()
+    expect(jobFinal!.lastWorkerId).toBe('worker-2')
 
     // Une deuxième écriture (même le titulaire) est refusée : le job n'est plus RUNNING.
     const double = await enTransaction(pool, client =>

@@ -115,6 +115,7 @@ export interface ReservationContext {
   fixed: true
   setupKey?: string
   setupSeconds: number
+  baseSetupSeconds: number
   workforceNeeds: SimulationInput['operations'][number]['workforceNeeds']
   eligibleSlotIds: string[]
   interruptible: boolean
@@ -416,6 +417,7 @@ export function buildOriginalContext(input: SimulationInput): OriginalContext {
         fixed: true,
         setupKey: operation.source.setupKey,
         setupSeconds: segment.phases?.setup ?? operation.source.phaseDurations.setup,
+        baseSetupSeconds: operation.source.phaseDurations.setup,
         workforceNeeds: operation.source.workforceNeeds,
         eligibleSlotIds: operation.source.eligibleSlotIds,
         interruptible: operation.source.interruptible,
@@ -438,7 +440,8 @@ export function buildOriginalContext(input: SimulationInput): OriginalContext {
       phases: commitment.phases,
       fixed: true,
       setupKey: commitment.setupKey,
-      setupSeconds: commitment.setupSeconds ?? 0,
+      setupSeconds: commitment.phases?.setup ?? commitment.setupSeconds ?? 0,
+      baseSetupSeconds: commitment.setupSeconds ?? commitment.phases?.setup ?? 0,
       workforceNeeds: commitment.workforceNeeds ?? [],
       eligibleSlotIds: commitment.eligibleSlotIds ?? [commitment.slotId!],
       interruptible: commitment.interruptible ?? true,

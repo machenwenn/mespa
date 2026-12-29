@@ -70,7 +70,8 @@ def _setup_duration(problem: IndustrialProblem, operation: IndustrialOperation, 
 
 
 def _reservation_setup(problem: IndustrialProblem, reservation: FixedSegment, previous_key: str | None) -> int | None:
-    return _setup_for_key(problem, reservation.setup_key, reservation.setup_seconds, previous_key)
+    base_setup = reservation.base_setup_seconds if reservation.base_setup_seconds is not None else reservation.setup_seconds
+    return _setup_for_key(problem, reservation.setup_key, base_setup, previous_key)
 
 
 def _max_setup(problem: IndustrialProblem, operation: IndustrialOperation) -> int:
@@ -628,14 +629,12 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
         incomplete[order_id] = variable
         order_end = model.NewIntVar(0, problem.horizon, f"order_end_{order_id}")
         order_ends[order_id] = order_end
-        for operation in operations:
-            model.Add(variable >= 1 - placed[operation.id])
-            model.Add(order_end >= effective_ends[operation.id]).OnlyEnforceIf(placed[operation.id])
-            model.Add(order_end == problem.horizon).OnlyEnforceIf(placed[operation.id].Not())
+        model.AddMaxEquality(variable, [1 - placed[operation.id] for operation in operations])
+        model.AddMaxEquality(order_end, [effective_ends[operation.id] for operation in operations] + [problem.horizon * (1 - placed[operation.id]) for operation in operations])
         due = order_info[order_id]["due"]
         if due is not None:
             late = model.NewIntVar(0, max(0, problem.horizon - due), f"late_{order_id}")
-            model.Add(late >= order_end - due)
+            model.AddMaxEquality(late, [order_end - due, 0])
             order_lates[order_id] = late
 
     limited_model = {}
@@ -710,8 +709,22 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
 
     setup_total = sum(setup_vars[operation.id] for operation in problem.operations)
     makespan = model.NewIntVar(0, problem.horizon, "makespan")
-    for operation in problem.operations:
-        model.Add(makespan >= effective_ends[operation.id])
+    model.AddMaxEquality(makespan, [effective_ends[operation.id] for operation in problem.operations])
+    for order_id, operations in order_operations.items():
+        complete_reference = all(operation.reference_segments for operation in operations)
+        reference_end = max(
+            (segment.end for operation in operations for segment in operation.reference_segments),
+            default=0,
+        ) if complete_reference else problem.horizon
+        model.AddHint(incomplete[order_id], int(not complete_reference))
+        model.AddHint(order_ends[order_id], reference_end)
+        due = order_info[order_id]["due"]
+        if order_id in order_lates and due is not None:
+            model.AddHint(order_lates[order_id], max(0, reference_end - due))
+    model.AddHint(makespan, max(
+        (segment.end for operation in problem.operations for segment in operation.reference_segments),
+        default=0,
+    ))
 
     passes = []
     for level_index, level in enumerate(_objective_passes(problem), start=1):
@@ -749,6 +762,21 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
             passes.append({"name": name, "weight": weight, "level": level_index, "expression": weight * setup_total, "referenceKey": name})
         elif name == "makespan":
             passes.append({"name": name, "weight": weight, "level": level_index, "expression": weight * makespan, "referenceKey": name})
+
+    for operation in problem.operations:
+        references = operation.reference_segments
+        if not references or _is_fixed(operation):
+            continue
+        reference_start = min(segment.start for segment in references)
+        reference_end = max(segment.end for segment in references)
+        reference_slot = sorted(segment.slot_id for segment in references)[0]
+        reference_setup = sum(segment.phases.setup if segment.phases else 0 for segment in references)
+        model.AddHint(placed[operation.id], 1)
+        model.AddHint(starts[operation.id], reference_start)
+        model.AddHint(ends[operation.id], reference_end)
+        model.AddHint(setup_vars[operation.id], reference_setup)
+        for slot_id, presence in presences[operation.id].items():
+            model.AddHint(presence, int(slot_id == reference_slot))
 
     deadline = started_wall + time_limit_sec
     deterministic_budget = problem.parameters.get("deterministicTimeBudget")
@@ -812,6 +840,10 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
             level_reached = pass_index + 1
         if status == cp_model.OPTIMAL:
             model.Add(objective_pass["expression"] == value)
+            model.clear_hints()
+            for variable_index in range(len(model.Proto().variables)):
+                variable = model.get_int_var_from_proto_index(variable_index)
+                model.add_hint(variable, solver.Value(variable))
             continue
         break
 

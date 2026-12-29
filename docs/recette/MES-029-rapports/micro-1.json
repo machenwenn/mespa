@@ -1,0 +1,151 @@
+{
+  "mission": "MES-029",
+  "case": "E2E-02",
+  "profile": "MICRO",
+  "seed": 42,
+  "origin": "2027-01-11T00:00:00.000Z",
+  "timezone": "Europe/Paris",
+  "commit": "577a7dabe5e85386cbbc38d04698d8ca48867854",
+  "status": "passed",
+  "skipped": 0,
+  "checks": {
+    "adminWithoutApply": {
+      "status": 200,
+      "permissions": [
+        "admin.audit.read",
+        "admin.calendar.read",
+        "admin.calendar.write",
+        "admin.organization.read",
+        "admin.organization.write",
+        "admin.routing.read",
+        "admin.routing.write",
+        "admin.users",
+        "admin.workforce.read",
+        "admin.workforce.write",
+        "aps.profile.publish",
+        "aps.profile.read",
+        "aps.read",
+        "aps.simulate",
+        "planning.history",
+        "planning.read",
+        "work-order.create",
+        "work-order.progress",
+        "work-order.read",
+        "work-order.release"
+      ]
+    },
+    "gam02": {
+      "operations": 4,
+      "totalSeconds": 39600,
+      "stored": {
+        "operations": 4,
+        "seconds": 39600,
+        "slots": 8
+      }
+    },
+    "microInitialAssignments": {
+      "version": 7,
+      "unplacedOperationId": "410e4148-4df5-480f-82bf-a8df3762e568"
+    },
+    "initialGantt": {
+      "version": 7,
+      "unplaced": 1,
+      "maintenances": 1,
+      "capacities": [
+        8,
+        5,
+        2
+      ]
+    },
+    "microPlanCompleted": {
+      "version": 8,
+      "segments": 8,
+      "unplaced": 0
+    },
+    "realSimulation": {
+      "simulationId": "0c6a8cf3-0cfc-4008-863e-ca32e28c0137",
+      "jobId": "79f4a812-4f2f-4144-a404-b9babffa3711",
+      "inputId": "eb4e7820-342d-4e4a-aebc-2788a6b2d06f",
+      "correlationId": "a582568a-65b8-4fe8-bd2a-a1c9ad83b8aa",
+      "workerId": "worker-e2e-505b36b9932c-1",
+      "workerProcessId": 35987,
+      "webProcessId": 35980,
+      "verification": "ACCEPTED"
+    },
+    "adminApplyRefused": {
+      "previewStatus": 200,
+      "applyStatus": 403,
+      "unchanged": true
+    },
+    "breakdownVariant": {
+      "simulationId": "c7b4e261-ed65-46fb-abe5-4e8ef7300601",
+      "parentSimulationId": "0c6a8cf3-0cfc-4008-863e-ca32e28c0137",
+      "comparable": true,
+      "activeVersion": 8,
+      "resourceId": "1b397988-8338-492a-ad18-a4593dced161",
+      "startAt": "2027-01-14T08:00:00.000Z",
+      "endAt": "2027-01-14T10:00:00.000Z"
+    },
+    "moveAndSse": {
+      "operationId": "6e1c182e-6efb-4584-b424-8c1ad17c34e1",
+      "from": "2027-01-14T19:00:00.000Z",
+      "to": "2027-01-14T23:00:00.000Z",
+      "version": 9,
+      "lockAdded": true
+    },
+    "staleScenarioConflict": {
+      "status": 409,
+      "versionUnchanged": 9
+    },
+    "incompatibleSelection": {
+      "status": 409,
+      "unchanged": true
+    },
+    "applyReplayAndReconnect": {
+      "simulationId": "2c98314f-ad86-4a2a-9684-75e40ae081e1",
+      "appliedVersion": 10,
+      "appliedOrderId": "382b3756-952a-4c50-987e-a429d2478b49",
+      "excludedOrderId": "891e4c52-2e28-4fe6-86fb-a295dab26d00",
+      "excludedUnchanged": true,
+      "replayed": true,
+      "versions": 10,
+      "reconnectWithoutManualReload": true
+    },
+    "processRestart": {
+      "before": 10,
+      "after": 10,
+      "versionsPreserved": 10,
+      "locksPreserved": 1,
+      "resultsPreserved": 3,
+      "oldWorkerProcessId": 35987,
+      "oldWebProcessId": 35980,
+      "newWorkerProcessId": 36316,
+      "newWebProcessId": 36315,
+      "heartbeatsBefore": 39,
+      "heartbeatsAfter": 40
+    },
+    "restore": {
+      "targetVersion": 9,
+      "createdVersion": 11,
+      "historyPreserved": true
+    },
+    "readerAndSecondSection": {
+      "readerWriteStatus": 403,
+      "readerCrossSectionStatus": 403,
+      "schedulerCrossSectionStatus": 403,
+      "secondSimulationId": "07d5778e-2fc7-425e-ac50-6a1743859d77",
+      "secondSection": "fad39124-c8c8-4983-b900-ff010f312b18",
+      "outsideOperations": 0,
+      "sectionAUnchanged": true
+    }
+  },
+  "browsers": {
+    "chromium": "161.0.8219.4",
+    "firefox": "162.0.1"
+  },
+  "environment": {
+    "node": "v22.24.0",
+    "python": "/tmp/mespa-mes029-venv/bin/python",
+    "postgresql": "17.12 (Debian 17.12-0+deb13u1)"
+  }
+}

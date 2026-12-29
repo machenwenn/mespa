@@ -189,6 +189,47 @@ jobs:
           DATABASE_URL: postgres://mespa:mespa@localhost:5432/mespa
           MESPA_PYTHON: python3
 
+  e2e-02:
+    name: E2E-02 MICRO et ATELIER sur deux navigateurs et CP-SAT réels
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env:
+          POSTGRES_USER: mespa
+          POSTGRES_PASSWORD: mespa
+          POSTGRES_DB: mespa
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U mespa -d mespa" --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      MESPA_E2E_ADMIN_DATABASE_URL: postgres://mespa:mespa@localhost:5432/postgres
+      MESPA_PYTHON: python3
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: python3 -m pip install --user -r solver/prototype/requirements.txt
+      - run: pnpm --filter @mespa/web exec playwright install --with-deps chromium firefox
+      - run: pnpm test:e2e
+      - run: pnpm test:e2e:atelier
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mes-029-e2e-02
+          path: |
+            docs/recette/MES-029-rapports/
+            apps/web/test-results/
+          if-no-files-found: warn
+          retention-days: 14
+
   compose:
     name: validation du Compose infra
     runs-on: ubuntu-latest

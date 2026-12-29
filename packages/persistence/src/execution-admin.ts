@@ -11,6 +11,7 @@ import {
   creerSectionAdmin,
   creerSiteAdmin,
   modifierRessourceAdmin,
+  partagerEffectifAdmin,
 } from './administration.js'
 import {
   creerOFAdmin,
@@ -43,6 +44,7 @@ export async function executerAdministration(
     case 'calendar.assign': return affecterCalendrierAdmin(pool, base, command)
     case 'calendar.exception': return ajouterExceptionCalendrierAdmin(pool, base, command)
     case 'workforce.create': return creerEffectifAdmin(pool, base, command)
+    case 'workforce.share': return partagerEffectifAdmin(pool, base, command)
     case 'routing.draft': return enregistrerBrouillonGammeAdmin(pool, base, command)
     case 'routing.publish': return publierGammeAdmin(pool, base, command)
     case 'work-order.create': return creerOFAdmin(pool, base, command)

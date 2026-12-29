@@ -243,7 +243,8 @@ def validate_industrial(problem: IndustrialProblem, solution: IndustrialSolution
                 expected = _expected_setup(problem, operation.setup_key, operation.phases.setup, previous_key)
                 observed = states[operation.id].setup_seconds
             else:
-                expected = _expected_setup(problem, reservation.setup_key, reservation.setup_seconds, previous_key)
+                base_setup = reservation.base_setup_seconds if reservation.base_setup_seconds is not None else reservation.setup_seconds
+                expected = _expected_setup(problem, reservation.setup_key, base_setup, previous_key)
                 observed = reservation.setup_seconds
             if expected is None or observed != expected:
                 errors.append(f"réglage de voisin incorrect pour {current[3]} sur {slot_id}: {observed} != {expected}")

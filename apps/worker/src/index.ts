@@ -42,8 +42,9 @@ export async function main(): Promise<void> {
     try {
       const resultat = await traiterProchainJob(pool, config.workerId, {
         pythonPath: process.env.MESPA_PYTHON,
-        budgetSeconds: 30,
-        leaseSeconds: 30,
+        budgetSeconds: config.budgetSeconds,
+        leaseSeconds: config.leaseSeconds,
+        onSolverStart: (jobId, pid) => console.log(`job ${jobId} : processus CP-SAT démarré (pid ${pid})`),
       })
       if (resultat.issue !== 'aucun_job') {
         console.log(`job ${resultat.jobId} : ${resultat.issue}${resultat.detail ? ` (${resultat.detail})` : ''}`)

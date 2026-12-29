@@ -1,0 +1,52 @@
+{
+  "mission": "MES-029",
+  "case": "E2E-02",
+  "profile": "MICRO",
+  "seed": 42,
+  "origin": "2027-01-11T00:00:00.000Z",
+  "timezone": "Europe/Paris",
+  "commit": "577a7dabe5e85386cbbc38d04698d8ca48867854",
+  "environment": {
+    "node": "v22.24.0",
+    "python": "/tmp/mespa-mes029-venv/bin/python",
+    "ortools": "9.15.6755"
+  },
+  "runs": [
+    {
+      "iteration": 1,
+      "runId": "505b36b9932c-1",
+      "databaseName": "mespa_e2e_micro_505b36b9932c-1",
+      "port": "45169",
+      "startedAt": "2026-12-29T11:19:18.336Z",
+      "finishedAt": "2026-12-29T11:20:17.537Z",
+      "status": "passed",
+      "junit": "docs/recette/MES-029-rapports/micro-1.xml",
+      "measures": "docs/recette/MES-029-rapports/micro-1.json",
+      "log": "docs/recette/MES-029-rapports/micro-1.log"
+    },
+    {
+      "iteration": 2,
+      "runId": "550355efe062-2",
+      "databaseName": "mespa_e2e_micro_550355efe062-2",
+      "port": "46277",
+      "startedAt": "2026-12-29T11:20:21.112Z",
+      "finishedAt": "2026-12-29T11:21:21.286Z",
+      "status": "passed",
+      "junit": "docs/recette/MES-029-rapports/micro-2.xml",
+      "measures": "docs/recette/MES-029-rapports/micro-2.json",
+      "log": "docs/recette/MES-029-rapports/micro-2.log"
+    },
+    {
+      "iteration": 3,
+      "runId": "f21f2fc356f9-3",
+      "databaseName": "mespa_e2e_micro_f21f2fc356f9-3",
+      "port": "40213",
+      "startedAt": "2026-12-29T11:21:21.439Z",
+      "finishedAt": "2026-12-29T11:22:21.781Z",
+      "status": "passed",
+      "junit": "docs/recette/MES-029-rapports/micro-3.xml",
+      "measures": "docs/recette/MES-029-rapports/micro-3.json",
+      "log": "docs/recette/MES-029-rapports/micro-3.log"
+    }
+  ]
+}

@@ -231,6 +231,7 @@ export interface JobRow {
   maxAttempts: number
   leaseToken: number | null
   leaseWorkerId: string | null
+  lastWorkerId: string | null
   leaseExpiresAt: Date | null
   lastError: string | null
   createdAt: Date
@@ -247,6 +248,7 @@ function mapJob(row: {
   max_attempts: number
   lease_token: string | null
   lease_worker_id: string | null
+  last_worker_id: string | null
   lease_expires_at: Date | null
   last_error: string | null
   created_at: Date
@@ -262,6 +264,7 @@ function mapJob(row: {
     maxAttempts: row.max_attempts,
     leaseToken: row.lease_token === null ? null : Number(row.lease_token),
     leaseWorkerId: row.lease_worker_id,
+    lastWorkerId: row.last_worker_id,
     leaseExpiresAt: row.lease_expires_at,
     lastError: row.last_error,
     createdAt: row.created_at,
@@ -271,7 +274,7 @@ function mapJob(row: {
 }
 
 const COLONNES_JOB =
-  'id, simulation_id, kind, state, attempt, max_attempts, lease_token, lease_worker_id, lease_expires_at, last_error, created_at, updated_at, finished_at'
+  'id, simulation_id, kind, state, attempt, max_attempts, lease_token, lease_worker_id, last_worker_id, lease_expires_at, last_error, created_at, updated_at, finished_at'
 
 /** Crée un job QUEUED pour une simulation. */
 export async function creerJob(client: PoolClient, simulationId: string, kind = 'simulate'): Promise<JobRow> {
@@ -319,6 +322,7 @@ export async function acquerirBailJob(
        attempt = job.attempt + 1,
        lease_token = COALESCE(job.lease_token, 0) + 1,
        lease_worker_id = $1,
+       last_worker_id = $1,
        lease_expires_at = now() + ($2 || ' seconds')::interval,
        updated_at = now()
      WHERE id IN (SELECT id FROM candidat)
@@ -380,9 +384,9 @@ export async function persisterResultatJob(
   if (courant.lease_worker_id !== workerId || Number(courant.lease_token) !== leaseToken) return 'stale'
 
   await client.query(
-    `INSERT INTO simulation_result (job_id, simulation_id, solver_status, payload)
-     VALUES ($1, $2, $3, $4) ON CONFLICT (job_id) DO NOTHING`,
-    [jobId, courant.simulation_id, resultat.solverStatus, JSON.stringify(resultat.payload)],
+    `INSERT INTO simulation_result (job_id, simulation_id, solver_status, payload, worker_id)
+     VALUES ($1, $2, $3, $4, $5) ON CONFLICT (job_id) DO NOTHING`,
+    [jobId, courant.simulation_id, resultat.solverStatus, JSON.stringify(resultat.payload), workerId],
   )
   await client.query(
     `UPDATE job SET state = 'SUCCEEDED', finished_at = now(), updated_at = now(),
@@ -424,9 +428,9 @@ export async function persisterVerificationRefuseeJob(
     ? { ...resultat.payload as Record<string, unknown>, verification: resultat.verification }
     : { resultatBrut: resultat.payload, verification: resultat.verification }
   await client.query(
-    `INSERT INTO simulation_result (job_id, simulation_id, solver_status, payload)
-     VALUES ($1, $2, $3, $4) ON CONFLICT (job_id) DO NOTHING`,
-    [jobId, courant.simulation_id, resultat.solverStatus, JSON.stringify(payload)],
+    `INSERT INTO simulation_result (job_id, simulation_id, solver_status, payload, worker_id)
+     VALUES ($1, $2, $3, $4, $5) ON CONFLICT (job_id) DO NOTHING`,
+    [jobId, courant.simulation_id, resultat.solverStatus, JSON.stringify(payload), workerId],
   )
   await client.query(
     `UPDATE job SET state = 'FAILED', last_error = $4, finished_at = now(), updated_at = now(),
@@ -506,6 +510,7 @@ export interface SimulationResultRow {
   jobId: string
   simulationId: string
   solverStatus: string
+  workerId: string | null
   payload: unknown
   createdAt: Date
 }
@@ -519,10 +524,11 @@ export async function lireResultatSimulation(
     job_id: string
     simulation_id: string
     solver_status: string
+    worker_id: string | null
     payload: unknown
     created_at: Date
   }>(
-    `SELECT id, job_id, simulation_id, solver_status, payload, created_at
+    `SELECT id, job_id, simulation_id, solver_status, worker_id, payload, created_at
      FROM simulation_result WHERE simulation_id = $1 ORDER BY created_at DESC LIMIT 1`,
     [simulationId],
   )
@@ -533,6 +539,7 @@ export async function lireResultatSimulation(
     jobId: row.job_id,
     simulationId: row.simulation_id,
     solverStatus: row.solver_status,
+    workerId: row.worker_id,
     payload: row.payload,
     createdAt: row.created_at,
   }
