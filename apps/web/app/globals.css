@@ -308,6 +308,376 @@ th {
   margin-block: 1rem;
 }
 
+.planning-main {
+  max-width: none;
+  margin: 1rem;
+  padding: 0 0 3rem;
+}
+
+.planning-gantt {
+  min-width: 0;
+}
+
+.gantt-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.gantt-context h1 {
+  margin-bottom: 0.25rem;
+}
+
+.gantt-context p {
+  margin-top: 0;
+}
+
+.sync-state {
+  padding: 0.55rem 0.75rem;
+  border: 2px solid #65747f;
+  border-radius: 0.25rem;
+  background: #fff;
+}
+
+.sync-state.connecté {
+  border-color: #216e39;
+}
+
+.sync-state.hors-ligne,
+.sync-state.périmé {
+  border-color: #a31515;
+}
+
+.gantt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.65rem;
+  margin-block: 1rem;
+  padding: 0.75rem;
+  border: 1px solid #c7d0d8;
+  background: #fff;
+}
+
+.gantt-toolbar label {
+  min-width: 10rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.gantt-toolbar label:nth-child(1),
+.gantt-toolbar label:nth-child(2) {
+  flex: 1 1 19rem;
+}
+
+.gantt-toolbar form {
+  display: flex;
+  flex: 1 1 24rem;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.gantt-toolbar button {
+  margin-top: 0;
+}
+
+.gantt-view {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  min-width: 0;
+  margin-block: 1rem;
+  border: 1px solid #65747f;
+  background: #fff;
+}
+
+.gantt-resource-column {
+  position: relative;
+  z-index: 6;
+  min-width: 0;
+  overflow: hidden;
+  border-right: 2px solid #65747f;
+  background: #edf1f4;
+}
+
+.gantt-resource-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0.5rem;
+  border-bottom: 1px solid #65747f;
+  font-weight: 700;
+  background: #dfe6eb;
+}
+
+.gantt-resource-viewport {
+  position: absolute;
+  inset: 40px 0 0;
+  overflow: hidden;
+}
+
+.gantt-resource-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid #c7d0d8;
+  font-size: 0.8rem;
+}
+
+.gantt-resource-label span,
+.gantt-resource-label small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gantt-scroll {
+  position: relative;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+}
+
+.gantt-canvas {
+  position: relative;
+  min-height: 100%;
+}
+
+.gantt-axis {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: block;
+  border-bottom: 1px solid #65747f;
+  background: #edf1f4;
+}
+
+.gantt-tick {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding-left: 0.35rem;
+  border-left: 1px solid #8b98a2;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.gantt-links {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.gantt-links line {
+  stroke: #4b5c68;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.gantt-row {
+  position: absolute;
+  left: 0;
+  display: block;
+  overflow: hidden;
+  border-bottom: 1px solid #c7d0d8;
+  background: #fff;
+}
+
+.gantt-zone,
+.gantt-exception {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  display: block;
+  overflow: hidden;
+  padding: 0.15rem;
+  font-size: 0.65rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.zone-frozen {
+  color: #5b2c35;
+  background: rgb(165 80 95 / 24%);
+}
+
+.zone-limited {
+  color: #6b4b12;
+  background: rgb(196 144 45 / 22%);
+}
+
+.zone-free {
+  color: #174d29;
+  background: rgb(63 145 86 / 13%);
+}
+
+.gantt-exception.closure {
+  color: #fff;
+  background: rgb(70 70 70 / 65%);
+}
+
+.gantt-exception.maintenance {
+  color: #4a2700;
+  background: repeating-linear-gradient(135deg, rgb(230 145 56 / 70%) 0 6px, rgb(255 220 170 / 70%) 6px 12px);
+}
+
+.gantt-segment {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 2px;
+  min-height: 0;
+  margin: 0;
+  padding: 0.15rem 0.3rem;
+  overflow: hidden;
+  border: 1px solid #0d456b;
+  border-radius: 0.2rem;
+  color: #fff;
+  background: #277aaf;
+  font-size: 0.7rem;
+  line-height: 1.15;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+}
+
+.gantt-segment:active {
+  cursor: grabbing;
+}
+
+.gantt-segment small {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.6rem;
+  text-overflow: ellipsis;
+}
+
+.gantt-segment.selected {
+  outline: 3px solid #b34b00;
+  outline-offset: 1px;
+}
+
+.gantt-segment.locked {
+  border-style: double;
+  border-width: 4px;
+  background: #4c5560;
+}
+
+.gantt-segment.started {
+  background: #176b4d;
+}
+
+.gantt-segment.late {
+  border-color: #7a1010;
+  background: #a43b3b;
+}
+
+.gantt-segment.proposed {
+  border: 2px dashed #fff;
+  outline: 2px dashed #b34b00;
+  opacity: 0.85;
+}
+
+.gantt-legend {
+  font-size: 0.85rem;
+}
+
+.gantt-detail-grid,
+.gantt-aggregates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.gantt-detail-grid .card {
+  margin-block: 1rem;
+}
+
+.gantt-detail-grid h2 {
+  margin-top: 0;
+}
+
+.gantt-detail-grid dl > div {
+  display: flex;
+  gap: 0.5rem;
+  margin-block: 0.35rem;
+}
+
+.gantt-detail-grid dt {
+  min-width: 7rem;
+  font-weight: 700;
+}
+
+.gantt-detail-grid dd {
+  margin: 0;
+}
+
+.unplaced-list {
+  max-height: 22rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.unplaced-list li {
+  padding-block: 0.45rem;
+  border-bottom: 1px solid #d7dfe5;
+}
+
+.unplaced-list button {
+  width: 100%;
+  margin: 0;
+  color: #17202a;
+  text-align: left;
+  background: #edf1f4;
+}
+
+.unplaced-list small {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.gantt-aggregates .table-scroll {
+  max-height: 28rem;
+  overflow: auto;
+}
+
+.gantt-aggregates table {
+  font-size: 0.8rem;
+}
+
+@media (max-width: 70rem) {
+  .gantt-detail-grid,
+  .gantt-aggregates {
+    grid-template-columns: 1fr;
+  }
+
+  .gantt-view {
+    grid-template-columns: 10rem minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 40rem) {
   .navigation {
     align-items: flex-start;

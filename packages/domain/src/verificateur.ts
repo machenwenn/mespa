@@ -1,7 +1,7 @@
 // Vérificateur indépendant d'un plan (MES-008) : contrôle hors solveur, déterministe.
 // Toute violation est expliquée par un code stable (REQ-APS-007). Aucune date inventée.
 
-import type { PlanInput, PlanOperation, PlanSegment, PlageEffectif, ResultatVerification, Violation, WindowSec } from './plan.js'
+import type { PlanInput, PlanSegment, PlageEffectif, ResultatVerification, Violation, WindowSec } from './plan.js'
 import { segmentReferenceInchange, zoneTouchee } from './zones.js'
 import { analyserEffectifsPlan } from './workforce.js'
 
@@ -21,17 +21,15 @@ export function segmentCoveredBy(segment: { start: number; end: number }, window
   return reste <= 0
 }
 
-function op(input: PlanInput, id: string): PlanOperation | undefined {
-  return input.operations.find(o => o.id === id)
-}
-
 /** Vérifie un plan proposé contre toutes les contraintes dures. */
 export function verifierPlan(input: PlanInput): ResultatVerification {
   const violations: Violation[] = []
   const parOperation = new Map<string, PlanSegment[]>()
+  const operationsById = new Map(input.operations.map(operation => [operation.id, operation]))
+  const windowsBySlot = new Map(input.slots.map(slot => [slot.id, slot.windows]))
 
   for (const s of input.segments) {
-    const o = op(input, s.operationId)
+    const o = operationsById.get(s.operationId)
     if (!o) {
       violations.push({ code: 'UNESTIMATED_OPERATION', operationId: s.operationId, detail: 'opération inconnue du plan' })
       continue
@@ -40,7 +38,7 @@ export function verifierPlan(input: PlanInput): ResultatVerification {
     if (!o.slotIds.includes(s.slotId)) violations.push({ code: 'NO_ELIGIBLE_RESOURCE', operationId: s.operationId, slotId: s.slotId, detail: 'slot non éligible' })
     if (s.end > input.horizonSeconds) violations.push({ code: 'OUTSIDE_HORIZON', operationId: s.operationId, detail: `fin ${s.end} > horizon ${input.horizonSeconds}` })
     const debutCalendre = o.started ? Math.max(0, s.start) : s.start
-    if (!segmentCoveredBy({ start: debutCalendre, end: s.end }, slotWindows(input, s.slotId))) {
+    if (!segmentCoveredBy({ start: debutCalendre, end: s.end }, windowsBySlot.get(s.slotId) ?? [])) {
       violations.push({ code: 'CALENDAR_CAPACITY', operationId: s.operationId, slotId: s.slotId, detail: 'segment hors plages ouvertes' })
     }
     if ((o.started || o.locked) && o.referenceSegments && o.referenceSegments.length > 0 && !segmentReferenceInchange(o, s)) {
@@ -76,8 +74,8 @@ export function verifierPlan(input: PlanInput): ResultatVerification {
     }
     // Réglage entre voisins de slot : l'écart doit couvrir le réglage du successeur.
     for (let i = 1; i < tries.length; i++) {
-      const a = op(input, tries[i - 1]!.operationId)
-      const b = op(input, tries[i]!.operationId)
+      const a = operationsById.get(tries[i - 1]!.operationId)
+      const b = operationsById.get(tries[i]!.operationId)
       if (a && b && a.setupKey !== b.setupKey) {
         if (tries[i]!.start - tries[i - 1]!.end < b.setupSeconds) {
           violations.push({ code: 'SETUP_CONFLICT', slotId, operationId: b.id, detail: `réglage ${b.setupSeconds} s non couvert par l'écart ${tries[i]!.start - tries[i - 1]!.end} s` })
@@ -122,7 +120,7 @@ export function verifierPlan(input: PlanInput): ResultatVerification {
 
   // Durée des segments = charge de l'opération (une seule fois, même multisegment).
   for (const [operationId, segs] of parOperation) {
-    const o = op(input, operationId)
+    const o = operationsById.get(operationId)
     if (!o) continue
     const duree = segs.reduce((s, x) => s + (x.end - x.start), 0)
     const setupRecalcule = o.setupKey !== undefined && o.phaseDurations && segs.every(segment => segment.phases)

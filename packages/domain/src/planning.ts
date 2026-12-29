@@ -12,6 +12,7 @@ import type {
   ZonesStabilite,
 } from './plan.js'
 import { verifierPlan } from './verificateur.js'
+import { phaseSecondsTotal, repartirPhasesOperation } from './workforce.js'
 import { translationStricte } from './zones.js'
 
 /** Contexte explicite d'une commande de planning (construit par l'appelant). */
@@ -104,6 +105,55 @@ export function commanderDeplacement(
   const violations = violationsDuDelta(verification.violations, segmentsActifs, recompose)
   if (violations.length > 0) return { ok: false, violations }
   return { ok: true, segments: recompose, deltaSeconds }
+}
+
+export type ResultatAffectationInitiale =
+  | { ok: true; segments: PlanSegment[]; created: PlanSegment }
+  | { ok: false; violations: Violation[] }
+
+export function commanderAffectationInitiale(
+  contexte: ContextePlanification,
+  segmentsActifs: PlanSegment[],
+  operationId: string,
+  slotId: string,
+  nouveauDebutSeconds: number,
+): ResultatAffectationInitiale {
+  const operation = contexte.operations.find(candidate => candidate.id === operationId)
+  if (!operation) {
+    return { ok: false, violations: [{ code: 'UNESTIMATED_OPERATION', operationId, detail: 'opération inconnue du contexte' }] }
+  }
+  if (segmentsActifs.some(segment => segment.operationId === operationId)) {
+    return { ok: false, violations: [{ code: 'SEGMENT_INVALIDE', operationId, detail: 'opération déjà placée : utiliser la translation stricte' }] }
+  }
+  if (operation.started || operation.locked) {
+    return { ok: false, violations: [{ code: 'LOCK_CONFLICT', operationId, detail: 'un encours ou un verrou exige une nouvelle simulation' }] }
+  }
+  if (!operation.slotIds.includes(slotId)) {
+    return { ok: false, violations: [{ code: 'NO_ELIGIBLE_RESOURCE', operationId, slotId, detail: 'slot inéligible pour cette opération' }] }
+  }
+  if (!Number.isInteger(nouveauDebutSeconds)) {
+    return { ok: false, violations: [{ code: 'SEGMENT_INVALIDE', operationId, detail: 'instant de début entier en secondes exigé' }] }
+  }
+  const durationSeconds = operation.phaseDurations ? phaseSecondsTotal(operation.phaseDurations) : operation.durationSeconds
+  if (durationSeconds <= 0 || durationSeconds !== operation.durationSeconds) {
+    return { ok: false, violations: [{ code: 'UNESTIMATED_OPERATION', operationId, detail: 'charge restante et phases incohérentes : nouvelle simulation requise' }] }
+  }
+  const proposed: PlanSegment = {
+    operationId,
+    slotId,
+    start: nouveauDebutSeconds,
+    end: nouveauDebutSeconds + durationSeconds,
+  }
+  const allocated = repartirPhasesOperation(operation, [proposed])
+  if (!allocated.ok) {
+    return { ok: false, violations: [{ code: 'SEGMENT_INVALIDE', operationId, slotId, detail: allocated.reason }] }
+  }
+  const recompose = [...segmentsActifs, ...allocated.segments]
+  const verification = verifierPlan(construireInput(contexte, recompose))
+  const violations = violationsDuDelta(verification.violations, segmentsActifs, recompose)
+    .filter(violation => violation.code !== 'FROZEN_WINDOW' || violation.operationId !== operationId)
+  if (violations.length > 0) return { ok: false, violations }
+  return { ok: true, segments: recompose, created: allocated.segments[0]! }
 }
 
 /** Verrou manuel mémorisé (REQ-GANTT-004) : auteur, horodatage, motif, périmètre, version. */

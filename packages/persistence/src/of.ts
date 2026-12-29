@@ -494,6 +494,16 @@ export interface ProjectionOperationsSection {
 const ETATS_ACTIFS = `w.state IN ('RELEASED', 'IN_PROGRESS')`
 const ETATS_HISTORISEES = `w.state IN ('RELEASED', 'IN_PROGRESS', 'COMPLETED', 'CLOSED', 'ARCHIVED')`
 
+function grouperParOperation<T extends { operation_id: string }>(rows: T[]): Map<string, T[]> {
+  const grouped = new Map<string, T[]>()
+  for (const row of rows) {
+    const group = grouped.get(row.operation_id) ?? []
+    group.push(row)
+    grouped.set(row.operation_id, group)
+  }
+  return grouped
+}
+
 export async function lireProjectionOperations(
   client: PoolClient,
   sectionId: string,
@@ -613,8 +623,11 @@ export async function lireProjectionOperations(
     })
   }
 
+  const slotsByOperation = grouperParOperation(slotsResult.rows)
+  const workforceByOperation = grouperParOperation(workforceResult.rows)
+  const predecessorsByOperation = grouperParOperation(predecessorsResult.rows)
   const operations = operationsResult.rows.map(row => {
-    const slotIds = slotsResult.rows.filter(slot => slot.operation_id === row.operation_id).map(slot => slot.slot_id)
+    const slotIds = (slotsByOperation.get(row.operation_id) ?? []).map(slot => slot.slot_id)
     if (slotIds.length === 0) {
       diagnostics.push({
         code: 'SLOT_ABSENT',
@@ -640,13 +653,13 @@ export async function lireProjectionOperations(
       startupSeconds: Number(row.startup_seconds),
       runSeconds: row.run_seconds,
       slotIds,
-      workforcePhases: workforceResult.rows.filter(besoin => besoin.operation_id === row.operation_id).map(besoin => ({
+      workforcePhases: (workforceByOperation.get(row.operation_id) ?? []).map(besoin => ({
         poolId: besoin.pool_id,
         setup: besoin.setup_count,
         startup: besoin.startup_count,
         run: besoin.run_count,
       })),
-      predecessors: predecessorsResult.rows.filter(link => link.operation_id === row.operation_id).map(link => ({
+      predecessors: (predecessorsByOperation.get(row.operation_id) ?? []).map(link => ({
         id: link.predecessor_operation_id,
         delaySeconds: link.delay_seconds,
         maxDelaySeconds: link.max_delay_seconds ?? undefined,

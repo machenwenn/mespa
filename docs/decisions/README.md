@@ -44,6 +44,7 @@ Ce registre intègre les arbitrages du cadrage et de la revue. Les décisions ac
 | 0038 | Acté pour MES-024, preuve technique locale en revue | Contrôleur pur sur la photographie originale, diagnostics empreintés et persistés, distinction physique/complétude/statut/engagement et revalidation à la consommation ; aucune certification mathématique d’optimalité. | [ADR 0038](0038-verification-originale.md) · [VER-02](../recette/MES-024-preuve.md) |
 | 0039 | Acté pour MES-025, preuve technique locale en revue | Résultat exact relu en base, jeton lié à l’acteur et au résumé, révisions vivantes sous verrous partagés, idempotence et restauration prévisualisée. | [ADR 0039](0039-engagement-resultat-persiste.md) · [ENG-02](../recette/MES-025-preuve.md) |
 | 0040 | Acté pour MES-026, preuve technique locale en revue | Amorçage unique, sessions PostgreSQL, MFA/CSRF, administration scopée et idempotente, groupes figés à la publication et récupération locale auditée. | [ADR 0040](0040-administration-acces-local.md) · [ADM-02](../recette/MES-026-preuve.md) |
+| 0041 | Acté pour MES-027, preuve technique locale en revue | Gantt virtualisé sur deux axes, projection active paginée et révisée, translation/affectation strictement recalculées côté serveur, intentions conservées, SSE non destructeur et chemins chauds indexés. | [ADR 0041](0041-gantt-interactif.md) · [GNT-02](../recette/MES-027-preuve.md) |
 
 ## Format pour la suite
 

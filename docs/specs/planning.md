@@ -26,6 +26,16 @@ Appliquer la zone la plus restrictive touchée par les anciens ou nouveaux segme
 
 Un verrou mémorise auteur, horodatage, motif, périmètre et version. Une personne habilitée peut le retirer avec audit. Un déplacement manuel sans verrou ne crée pas une immobilisation permanente. Les nouveaux calculs respectent toujours les trois zones. Une indisponibilité incompatible avec un verrou déclenche un conflit à traiter.
 
+### Interface interactive et concurrence · GNT-02
+
+La vue virtualise les lignes et les colonnes, conserve la colonne des ressources et synchronise période, zoom et défilement pour les futures comparaisons. Le rafraîchissement restaure la plus récente ancre et le focus, sans laisser une requête ancienne écraser une intention plus récente. Les segments d’une même opération sont reliés ; réglage, marche, retard, démarré, verrou et sélection sont identifiables par texte. Les dépendances externes restent en lecture seule.
+
+La préparation relit tous les segments de l’opération, y compris hors écran. Flèches, glissement horizontal et saisie ISO produisent le même delta entier en secondes UTC ; Échap annule sans requête d’écriture. Le cas de référence est vérifié dans `Europe/Paris` : **08–10 h et 11–12 h deviennent 09–11 h et 12–13 h**, au clavier et à la souris, sur le même slot. Une fermeture sur 12–13 h refuse toute la translation. Deux libellés locaux identiques pendant le retour à l’heure d’hiver restent deux timestamps UTC distincts, séparés par une heure écoulée.
+
+Après un conflit, l’état courant est relu et l’intention reste visible. Une opération déjà placée utilise une nouvelle confirmation de translation ; une opération non placée conserve son formulaire d’affectation initiale. La ressource sans plage ouverte affiche `Capacité absente` et ne reçoit aucun décalage implicite. Les agrégats sont coupés à la fenêtre et ne modifient jamais les bornes persistées.
+
+Les lectures chaudes groupent les opérations, slots et segments par `Map` plutôt que de reparcourir les tableaux pour chaque élément. Cette optimisation préserve les violations et la revalidation complète dans la transaction. Les mesures Chromium et les limites sont consignées dans l’[ADR 0041](../decisions/0041-gantt-interactif.md) et la [preuve GNT-02](../recette/MES-027-preuve.md).
+
 ## REQ-GANTT-005 et REQ-APS-008 · Application partielle
 
 1. L’ordonnanceur sélectionne des OF entiers et réalisables. Calculer le plan résultant en remplaçant seulement les opérations des OF retenus. Les OF écartés ou impossibles gardent tous leurs engagements. Les raisons restent dans le scénario.

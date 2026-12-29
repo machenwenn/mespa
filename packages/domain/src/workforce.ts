@@ -40,12 +40,6 @@ function violation(code: Violation['code'], detail: string, target: { operationI
   return { code, detail, ...target }
 }
 
-function operationSegments(input: PlanInput, operationId: string): PlanSegment[] {
-  return input.segments
-    .filter(segment => segment.operationId === operationId)
-    .sort((a, b) => a.start - b.start || a.end - b.end || a.slotId.localeCompare(b.slotId))
-}
-
 function addPhaseDemands(
   operation: PlanOperation,
   segments: PlanSegment[],
@@ -163,11 +157,20 @@ export function analyserEffectifsPlan(
   const violations: Violation[] = []
   const demands = new Map<string, DemandInterval[]>()
   const pools = new Set(input.workforcePools.map(pool => pool.poolId))
+  const segmentsByOperation = new Map<string, PlanSegment[]>()
+  for (const segment of input.segments) {
+    const segments = segmentsByOperation.get(segment.operationId) ?? []
+    segments.push(segment)
+    segmentsByOperation.set(segment.operationId, segments)
+  }
+  for (const segments of segmentsByOperation.values()) {
+    segments.sort((a, b) => a.start - b.start || a.end - b.end || a.slotId.localeCompare(b.slotId))
+  }
   for (const operation of input.operations) {
     const phaseNeeds = operation.workforcePhases ?? []
     for (const need of operation.workforce) pools.add(need.poolId)
     for (const need of phaseNeeds) pools.add(need.poolId)
-    const segments = operationSegments(input, operation.id)
+    const segments = segmentsByOperation.get(operation.id) ?? []
     addPhaseDemands(operation, segments, committedOperationIds, demands, violations)
     for (const need of operation.workforce) {
       const target = { operationId: operation.id, poolId: need.poolId }

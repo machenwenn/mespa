@@ -1,9 +1,10 @@
-// GET /api/v1/sections/{id}/events — flux SSE authentifié (MES-014, REQ-SSE-001).
-// Droit minimal : planning.read. Les événements sont lus depuis l'outbox
-// transactionnelle ; l'identifiant durable suit Last-Event-ID à la reconnexion.
-// Un signal de vie est émis périodiquement ; le flux s'arrête sur retrait des droits.
-
-import { controlerDroit, enTransaction, lireEvenementsNonPublies, marquerEvenementsPublies } from '@mespa/persistence'
+import { Uuid } from '@mespa/contracts'
+import {
+  controlerDroit,
+  enTransaction,
+  readEventsAfter,
+  readLatestEventId,
+} from '@mespa/persistence'
 import type { NextRequest } from 'next/server'
 
 import { getPool } from '@/lib/db'
@@ -18,105 +19,101 @@ interface Params {
 
 const SIGNAL_VIE_MS = 15_000
 const INTERROGATION_MS = 2_000
+const RATTRAPAGE_MS = 50
 
 export async function GET(req: NextRequest, { params }: Params): Promise<Response> {
   const correlationId = crypto.randomUUID()
   const session = await lireSession(req)
-  if (!session) {
-    return problemDetail('UNAUTHENTICATED', 'session absente ou expirée', correlationId)
-  }
-
+  if (!session) return problemDetail('UNAUTHENTICATED', 'session absente ou expirée', correlationId)
   const { id: sectionId } = await params
+  if (!Uuid.safeParse(sectionId).success) return problemDetail('NOT_FOUND', 'section introuvable', correlationId)
   const pool = getPool()
-
-  // Contrôle initial du droit de lecture.
   try {
-    await enTransaction(pool, async client => {
-      await controlerDroit(client, session.userId, 'planning.read', sectionId)
-    })
+    await enTransaction(pool, client => controlerDroit(client, session.userId, 'planning.read', sectionId))
   } catch {
     return problemDetail('FORBIDDEN', 'droit de lecture refusé sur cette section', correlationId)
   }
-
-  const lastEventId = req.headers.get('last-event-id')
-  let dernierId = lastEventId ? Number.parseInt(lastEventId, 10) : 0
-  if (Number.isNaN(dernierId)) dernierId = 0
-
+  const curseurBrut = req.headers.get('last-event-id') ?? req.nextUrl.searchParams.get('lastEventId')
+  const curseurValide = curseurBrut === null || /^(0|[1-9][0-9]*)$/.test(curseurBrut)
+  let dernierId = curseurValide && curseurBrut ? Number(curseurBrut) : 0
+  if (!Number.isSafeInteger(dernierId)) return problemDetail('INVALID_CONTENT', 'Last-Event-ID invalide', correlationId)
   const encoder = new TextEncoder()
-  let arrêté = false
-  req.signal.addEventListener('abort', () => {
-    arrêté = true
-  })
+  let arrete = false
+  let minuteurLecture: ReturnType<typeof setTimeout> | undefined
+  let minuteurVie: ReturnType<typeof setInterval> | undefined
 
   const flux = new ReadableStream<Uint8Array>({
-    async start(controleur) {
-      const envoyer = (id: number, type: string, data: unknown) => {
-        const charge = `id: ${id}\nevent: ${type}\ndata: ${JSON.stringify(data)}\n\n`
-        controleur.enqueue(encoder.encode(charge))
+    start(controleur) {
+      const nettoyer = () => {
+        if (minuteurLecture) clearTimeout(minuteurLecture)
+        if (minuteurVie) clearInterval(minuteurVie)
       }
-
-      const signalerVie = () => {
-        controleur.enqueue(encoder.encode(`: signal de vie ${Date.now()}\n\n`))
-      }
-
-      // Reprise depuis Last-Event-ID : on relit les événements postérieurs.
-      const interroger = async () => {
-        if (arrêté) return
-        try {
-          // Revérification des droits à chaque interrogation (retrait en cours de flux).
-          await enTransaction(pool, async client => {
-            await controlerDroit(client, session.userId, 'planning.read', sectionId)
-          })
-
-          const evenements = await enTransaction(pool, async client => {
-            const lus = await lireEvenementsNonPublies(client, sectionId, 100)
-            const nouveaux = lus.filter(e => e.id > dernierId)
-            if (nouveaux.length > 0) {
-              await marquerEvenementsPublies(client, nouveaux.map(e => e.id))
-            }
-            return nouveaux
-          })
-
-          for (const e of evenements) {
-            envoyer(e.id, e.eventType, e.payload)
-            dernierId = e.id
-          }
-        } catch {
-          // Droit retiré ou base indisponible : on arrête le flux.
-          arrêté = true
-          try {
-            controleur.close()
-          } catch {
-            // Déjà fermé.
-          }
-          return
-        }
-        if (!arrêté) setTimeout(interroger, INTERROGATION_MS)
-      }
-
-      const minuteurVie = setInterval(() => {
-        if (arrêté) {
-          clearInterval(minuteurVie)
-          return
-        }
-        try {
-          signalerVie()
-        } catch {
-          arrêté = true
-          clearInterval(minuteurVie)
-        }
-      }, SIGNAL_VIE_MS)
-
-      req.signal.addEventListener('abort', () => {
-        clearInterval(minuteurVie)
+      const fermer = () => {
+        if (arrete) return
+        arrete = true
+        nettoyer()
         try {
           controleur.close()
         } catch {
-          // Déjà fermé.
+          arrete = true
         }
-      })
-
+      }
+      const envoyer = (contenu: string) => {
+        if (arrete) return
+        try {
+          controleur.enqueue(encoder.encode(contenu))
+        } catch {
+          fermer()
+        }
+      }
+      const reinitialiser = (reason: string) => {
+        envoyer(`event: plan.reset\ndata: ${JSON.stringify({ schemaVersion: 1, reason })}\n\n`)
+        fermer()
+      }
+      const interroger = async (): Promise<void> => {
+        if (arrete) return
+        let delai = INTERROGATION_MS
+        try {
+          if (!curseurValide) {
+            reinitialiser('curseur invalide')
+            return
+          }
+          const sessionCourante = await lireSession(req)
+          if (!sessionCourante || sessionCourante.sessionId !== session.sessionId) {
+            fermer()
+            return
+          }
+          const lecture = await enTransaction(pool, async client => {
+            await controlerDroit(client, session.userId, 'planning.read', sectionId)
+            const latestId = await readLatestEventId(client)
+            if (dernierId > latestId) return { reset: true, evenements: [] }
+            const evenements = await readEventsAfter(client, sectionId, dernierId, 100)
+            return { reset: false, evenements }
+          })
+          if (lecture.reset) {
+            reinitialiser('curseur expiré')
+            return
+          }
+          for (const evenement of lecture.evenements) {
+            envoyer(`id: ${evenement.id}\nevent: ${evenement.eventType}\ndata: ${JSON.stringify(evenement.payload)}\n\n`)
+            dernierId = evenement.id
+          }
+          if (lecture.evenements.length === 100) delai = RATTRAPAGE_MS
+        } catch {
+          fermer()
+          return
+        }
+        if (!arrete) minuteurLecture = setTimeout(() => void interroger(), delai)
+      }
+      envoyer('retry: 3000\n\n')
+      minuteurVie = setInterval(() => envoyer(`: signal de vie ${Date.now()}\n\n`), SIGNAL_VIE_MS)
+      req.signal.addEventListener('abort', fermer, { once: true })
       void interroger()
+    },
+    cancel() {
+      arrete = true
+      if (minuteurLecture) clearTimeout(minuteurLecture)
+      if (minuteurVie) clearInterval(minuteurVie)
     },
   })
 
