@@ -1239,6 +1239,7 @@ export async function construirePhotographieDansTransaction(
       seed: construction.parameters.seed,
       threads: construction.parameters.threads,
       timeBudgetSeconds: construction.parameters.timeBudgetSeconds,
+      deterministicTimeBudget: construction.parameters.deterministicTimeBudget,
       objective: profile.objective as SimulationInput['parameters']['objective'],
       hypotheses,
       parentSimulationId: construction.parentSimulationId,
@@ -1405,6 +1406,7 @@ export async function relirePhotographieSimulationDansTransaction(
       seed: originale.parameters.seed,
       threads: originale.parameters.threads,
       timeBudgetSeconds: originale.parameters.timeBudgetSeconds,
+      deterministicTimeBudget: originale.parameters.deterministicTimeBudget,
     },
     parentSimulationId: originale.parameters.parentSimulationId,
     hypotheses: originale.parameters.hypotheses.map(hypothesis => ({

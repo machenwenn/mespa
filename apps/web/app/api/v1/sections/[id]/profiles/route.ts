@@ -20,9 +20,6 @@ export async function GET(req: NextRequest, { params }: Params): Promise<NextRes
   const correlationId = crypto.randomUUID()
   const session = await lireSession(req)
   if (!session) return problemDetail('UNAUTHENTICATED', 'session absente ou expirée', correlationId)
-  if (!estCsrfValide(req)) {
-    return problemDetail('FORBIDDEN', 'origine ou jeton CSRF refusé', correlationId)
-  }
   const { id: sectionId } = await params
   try {
     const profiles = await listerProfils(getPool(), { sectionId, acteurId: session.userId })
@@ -36,6 +33,7 @@ export async function POST(req: NextRequest, { params }: Params): Promise<NextRe
   const correlationId = crypto.randomUUID()
   const session = await lireSession(req)
   if (!session) return problemDetail('UNAUTHENTICATED', 'session absente ou expirée', correlationId)
+  if (!estCsrfValide(req)) return problemDetail('FORBIDDEN', 'origine ou jeton CSRF refusé', correlationId)
   const key = IdempotencyKey.safeParse(req.headers.get('idempotency-key'))
   if (!key.success) return problemDetail('PRECONDITION_REQUIRED', 'en-tête Idempotency-Key UUID requis', correlationId)
   const contentLength = Number(req.headers.get('content-length') ?? 0)

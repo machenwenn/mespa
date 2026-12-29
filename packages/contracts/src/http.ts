@@ -5,8 +5,9 @@
 import { z } from 'zod'
 
 import { CorrelationId, IdempotencyKey, IsoTimestamp, SchemaVersion, Uuid } from './common.js'
-import { AllocatedPhaseSeconds, OrderExplanation, SchedulingProfileDefinition, SimulationOutput } from './aps.js'
-import { JOB_STATES, SIMULATION_CYCLES } from './codes.js'
+import { AllocatedPhaseSeconds, OrderExplanation, SchedulingProfileDefinition, SimulationInput } from './aps.js'
+import { JOB_STATES, SIMULATION_CYCLES, SolverStatus } from './codes.js'
+import { SolutionVerification } from './verification.js'
 
 /** En-têtes communs exigés sur les commandes. */
 export const CommandHeaders = z.object({
@@ -209,14 +210,89 @@ export const SimulationAccepted = z.strictObject({
 export const JobView = z.strictObject({
   schemaVersion: SchemaVersion,
   jobId: Uuid,
+  simulationId: Uuid,
+  sectionId: Uuid,
   state: z.enum(JOB_STATES),
-  progress: z.number().min(0).max(1),
-  correlationId: CorrelationId,
+  progress: z.number().min(0).max(1).nullable(),
+  attempt: z.int().nonnegative(),
+  createdAt: IsoTimestamp,
   updatedAt: IsoTimestamp,
+  finishedAt: IsoTimestamp.nullable(),
+  elapsedSeconds: z.int().nonnegative(),
+  budgetSeconds: z.int().positive().nullable(),
+  lastError: z.string().nullable(),
+  correlationId: CorrelationId,
 })
 
-export const SimulationView = SimulationOutput.extend({
+export const SimulationResultView = z.strictObject({
+  solverStatus: SolverStatus,
+  payload: z.record(z.string(), z.unknown()),
+  verification: SolutionVerification.nullable(),
+  createdAt: IsoTimestamp,
+})
+
+export const SimulationSummary = z.strictObject({
+  schemaVersion: SchemaVersion,
+  simulationId: Uuid,
+  sectionId: Uuid,
   cycle: z.enum(SIMULATION_CYCLES),
+  label: z.string(),
+  parentSimulationId: Uuid.nullable(),
+  authorId: Uuid.nullable(),
+  createdAt: IsoTimestamp,
+  updatedAt: IsoTimestamp,
+  job: JobView,
+  solverStatus: SolverStatus.nullable(),
+  verificationDecision: z.enum(['ACCEPTED', 'REJECTED']).nullable(),
+  referenceDate: IsoTimestamp.nullable(),
+  horizonSeconds: z.int().positive().nullable(),
+  selection: z.array(Uuid),
+  profileId: Uuid.nullable(),
+  profileVersion: z.int().positive().nullable(),
+  planVersion: z.int().nonnegative().nullable(),
+  planVersionId: Uuid.nullable(),
+  correlationId: CorrelationId,
+})
+
+export const SimulationView = SimulationSummary.extend({
+  input: SimulationInput.nullable(),
+  inputError: z.string().nullable(),
+  resultat: SimulationResultView.nullable(),
+  permissions: z.array(z.string().min(1)),
+})
+
+export const ScenarioListResponse = z.strictObject({
+  schemaVersion: SchemaVersion,
+  sectionId: Uuid,
+  scenarios: z.array(SimulationSummary),
+  nextCursor: z.string().min(1).optional(),
+  correlationId: CorrelationId,
+})
+
+export const ScenarioWorkOrderOption = z.strictObject({
+  id: Uuid,
+  reference: z.string().nullable(),
+  state: z.string().min(1),
+  dueAt: IsoTimestamp.nullable(),
+  urgency: z.boolean(),
+  operationCount: z.int().nonnegative(),
+})
+
+export const ScenarioResourceOption = z.strictObject({
+  id: Uuid,
+  code: z.string().min(1),
+  slots: z.array(z.strictObject({ slotId: Uuid, label: z.string().min(1) })),
+})
+
+export const ScenarioOptionsResponse = z.strictObject({
+  schemaVersion: SchemaVersion,
+  sectionId: Uuid,
+  serverTime: IsoTimestamp,
+  planVersion: z.int().nonnegative(),
+  workOrders: z.array(ScenarioWorkOrderOption),
+  resources: z.array(ScenarioResourceOption),
+  permissions: z.array(z.string().min(1)),
+  correlationId: CorrelationId,
 })
 
 export const SegmentView = z.strictObject({
@@ -236,13 +312,34 @@ export const DifferenceOperationView = z.strictObject({
 
 export const IndicateursComparisonView = z.strictObject({
   ofIncomplets: z.int().nonnegative(),
+  ofSansEcheance: z.int().nonnegative(),
   retardCumuleSeconds: z.int().nonnegative(),
   retardMaxSeconds: z.int().nonnegative(),
   ofUrgentsEnRetard: z.int().nonnegative(),
   operationsDeplacees: z.int().nonnegative(),
   decalageAbsoluSeconds: z.int().nonnegative(),
+  operationsDeplaceesParZone: z.record(z.string(), z.int().nonnegative()),
+  setupCount: z.int().nonnegative(),
+  setupSeconds: z.int().nonnegative(),
   chargeParSlot: z.record(z.string(), z.int().nonnegative()),
+  ratioChargeParSlot: z.record(z.string(), z.number().nonnegative().nullable()),
   picEffectifParGroupe: z.record(z.string(), z.int().nonnegative()),
+})
+
+export const IndicateursDeltaView = z.strictObject({
+  ofIncomplets: z.int(),
+  ofSansEcheance: z.int(),
+  retardCumuleSeconds: z.int(),
+  retardMaxSeconds: z.int(),
+  ofUrgentsEnRetard: z.int(),
+  operationsDeplacees: z.int(),
+  decalageAbsoluSeconds: z.int(),
+  operationsDeplaceesParZone: z.record(z.string(), z.int()),
+  setupCount: z.int(),
+  setupSeconds: z.int(),
+  chargeParSlot: z.record(z.string(), z.int()),
+  ratioChargeParSlot: z.record(z.string(), z.number().nullable()),
+  picEffectifParGroupe: z.record(z.string(), z.int()),
 })
 
 export const SimulationPreviewResponse = z.strictObject({
@@ -259,14 +356,7 @@ export const SimulationPreviewResponse = z.strictObject({
   indicators: z.strictObject({
     before: IndicateursComparisonView,
     after: IndicateursComparisonView,
-    delta: z.strictObject({
-      ofIncomplets: z.int(),
-      retardCumuleSeconds: z.int(),
-      retardMaxSeconds: z.int(),
-      ofUrgentsEnRetard: z.int(),
-      operationsDeplacees: z.int(),
-      decalageAbsoluSeconds: z.int(),
-    }),
+    delta: IndicateursDeltaView,
   }),
   neighborEffects: z.array(z.strictObject({
     kind: z.enum(['CAPACITY', 'PREDECESSOR', 'WORKFORCE', 'SETUP']),
@@ -523,14 +613,44 @@ export const SseEvent = z.strictObject({
   data: z.record(z.string(), z.unknown()),
 })
 
+export const VersionChangeView = z.strictObject({
+  operationId: Uuid,
+  before: z.array(SegmentView),
+  after: z.array(SegmentView),
+})
+
 export const VersionSummary = z.strictObject({
   id: Uuid,
   version: z.int().nonnegative(),
-  parentVersion: z.int().nonnegative().optional(),
+  parentVersionId: Uuid.nullable(),
+  parentVersion: z.int().nonnegative().nullable(),
   source: z.enum(['manual', 'aps']),
-  actorId: Uuid,
-  at: IsoTimestamp,
+  actorId: Uuid.nullable(),
+  actorName: z.string().nullable(),
   motive: z.string().min(1),
+  createdAt: IsoTimestamp,
+  segments: z.array(SegmentView),
+  changes: z.array(VersionChangeView),
+  simulationId: Uuid.nullable(),
+  profileId: Uuid.nullable(),
+  profileVersion: z.int().positive().nullable(),
+  parameters: z.record(z.string(), z.unknown()).nullable(),
+})
+
+export const VersionListResponse = z.strictObject({
+  schemaVersion: SchemaVersion,
+  sectionId: Uuid,
+  versions: z.array(VersionSummary),
+  correlationId: CorrelationId,
+})
+
+export const VersionComparisonResponse = z.strictObject({
+  schemaVersion: SchemaVersion,
+  sectionId: Uuid,
+  from: z.strictObject({ version: z.int().nonnegative(), indicateurs: IndicateursComparisonView }),
+  to: z.strictObject({ version: z.int().nonnegative(), indicateurs: IndicateursComparisonView }),
+  ecarts: IndicateursDeltaView,
+  correlationId: CorrelationId,
 })
 
 export type CreateWorkOrder = z.infer<typeof CreateWorkOrder>
@@ -552,6 +672,14 @@ export type SimulationApplyResponse = z.infer<typeof SimulationApplyResponse>
 export type RestorePreviewResponse = z.infer<typeof RestorePreviewResponse>
 export type RestoreApplyResponse = z.infer<typeof RestoreApplyResponse>
 export type SimulationAccepted = z.infer<typeof SimulationAccepted>
+export type JobView = z.infer<typeof JobView>
+export type SimulationSummary = z.infer<typeof SimulationSummary>
+export type SimulationView = z.infer<typeof SimulationView>
+export type ScenarioListResponse = z.infer<typeof ScenarioListResponse>
+export type ScenarioOptionsResponse = z.infer<typeof ScenarioOptionsResponse>
+export type VersionSummary = z.infer<typeof VersionSummary>
+export type VersionListResponse = z.infer<typeof VersionListResponse>
+export type VersionComparisonResponse = z.infer<typeof VersionComparisonResponse>
 export type PlanProjection = z.infer<typeof PlanProjection>
 export type PlanOperationProjection = z.infer<typeof PlanOperationProjection>
 export type MoveResult = z.infer<typeof MoveResult>

@@ -127,7 +127,13 @@ export async function createFixtureWorld(
 export async function createRouting(
   pool: Pool,
   world: FixtureWorld,
-  steps: { code: string; durationSeconds: number; slotIds: string[]; interruptible?: boolean }[],
+  steps: {
+    code: string
+    durationSeconds: number
+    slotIds: string[]
+    interruptible?: boolean
+    workforce?: { poolId: string; setup: number; startup: number; run: number }[]
+  }[],
 ): Promise<RoutingFixture> {
   const suffix = crypto.randomUUID().slice(0, 8)
   const revisionCode = `REV-${suffix}`
@@ -153,7 +159,7 @@ export async function createRouting(
       interruptible: step.interruptible ?? true,
       pauseRule: 'AUCUNE',
       slotIds: step.slotIds,
-      workforce: [],
+      workforce: step.workforce ?? [],
       predecessors: [],
     })),
   })

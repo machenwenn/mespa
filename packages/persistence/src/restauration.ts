@@ -21,6 +21,7 @@ import {
   type SegmentCommande,
   type TraceRefus,
 } from './planning.js'
+import { invaliderSimulationsReference } from './simulations.js'
 import { verrouillerPerimetreSections, type VersionVerrouillee } from './verrous.js'
 
 export interface CommandePreviewRestaurationEngagement {
@@ -221,13 +222,27 @@ async function construireEtatRestauration(
      FROM plan_segment WHERE version_id = $1 ORDER BY operation_id, start_at, slot_id`,
     [target.id],
   )
-  const segments = triSegments(targetRows.rows.map(row => ({
-    operationId: row.operation_id,
-    slotId: row.slot_id,
-    start: relatif(referenceMs, row.start_at),
-    end: relatif(referenceMs, row.end_at),
-    phases: row.phases,
-  })))
+  const targetOperationCounts = new Map<string, number>()
+  for (const row of targetRows.rows) {
+    targetOperationCounts.set(row.operation_id, (targetOperationCounts.get(row.operation_id) ?? 0) + 1)
+  }
+  const operationPhases = new Map(photo.input.operations.map(operation => [operation.id, operation.phaseDurations]))
+  const segments = triSegments(targetRows.rows.map(row => {
+    const start = relatif(referenceMs, row.start_at)
+    const end = relatif(referenceMs, row.end_at)
+    const declared = operationPhases.get(row.operation_id)
+    const declaredTotal = declared ? declared.setup + declared.startup + declared.run : null
+    const phases = row.phases ?? (targetOperationCounts.get(row.operation_id) === 1 && declared && declaredTotal === end - start
+      ? { ...declared, unallocated: 0 }
+      : undefined)
+    return {
+      operationId: row.operation_id,
+      slotId: row.slot_id,
+      start,
+      end,
+      phases,
+    }
+  }))
   const actifs = triSegments(await lireSegmentsActifs(client, target.section_id, referenceMs))
   if ([...segments, ...actifs].some(segment => segment.start < 0 || segment.end > horizonSeconds)) {
     throw new ErreurCommandePlanning('CONFLICT', 'la restauration exige un horizon contenant tous les segments à comparer', [], { recoveryAction: 'recalculate' })
@@ -465,6 +480,14 @@ export async function appliquerRestaurationEngagement(
         sectionId: target.section_id,
         source: 'restore',
         restoredFromVersion: target.version,
+      })
+      await invaliderSimulationsReference(client, {
+        sectionId: target.section_id,
+        exceptSimulationId: null,
+        planVersionId: versionId,
+        acteurId: c.acteurId,
+        correlationId: c.correlationId,
+        now,
       })
       const resultat: ResultatApplicationRestauration = {
         version: nouvelleVersion,

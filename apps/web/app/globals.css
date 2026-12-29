@@ -701,3 +701,77 @@ th {
     scroll-behavior: smooth;
   }
 }
+
+.scenario-console {
+  display: grid;
+  gap: 1.5rem;
+  margin-block: 2rem;
+}
+
+.scenario-console > section {
+  min-width: 0;
+  scroll-margin-top: 1rem;
+}
+
+.scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.scenario-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.65rem;
+  margin-block: 0.75rem;
+}
+
+.scenario-toolbar label {
+  min-width: 10rem;
+  margin: 0;
+}
+
+.scenario-toolbar button {
+  margin-top: 0;
+}
+
+.scenario-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.scenario-comparison-grid .card {
+  padding: 0.5rem;
+}
+
+.scenario-comparison-grid .gantt-view {
+  grid-template-columns: 8rem minmax(0, 1fr);
+  font-size: 0.75rem;
+}
+
+.scenario-comparison-grid .gantt-resource-header,
+.scenario-comparison-grid .gantt-resource-label {
+  padding-inline: 0.25rem;
+}
+
+.scenario-console dl > div {
+  margin-block: 0.45rem;
+}
+
+.scenario-console dt {
+  font-weight: 700;
+}
+
+.scenario-console dd {
+  margin-left: 0;
+}
+
+@media (max-width: 90rem) {
+  .scenario-comparison-grid {
+    grid-template-columns: 1fr;
+  }
+}

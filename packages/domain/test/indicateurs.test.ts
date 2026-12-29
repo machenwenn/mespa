@@ -140,4 +140,58 @@ describe('CMP-01 · indicateurs de comparaison', () => {
     expect(ind.retardCumuleSeconds).toBe(0)
     expect(ind.chargeParSlot.size).toBe(0)
   })
+
+  it('CMP-02 · calcule 30 min de retard, un maximum de 30 min et un OF incomplet', () => {
+    const operations = [
+      op({ id: 'a', orderId: 'OF-A', dueSeconds: 10 * H }),
+      op({ id: 'b', orderId: 'OF-B', dueSeconds: 10 * H }),
+      op({ id: 'c', orderId: 'OF-C', dueSeconds: 10 * H }),
+      op({ id: 'd', orderId: 'OF-D' }),
+    ]
+    const ind = calculerIndicateurs({
+      operations,
+      segments: [
+        seg('a', 8 * H, 10.5 * H),
+        seg('b', 8 * H, 9.75 * H),
+        seg('d', 8 * H, 9 * H),
+      ],
+      fenetre: { debut: 0, fin: 200 * H },
+      maintenantSeconds: 0,
+    })
+    expect(ind.retardCumuleSeconds).toBe(30 * 60)
+    expect(ind.retardMaxSeconds).toBe(30 * 60)
+    expect(ind.ofIncomplets).toBe(1)
+    expect(ind.ofSansEcheance).toBe(1)
+  })
+
+  it('CMP-02 · compte le déplacement multisegment une fois et distingue les zones et capacités', () => {
+    const operations = [op({
+      id: 'a',
+      orderId: 'OF-A',
+      interruptible: true,
+      durationSeconds: 2 * H,
+      phaseDurations: { setup: 600, startup: 0, run: 2 * H - 600, unallocated: 0 },
+    })]
+    const reference = [
+      { ...seg('a', 30 * H, 30.5 * H), phases: { setup: 600, startup: 0, run: 1200, unallocated: 0 } },
+      { ...seg('a', 31 * H, 31.5 * H), phases: { setup: 0, startup: 0, run: 1800, unallocated: 0 } },
+    ]
+    const variante = reference.map(segment => ({ ...segment, start: segment.start + 600, end: segment.end + 600 }))
+    const ind = calculerIndicateurs({
+      operations,
+      segments: variante,
+      segmentsReference: reference,
+      fenetre: { debut: 0, fin: 200 * H },
+      maintenantSeconds: 0,
+      zones: { frozenUntilSeconds: 24 * H, limitedUntilSeconds: 72 * H },
+      secondesOuvertesParSlot: new Map([['S1', 0], ['S2', null]]),
+    })
+    expect(ind.operationsDeplacees).toBe(1)
+    expect(ind.decalageAbsoluSeconds).toBe(600)
+    expect(ind.operationsDeplaceesParZone.get('limitee')).toBe(1)
+    expect(ind.setupCount).toBe(1)
+    expect(ind.setupSeconds).toBe(600)
+    expect(ind.ratioChargeParSlot.get('S1')).toBeNull()
+    expect(ind.ratioChargeParSlot.get('S2')).toBeNull()
+  })
 })

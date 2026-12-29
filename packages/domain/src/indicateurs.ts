@@ -3,12 +3,14 @@
 // Une opération multisegment est comptée une seule fois. « Non calculable »
 // si le dénominateur est nul.
 
-import type { PlanOperation, PlanSegment } from './plan.js'
+import type { PlanOperation, PlanSegment, ZonesStabilite } from './plan.js'
 import { analyserEffectifsPlan } from './workforce.js'
+import { zoneDeplacement, type Zone } from './zones.js'
 
 export interface IndicateursComparaison {
   /** Nombre d'OF dont au moins une opération n'est pas placée. */
   ofIncomplets: number
+  ofSansEcheance: number
   /** Retard positif cumulé (secondes) sur les OF terminés dans la fenêtre. */
   retardCumuleSeconds: number
   /** Retard maximal (secondes) par OF terminé. */
@@ -19,8 +21,12 @@ export interface IndicateursComparaison {
   operationsDeplacees: number
   /** Somme des décalages absolus (secondes) des opérations déplacées. */
   decalageAbsoluSeconds: number
+  operationsDeplaceesParZone: Map<Zone, number>
+  setupCount: number
+  setupSeconds: number
   /** Charge par slot dans la fenêtre (secondes occupées). */
   chargeParSlot: Map<string, number>
+  ratioChargeParSlot: Map<string, number | null>
   /** Pic d'effectif simultané demandé par groupe. */
   picEffectifParGroupe: Map<string, number>
 }
@@ -34,6 +40,8 @@ export interface EntreeIndicateurs {
   fenetre: { debut: number; fin: number }
   /** Instant de référence pour le calcul des retards (secondes relatives). */
   maintenantSeconds: number
+  zones?: ZonesStabilite
+  secondesOuvertesParSlot?: ReadonlyMap<string, number | null>
 }
 
 function cleSegment(s: PlanSegment): string {
@@ -70,10 +78,12 @@ export function calculerIndicateurs(entree: EntreeIndicateurs): IndicateursCompa
     ofAvecOperation.set(op.orderId, liste)
   }
   let ofIncomplets = 0
+  let ofSansEcheance = 0
   for (const [orderId, ops] of ofAvecOperation) {
     const complet = ops.every(op => (parOperation.get(op.id) ?? []).length > 0)
     if (complet) ofComplets.add(orderId)
     else ofIncomplets++
+    if (!ops.some(op => op.dueSeconds !== undefined)) ofSansEcheance++
   }
 
   // Retards : pour chaque OF terminé (toutes opérations placées) avec échéance.
@@ -96,6 +106,7 @@ export function calculerIndicateurs(entree: EntreeIndicateurs): IndicateursCompa
   // Déplacements par rapport à la référence : opérations dont les segments diffèrent.
   let operationsDeplacees = 0
   let decalageAbsoluSeconds = 0
+  const operationsDeplaceesParZone = new Map<Zone, number>([['gelee', 0], ['limitee', 0], ['libre', 0]])
   if (segmentsReference) {
     const refParOperation = new Map<string, PlanSegment[]>()
     for (const s of segmentsReference) {
@@ -121,6 +132,10 @@ export function calculerIndicateurs(entree: EntreeIndicateurs): IndicateursCompa
         if (debutCourant !== null && debutReference !== null) {
           decalageAbsoluSeconds += Math.abs(debutCourant - debutReference)
         }
+        if (entree.zones) {
+          const zone = zoneDeplacement(reference, courant, entree.zones)
+          operationsDeplaceesParZone.set(zone, (operationsDeplaceesParZone.get(zone) ?? 0) + 1)
+        }
       }
     }
   }
@@ -131,6 +146,25 @@ export function calculerIndicateurs(entree: EntreeIndicateurs): IndicateursCompa
     const debut = Math.max(s.start, fenetre.debut)
     const fin = Math.min(s.end, fenetre.fin)
     chargeParSlot.set(s.slotId, (chargeParSlot.get(s.slotId) ?? 0) + Math.max(0, fin - debut))
+  }
+
+  const operationsAvecSetup = new Set<string>()
+  let setupSeconds = 0
+  for (const segment of segmentsFenetre) {
+    const setup = segment.phases?.setup ?? 0
+    if (setup <= 0) continue
+    const debut = Math.max(segment.start, fenetre.debut)
+    const fin = Math.min(segment.start + setup, segment.end, fenetre.fin)
+    const secondes = Math.max(0, fin - debut)
+    if (secondes > 0) operationsAvecSetup.add(segment.operationId)
+    setupSeconds += secondes
+  }
+  const ratioChargeParSlot = new Map<string, number | null>()
+  const slotIds = new Set([...chargeParSlot.keys(), ...(entree.secondesOuvertesParSlot?.keys() ?? [])])
+  for (const slotId of slotIds) {
+    const disponibles = entree.secondesOuvertesParSlot?.get(slotId)
+    const charge = chargeParSlot.get(slotId) ?? 0
+    ratioChargeParSlot.set(slotId, disponibles !== null && disponibles !== undefined && disponibles > 0 ? charge / disponibles : null)
   }
 
   const analyse = analyserEffectifsPlan({
@@ -146,12 +180,17 @@ export function calculerIndicateurs(entree: EntreeIndicateurs): IndicateursCompa
 
   return {
     ofIncomplets,
+    ofSansEcheance,
     retardCumuleSeconds,
     retardMaxSeconds,
     ofUrgentsEnRetard,
     operationsDeplacees,
     decalageAbsoluSeconds,
+    operationsDeplaceesParZone,
+    setupCount: operationsAvecSetup.size,
+    setupSeconds,
     chargeParSlot,
+    ratioChargeParSlot,
     picEffectifParGroupe,
   }
 }
@@ -159,11 +198,21 @@ export function calculerIndicateurs(entree: EntreeIndicateurs): IndicateursCompa
 /** Écart entre deux jeux d'indicateurs (comparaison de scénarios, CMP-01). */
 export interface EcartsIndicateurs {
   ofIncomplets: number
+  ofSansEcheance: number
   retardCumuleSeconds: number
   retardMaxSeconds: number
   ofUrgentsEnRetard: number
   operationsDeplacees: number
   decalageAbsoluSeconds: number
+  setupCount: number
+  setupSeconds: number
+}
+
+export interface EcartsIndicateursDetaille extends EcartsIndicateurs {
+  operationsDeplaceesParZone: Record<Zone, number>
+  chargeParSlot: Record<string, number>
+  ratioChargeParSlot: Record<string, number | null>
+  picEffectifParGroupe: Record<string, number>
 }
 
 export function comparerIndicateurs(
@@ -172,10 +221,40 @@ export function comparerIndicateurs(
 ): EcartsIndicateurs {
   return {
     ofIncomplets: variante.ofIncomplets - reference.ofIncomplets,
+    ofSansEcheance: variante.ofSansEcheance - reference.ofSansEcheance,
     retardCumuleSeconds: variante.retardCumuleSeconds - reference.retardCumuleSeconds,
     retardMaxSeconds: variante.retardMaxSeconds - reference.retardMaxSeconds,
     ofUrgentsEnRetard: variante.ofUrgentsEnRetard - reference.ofUrgentsEnRetard,
     operationsDeplacees: variante.operationsDeplacees - reference.operationsDeplacees,
     decalageAbsoluSeconds: variante.decalageAbsoluSeconds - reference.decalageAbsoluSeconds,
+    setupCount: variante.setupCount - reference.setupCount,
+    setupSeconds: variante.setupSeconds - reference.setupSeconds,
+  }
+}
+
+function differenceMap(reference: Map<string, number>, variante: Map<string, number>): Record<string, number> {
+  const keys = new Set([...reference.keys(), ...variante.keys()])
+  return Object.fromEntries([...keys].sort().map(key => [key, (variante.get(key) ?? 0) - (reference.get(key) ?? 0)]))
+}
+
+export function comparerIndicateursDetaille(
+  reference: IndicateursComparaison,
+  variante: IndicateursComparaison,
+): EcartsIndicateursDetaille {
+  const zones: Zone[] = ['gelee', 'limitee', 'libre']
+  const ratioKeys = new Set([...reference.ratioChargeParSlot.keys(), ...variante.ratioChargeParSlot.keys()])
+  return {
+    ...comparerIndicateurs(reference, variante),
+    operationsDeplaceesParZone: Object.fromEntries(zones.map(zone => [
+      zone,
+      (variante.operationsDeplaceesParZone.get(zone) ?? 0) - (reference.operationsDeplaceesParZone.get(zone) ?? 0),
+    ])) as Record<Zone, number>,
+    chargeParSlot: differenceMap(reference.chargeParSlot, variante.chargeParSlot),
+    ratioChargeParSlot: Object.fromEntries([...ratioKeys].sort().map(key => {
+      const avant = reference.ratioChargeParSlot.get(key)
+      const apres = variante.ratioChargeParSlot.get(key)
+      return [key, avant === null || avant === undefined || apres === null || apres === undefined ? null : apres - avant]
+    })),
+    picEffectifParGroupe: differenceMap(reference.picEffectifParGroupe, variante.picEffectifParGroupe),
   }
 }

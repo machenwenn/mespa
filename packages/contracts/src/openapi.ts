@@ -328,6 +328,24 @@ export function buildOpenApi(): OpenApiDocument {
           responses: { 202: { description: 'Simulation acceptée', ...jsonRef('SimulationAccepted') }, ...problemResponses('401', '403', '404', '409', '412', '422', '428') },
         },
       },
+      '/api/v1/sections/{id}/scenarios': {
+        get: {
+          summary: 'Lister les scénarios persistés d’une section avec pagination keyset',
+          security,
+          parameters: [
+            { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 50, default: 20 } },
+            { name: 'cursor', in: 'query', schema: { type: 'string' } },
+          ],
+          responses: { 200: { description: 'Scénarios et jobs relus depuis PostgreSQL', ...jsonRef('ScenarioListResponse') }, ...problemResponses('401', '403', '404', '422') },
+        },
+      },
+      '/api/v1/sections/{id}/scenario-options': {
+        get: {
+          summary: 'Lire les OF, ressources, permissions et la version pour paramétrer un scénario',
+          security,
+          responses: { 200: { description: 'Options réelles sans données de substitution', ...jsonRef('ScenarioOptionsResponse') }, ...problemResponses('401', '403', '404') },
+        },
+      },
       '/api/v1/simulations/{id}': {
         get: {
           summary: 'Résultat, indicateurs, statuts et explications d’une simulation',
@@ -384,11 +402,22 @@ export function buildOpenApi(): OpenApiDocument {
           responses: { 200: { description: 'Aperçu chiffré sans mutation', ...jsonRef('ProfilePreviewResponse') }, ...problemResponses('401', '403', '404', '422') },
         },
       },
+      '/api/v1/sections/{id}/compare': {
+        get: {
+          summary: 'Comparer les indicateurs de deux versions engagées',
+          security,
+          parameters: [
+            { name: 'from', in: 'query', required: true, schema: { type: 'integer', minimum: 0 } },
+            { name: 'to', in: 'query', required: true, schema: { type: 'integer', minimum: 0 } },
+          ],
+          responses: { 200: { description: 'Écarts signés calculés par le domaine', ...jsonRef('VersionComparisonResponse') }, ...problemResponses('401', '403', '404', '422') },
+        },
+      },
       '/api/v1/sections/{id}/versions': {
         get: {
-          summary: 'Versions du plan et différences autorisées',
+          summary: 'Versions du plan, auteurs, paramètres et différences autorisées',
           security,
-          responses: { 200: { description: 'Historique', content: { 'application/json': { schema: { type: 'array', items: { $ref: '#/components/schemas/VersionSummary' } } } } }, ...problemResponses('401', '403', '404') },
+          responses: { 200: { description: 'Historique', ...jsonRef('VersionListResponse') }, ...problemResponses('401', '403', '404') },
         },
       },
       '/api/v1/versions/{id}/restore-preview': {
@@ -812,42 +841,104 @@ export function buildOpenApi(): OpenApiDocument {
             violations: { type: 'array', items: { $ref: '#/components/schemas/VerificationViolation' } },
           },
         },
-        SimulationView: {
+        SimulationSummary: {
           type: 'object',
-          additionalProperties: false,
           required: [
-            'schemaVersion', 'simulationId', 'sectionId', 'cycle', 'label', 'parentSimulationId',
-            'createdAt', 'updatedAt', 'resultat', 'correlationId',
+            'schemaVersion', 'simulationId', 'sectionId', 'cycle', 'label', 'parentSimulationId', 'authorId',
+            'createdAt', 'updatedAt', 'job', 'solverStatus', 'verificationDecision', 'referenceDate',
+            'horizonSeconds', 'selection', 'profileId', 'profileVersion', 'planVersion', 'planVersionId', 'correlationId',
           ],
           properties: {
             schemaVersion: { const: 1 },
-            simulationId: { type: 'string', format: 'uuid' },
-            sectionId: { type: 'string', format: 'uuid' },
+            simulationId: uuid,
+            sectionId: uuid,
             cycle: { type: 'string', enum: ['DRAFT', 'APPLIED', 'DISCARDED', 'STALE'] },
             label: { type: 'string' },
             parentSimulationId: { type: ['string', 'null'], format: 'uuid' },
-            createdAt: { type: 'string', format: 'date-time' },
-            updatedAt: { type: 'string', format: 'date-time' },
-            resultat: {
-              type: ['object', 'null'],
-              required: ['solverStatus', 'payload', 'createdAt'],
-              properties: {
-                solverStatus: { type: 'string', enum: ['OPTIMAL', 'FEASIBLE', 'INFEASIBLE', 'UNKNOWN'] },
-                payload: {
-                  type: 'object',
-                  required: ['verificationScope', 'verification'],
-                  properties: {
-                    verificationScope: { type: 'string', enum: ['supported-constraints', 'original-snapshot'] },
-                    verification: { $ref: '#/components/schemas/SolutionVerification' },
-                  },
-                },
-                createdAt: { type: 'string', format: 'date-time' },
-              },
-            },
+            authorId: { type: ['string', 'null'], format: 'uuid' },
+            createdAt: iso,
+            updatedAt: iso,
+            job: { $ref: '#/components/schemas/JobView' },
+            solverStatus: { type: ['string', 'null'], enum: ['OPTIMAL', 'FEASIBLE', 'INFEASIBLE', 'UNKNOWN', null] },
+            verificationDecision: { type: ['string', 'null'], enum: ['ACCEPTED', 'REJECTED', null] },
+            referenceDate: { type: ['string', 'null'], format: 'date-time' },
+            horizonSeconds: { type: ['integer', 'null'], minimum: 1 },
+            selection: { type: 'array', items: uuid },
+            profileId: { type: ['string', 'null'], format: 'uuid' },
+            profileVersion: { type: ['integer', 'null'], minimum: 1 },
+            planVersion: { type: ['integer', 'null'], minimum: 0 },
+            planVersionId: { type: ['string', 'null'], format: 'uuid' },
             correlationId: { type: 'string', format: 'uuid' },
           },
         },
-        JobView: { type: 'object' },
+        SimulationView: {
+          allOf: [{ $ref: '#/components/schemas/SimulationSummary' }],
+          type: 'object',
+          required: ['input', 'inputError', 'resultat', 'permissions'],
+          properties: {
+            input: { type: ['object', 'null'] },
+            inputError: { type: ['string', 'null'] },
+            resultat: {
+              type: ['object', 'null'],
+              required: ['solverStatus', 'payload', 'verification', 'createdAt'],
+              properties: {
+                solverStatus: { type: 'string', enum: ['OPTIMAL', 'FEASIBLE', 'INFEASIBLE', 'UNKNOWN'] },
+                payload: { type: 'object' },
+                verification: { anyOf: [{ $ref: '#/components/schemas/SolutionVerification' }, { type: 'null' }] },
+                createdAt: iso,
+              },
+            },
+            permissions: { type: 'array', items: { type: 'string' } },
+          },
+        },
+        ScenarioListResponse: {
+          type: 'object',
+          required: ['schemaVersion', 'sectionId', 'scenarios', 'correlationId'],
+          properties: {
+            schemaVersion: { const: 1 },
+            sectionId: uuid,
+            scenarios: { type: 'array', items: { $ref: '#/components/schemas/SimulationSummary' } },
+            nextCursor: { type: 'string' },
+            correlationId: { type: 'string', format: 'uuid' },
+          },
+        },
+        ScenarioOptionsResponse: {
+          type: 'object',
+          required: ['schemaVersion', 'sectionId', 'serverTime', 'planVersion', 'workOrders', 'resources', 'permissions', 'correlationId'],
+          properties: {
+            schemaVersion: { const: 1 },
+            sectionId: uuid,
+            serverTime: iso,
+            planVersion: { type: 'integer', minimum: 0 },
+            workOrders: { type: 'array', items: { type: 'object' } },
+            resources: { type: 'array', items: { type: 'object' } },
+            permissions: { type: 'array', items: { type: 'string' } },
+            correlationId: { type: 'string', format: 'uuid' },
+          },
+        },
+        JobView: {
+          type: 'object',
+          required: [
+            'schemaVersion', 'jobId', 'simulationId', 'sectionId', 'state', 'progress', 'attempt',
+            'createdAt', 'updatedAt', 'finishedAt', 'elapsedSeconds', 'budgetSeconds', 'lastError', 'correlationId',
+          ],
+          properties: {
+            schemaVersion: { const: 1 },
+            jobId: uuid,
+            simulationId: uuid,
+            sectionId: uuid,
+            state: { type: 'string', enum: ['QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'CANCELLED'] },
+            progress: { type: ['number', 'null'], minimum: 0, maximum: 1 },
+            attempt: { type: 'integer', minimum: 0 },
+            createdAt: iso,
+            updatedAt: iso,
+            finishedAt: { type: ['string', 'null'], format: 'date-time' },
+            elapsedSeconds: { type: 'integer', minimum: 0 },
+            budgetSeconds: { type: ['integer', 'null'], minimum: 1 },
+            lastError: { type: ['string', 'null'] },
+            correlationId: { type: 'string', format: 'uuid' },
+          },
+        },
         MoveResult: { type: 'object' },
         LockResult: { type: 'object' },
         PlanProjection: {
@@ -885,6 +976,28 @@ export function buildOpenApi(): OpenApiDocument {
           },
         },
         VersionSummary: { type: 'object' },
+        VersionListResponse: {
+          type: 'object',
+          required: ['schemaVersion', 'sectionId', 'versions', 'correlationId'],
+          properties: {
+            schemaVersion: { const: 1 },
+            sectionId: uuid,
+            versions: { type: 'array', items: { $ref: '#/components/schemas/VersionSummary' } },
+            correlationId: { type: 'string', format: 'uuid' },
+          },
+        },
+        VersionComparisonResponse: {
+          type: 'object',
+          required: ['schemaVersion', 'sectionId', 'from', 'to', 'ecarts', 'correlationId'],
+          properties: {
+            schemaVersion: { const: 1 },
+            sectionId: uuid,
+            from: { type: 'object' },
+            to: { type: 'object' },
+            ecarts: { type: 'object' },
+            correlationId: { type: 'string', format: 'uuid' },
+          },
+        },
       },
       securitySchemes: {
         sessionCookie: { type: 'apiKey', in: 'cookie', name: 'mespa_session' },

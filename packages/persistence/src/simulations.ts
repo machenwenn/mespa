@@ -5,7 +5,7 @@
 import type { SolutionVerification } from '@mespa/contracts'
 import type { PoolClient } from 'pg'
 
-import { appendAudit } from './planning.js'
+import { appendAudit, appendOutbox } from './planning.js'
 
 // ---------------------------------------------------------------------------
 // Entrées de simulation (photographies immuables et empreintées)
@@ -163,6 +163,57 @@ export async function transitionSimulation(
     [simulationId, vers, depuis],
   )
   return (r.rowCount ?? 0) > 0
+}
+
+export async function invaliderSimulationsReference(
+  client: PoolClient,
+  input: { sectionId: string; exceptSimulationId: string | null; planVersionId: string; acteurId: string; correlationId: string; now: Date },
+): Promise<string[]> {
+  const stale = await client.query<{ id: string }>(
+    `WITH cibles AS (
+       SELECT s.id FROM simulation s
+       JOIN simulation_input si ON si.id = s.input_id
+       WHERE s.section_id = $1 AND s.cycle = 'DRAFT'
+         AND ($2::uuid IS NULL OR s.id <> $2::uuid)
+         AND COALESCE(si.payload->'sourceRevision'->>'planVersionId', '') <> $3
+       ORDER BY s.id FOR UPDATE OF s
+     ), maj AS (
+       UPDATE simulation s SET cycle = 'STALE', updated_at = $4
+       FROM cibles c WHERE s.id = c.id RETURNING s.id
+     )
+     SELECT id FROM maj ORDER BY id`,
+    [input.sectionId, input.exceptSimulationId, input.planVersionId, input.now],
+  )
+  const simulationIds = stale.rows.map(row => row.id)
+  if (simulationIds.length === 0) return []
+  await client.query(
+    `UPDATE simulation_preview SET invalidated_at = $2
+     WHERE simulation_id = ANY($1::uuid[]) AND consumed_at IS NULL AND invalidated_at IS NULL`,
+    [simulationIds, input.now],
+  )
+  await client.query(
+    `UPDATE job SET state = 'CANCELLED', finished_at = $2, updated_at = $2,
+       lease_worker_id = NULL, lease_expires_at = NULL
+     WHERE simulation_id = ANY($1::uuid[]) AND state IN ('QUEUED', 'RUNNING')`,
+    [simulationIds, input.now],
+  )
+  await appendAudit(client, {
+    actorId: input.acteurId,
+    action: 'simulation.stale',
+    entity: 'section',
+    entityId: input.sectionId,
+    scope: `section:${input.sectionId}`,
+    correlationId: input.correlationId,
+    result: 'ok',
+    motive: 'La référence du plan a été remplacée par une nouvelle version',
+    payload: { simulationIds, planVersionId: input.planVersionId },
+  })
+  await appendOutbox(client, input.sectionId, 'simulation.stale', {
+    simulationIds,
+    planVersionId: input.planVersionId,
+    correlationId: input.correlationId,
+  })
+  return simulationIds
 }
 
 // ---------------------------------------------------------------------------
