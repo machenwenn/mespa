@@ -116,6 +116,8 @@ export function aggregatePerformanceReports(reports) {
             variant: cell.variant,
             horizonDays: cell.horizonDays,
             sessions,
+            sessionIndex: report.load?.sessionIndex ?? 0,
+            sectionKey: report.load?.sectionKey ?? null,
             concurrent,
             series: seriesResult,
           })
@@ -166,12 +168,12 @@ function markdown(report) {
     `- Verdict : **${report.status}**`,
     `- Exécutions évaluées : ${report.executions.length}`,
     '',
-    '| Profil | Variante | Horizon | Sessions | Concurrent | Séries |',
-    '|---|---|---:|---:|---|---|',
+    '| Profil | Variante | Horizon | Section | Sessions | Index | Concurrent | Séries |',
+    '|---|---|---:|---|---:|---:|---|---|',
   ]
   for (const execution of report.executions) {
     const series = Object.entries(execution.series).map(([id, value]) => `${id}=${value.count}/${value.p95Ms ?? 'n/a'}ms`).join(', ')
-    lines.push(`| ${execution.profile} | ${execution.variant} | ${execution.horizonDays} | ${execution.sessions} | ${execution.concurrent} | ${series} |`)
+    lines.push(`| ${execution.profile} | ${execution.variant} | ${execution.horizonDays} | ${execution.sectionKey ?? '—'} | ${execution.sessions} | ${execution.sessionIndex} | ${execution.concurrent} | ${series} |`)
   }
   lines.push('', '## Écarts', '', ...report.reasons.map(reason => `- ${reason}`), '')
   return lines.join('\n')

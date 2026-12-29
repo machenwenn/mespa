@@ -97,6 +97,8 @@ test('PERF-02 · agrégat complet évalue les dix cellules, les sections ATELIER
   const aggregate = aggregatePerformanceReports(reports)
   assert.equal(aggregate.status, 'réussi')
   assert.equal(aggregate.executions.length, 72)
+  assert.equal(aggregate.executions[0].sectionKey, 'A')
+  assert.equal(aggregate.executions[0].sessionIndex, 0)
   assert.deepEqual(aggregate.reasons, [])
 })
 
