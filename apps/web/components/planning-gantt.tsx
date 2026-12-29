@@ -459,6 +459,7 @@ export function PlanningGantt({ sectionId, initialFrom, initialTo, onViewportCha
 
   const cancelDrag = useCallback(() => {
     preparationGenerationRef.current += 1
+    setPreparing(false)
     updateDrag(null)
     if (pendingRefreshRef.current) {
       pendingRefreshRef.current = false

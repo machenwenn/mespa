@@ -363,7 +363,7 @@ function customViolations(cas: CasIndustriel, result: ResultatIndustriel): strin
     const slot = slots.get(slotId)!
     ordered.forEach((current, index) => {
       const previousKey = index > 0 ? ordered[index - 1]!.setupKey : slot.initialSetupKey
-      const base = current.operation?.phases.setup ?? current.reservation?.setupSeconds ?? 0
+      const base = current.operation?.phases.setup ?? current.reservation?.baseSetupSeconds ?? current.reservation?.setupSeconds ?? 0
       const setupKey = current.operation?.setupKey ?? current.reservation?.setupKey
       const expected = expectedSetup(cas, setupKey, base, previousKey)
       const observed = current.operation ? states.get(current.operation.id)?.setupSeconds : current.reservation?.setupSeconds

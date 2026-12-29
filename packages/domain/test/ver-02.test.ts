@@ -238,6 +238,40 @@ describe('VER-02 · contrôle contre la photographie originale', () => {
     }
   })
 
+  it('conserve une solution vérifiée quand la dernière passe est interrompue sans solution', () => {
+    const input = validerSimulationInputCourante(createVer02Input())
+    const result = createVer02Result(input)
+    result.status = 'FEASIBLE'
+    result.levelReached = result.objective.length - 1
+    const last = result.objective.at(-1)!
+    last.status = 'UNKNOWN'
+    last.value = null
+    delete last.bound
+    delete last.optimalityGap
+
+    const decision = verifyOriginalSolution({ input, result, checkedAt })
+    expect(decision).toMatchObject({
+      decision: 'ACCEPTED',
+      physicalValid: true,
+      complete: true,
+      solverStatus: 'FEASIBLE',
+      optimalityDeclared: false,
+      violations: [],
+    })
+
+    const invented = structuredClone(result)
+    invented.objective.at(-1)!.value = last.referenceValue ?? 0
+    const rejected = verifyOriginalSolution({ input, result: invented, checkedAt })
+    expect(rejected.decision).toBe('REJECTED')
+    expect(rejected.violations).toContainEqual(expect.objectContaining({
+      code: 'OBJECTIVE_MISMATCH',
+      entity: 'objective',
+      entityId: last.name,
+      expected: null,
+      observed: last.referenceValue ?? 0,
+    }))
+  })
+
   it('distingue un résultat partiel physiquement valide de sa candidature à engagement', () => {
     const input = validerSimulationInputCourante(createVer02Input())
     const result = createVer02PartialResult(input)

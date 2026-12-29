@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import unittest
 
+from ortools.sat.python import cp_model
+
 from mespa_proto import cpsat
 from mespa_proto.industrial_validate import validate_industrial
 from mespa_proto.model import IndustrialProblem
@@ -154,6 +156,36 @@ class TestPri02Stability(unittest.TestCase):
         self.assertEqual(states["B"].first_start, 0)
         self.assertEqual(solution.weighted_tardiness, 0)
         self.assertEqual(solution.stability[0]["totalPenalty"], 0)
+
+    def test_la_passe_suivante_recoit_la_solution_precedente_en_hinte(self):
+        data = case(
+            [operation("A", "OF-A", ["M1"])],
+            horizon=3600,
+            slots=[{"id": "M1", "resourceId": "R-M1", "initialSetupKey": None, "windows": [{"start": 0, "end": 3600}]}],
+        )
+        problem = IndustrialProblem.from_dict(data)
+        original_solve = cp_model.CpSolver.Solve
+        hints = []
+
+        def observing_solve(solver, model):
+            proto = model.Proto()
+            hints.append({
+                proto.variables[index].name: value
+                for index, value in zip(proto.solution_hint.vars, proto.solution_hint.values)
+            })
+            return original_solve(solver, model)
+
+        cp_model.CpSolver.Solve = observing_solve
+        try:
+            solution = cpsat.solve_industrial(problem, time_limit_sec=10, threads=1, seed=42)
+        finally:
+            cp_model.CpSolver.Solve = original_solve
+
+        self.assertEqual(validate_industrial(problem, solution), [])
+        self.assertEqual(solution.status, "OPTIMAL")
+        self.assertGreaterEqual(len(hints), 2)
+        self.assertNotIn("placed_A", hints[0])
+        self.assertEqual(hints[1].get("placed_A"), 1)
 
     def test_interruption_avec_solution_ne_prétend_pas_optimalité_globale(self):
         data = workforce_case(

@@ -17,7 +17,7 @@ Les contrôles Node, les tests de paquets et les essais PostgreSQL apportent des
 | ADM-02 | [MES-026](../missions/MES-026.md) · [Preuve locale en revue](MES-026-preuve.md) · Un administrateur configure un atelier et libère un OF sans SQL manuel. |
 | GNT-02 | [MES-027](../missions/MES-027.md) · Deux sessions convergent après une translation stricte, un conflit et une reconnexion. |
 | CMP-02 | [MES-028](../missions/MES-028.md) · L’ordonnanceur compare, confirme une sélection et prépare une restauration depuis le navigateur. |
-| E2E-02 | [MES-029](../missions/MES-029.md) · Deux navigateurs traversent le système réel, y compris calcul, conflit et redémarrage. |
+| E2E-02 | [MES-029](../missions/MES-029.md) · [Preuve locale en revue](MES-029-preuve.md) · Deux navigateurs traversent le système réel, y compris calcul, conflit et redémarrage. |
 | PERF-02 | [MES-030](../missions/MES-030.md) · Mesurer le trajet complet de 1 000 opérations et vérifier une restauration isolée. |
 | REC-02 | [MES-031](../missions/MES-031.md) · Un dossier de preuves permet de décider si l’essai sur site peut commencer. |
 | OPS-02 | [MES-030](../missions/MES-030.md) · Reprise sur instance distincte et mesures de perte et de délai. |

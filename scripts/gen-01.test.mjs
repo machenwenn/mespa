@@ -39,7 +39,7 @@ test('GEN-01 · les jeux versionnés correspondent à leur manifeste', () => {
   const dossier = join(racine, 'examples', 'jeux')
   const manifest = JSON.parse(readFileSync(join(dossier, 'manifest.json'), 'utf8'))
   assert.ok(manifest.jeux.length >= 2)
-  const fichiers = readdirSync(dossier).filter(f => f.endsWith('.json') && f !== 'manifest.json')
+  const fichiers = readdirSync(dossier).filter(f => f.endsWith('.json') && f !== 'manifest.json' && !f.endsWith('.manifest.json'))
   assert.deepEqual(fichiers.sort(), manifest.jeux.map(j => j.file).sort())
   for (const entree of manifest.jeux) {
     const jeu = JSON.parse(readFileSync(join(dossier, entree.file), 'utf8'))

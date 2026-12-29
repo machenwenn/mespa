@@ -1,0 +1,4037 @@
+{
+  "schema": "mespa-atelier-v1",
+  "profile": "ATELIER",
+  "generatorVersion": "1.0.0",
+  "seed": 42,
+  "origin": "2027-01-11T00:00:00.000Z",
+  "timezone": "Europe/Paris",
+  "horizonSeconds": 2592000,
+  "idNamespace": "6f1632d4-92f7-4f6f-9f32-9f32a42e0029",
+  "initialPlanStartSeconds": 259200,
+  "lockCount": 15,
+  "sections": [
+    {
+      "key": "A",
+      "code": "ATELIER-A",
+      "name": "Atelier A ATELIER"
+    },
+    {
+      "key": "B",
+      "code": "ATELIER-B",
+      "name": "Atelier B ATELIER"
+    }
+  ],
+  "machines": [
+    {
+      "key": "A-M1",
+      "sectionKey": "A",
+      "code": "M-A-1",
+      "slotLabel": "Slot A-1",
+      "initialSetupKey": "FAMILY-0"
+    },
+    {
+      "key": "A-M2",
+      "sectionKey": "A",
+      "code": "M-A-2",
+      "slotLabel": "Slot A-2",
+      "initialSetupKey": "FAMILY-0"
+    },
+    {
+      "key": "A-M3",
+      "sectionKey": "A",
+      "code": "M-A-3",
+      "slotLabel": "Slot A-3",
+      "initialSetupKey": "FAMILY-0"
+    },
+    {
+      "key": "A-M4",
+      "sectionKey": "A",
+      "code": "M-A-4",
+      "slotLabel": "Slot A-4",
+      "initialSetupKey": "FAMILY-0"
+    },
+    {
+      "key": "A-M5",
+      "sectionKey": "A",
+      "code": "M-A-5",
+      "slotLabel": "Slot A-5",
+      "initialSetupKey": "FAMILY-0"
+    },
+    {
+      "key": "A-M6",
+      "sectionKey": "A",
+      "code": "M-A-6",
+      "slotLabel": "Slot A-6",
+      "initialSetupKey": "FAMILY-0"
+    },
+    {
+      "key": "B-M1",
+      "sectionKey": "B",
+      "code": "M-B-1",
+      "slotLabel": "Slot B-1",
+      "initialSetupKey": "FAMILY-0"
+    },
+    {
+      "key": "B-M2",
+      "sectionKey": "B",
+      "code": "M-B-2",
+      "slotLabel": "Slot B-2",
+      "initialSetupKey": "FAMILY-0"
+    },
+    {
+      "key": "B-M3",
+      "sectionKey": "B",
+      "code": "M-B-3",
+      "slotLabel": "Slot B-3",
+      "initialSetupKey": "FAMILY-0"
+    },
+    {
+      "key": "B-M4",
+      "sectionKey": "B",
+      "code": "M-B-4",
+      "slotLabel": "Slot B-4",
+      "initialSetupKey": "FAMILY-0"
+    },
+    {
+      "key": "B-M5",
+      "sectionKey": "B",
+      "code": "M-B-5",
+      "slotLabel": "Slot B-5",
+      "initialSetupKey": "FAMILY-0"
+    },
+    {
+      "key": "B-M6",
+      "sectionKey": "B",
+      "code": "M-B-6",
+      "slotLabel": "Slot B-6",
+      "initialSetupKey": "FAMILY-0"
+    }
+  ],
+  "resourceGroups": [
+    {
+      "key": "G-A-1",
+      "sectionKey": "A",
+      "code": "G-A-1",
+      "machineKeys": [
+        "A-M1",
+        "A-M2"
+      ]
+    },
+    {
+      "key": "G-A-2",
+      "sectionKey": "A",
+      "code": "G-A-2",
+      "machineKeys": [
+        "A-M3",
+        "A-M4"
+      ]
+    },
+    {
+      "key": "G-A-3",
+      "sectionKey": "A",
+      "code": "G-A-3",
+      "machineKeys": [
+        "A-M5",
+        "A-M6"
+      ]
+    },
+    {
+      "key": "G-B-1",
+      "sectionKey": "B",
+      "code": "G-B-1",
+      "machineKeys": [
+        "B-M1",
+        "B-M2"
+      ]
+    },
+    {
+      "key": "G-B-2",
+      "sectionKey": "B",
+      "code": "G-B-2",
+      "machineKeys": [
+        "B-M3",
+        "B-M4"
+      ]
+    },
+    {
+      "key": "G-B-3",
+      "sectionKey": "B",
+      "code": "G-B-3",
+      "machineKeys": [
+        "B-M5",
+        "B-M6"
+      ]
+    }
+  ],
+  "workforcePools": [
+    {
+      "key": "P1",
+      "ownerSectionKey": "A",
+      "sharedSectionKeys": [],
+      "capacities": [
+        8,
+        5,
+        2
+      ],
+      "code": "P1"
+    },
+    {
+      "key": "P2",
+      "ownerSectionKey": "B",
+      "sharedSectionKeys": [],
+      "capacities": [
+        4,
+        3,
+        2
+      ],
+      "code": "P2"
+    },
+    {
+      "key": "P3",
+      "ownerSectionKey": "A",
+      "sharedSectionKeys": [
+        "B"
+      ],
+      "capacities": [
+        2,
+        1,
+        1
+      ],
+      "code": "P3"
+    }
+  ],
+  "shifts": [
+    {
+      "key": "MATIN",
+      "startHour": 6,
+      "endHour": 14
+    },
+    {
+      "key": "APRES_MIDI",
+      "startHour": 14,
+      "endHour": 22
+    },
+    {
+      "key": "NUIT",
+      "startHour": 22,
+      "endHour": 6
+    }
+  ],
+  "staffingWindows": [
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-11T06:00:00",
+      "endLocal": "2027-01-11T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-11T14:00:00",
+      "endLocal": "2027-01-11T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-11T22:00:00",
+      "endLocal": "2027-01-12T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-12T06:00:00",
+      "endLocal": "2027-01-12T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-12T14:00:00",
+      "endLocal": "2027-01-12T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-12T22:00:00",
+      "endLocal": "2027-01-13T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-13T06:00:00",
+      "endLocal": "2027-01-13T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-13T14:00:00",
+      "endLocal": "2027-01-13T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-13T22:00:00",
+      "endLocal": "2027-01-14T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-14T06:00:00",
+      "endLocal": "2027-01-14T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-14T14:00:00",
+      "endLocal": "2027-01-14T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-14T22:00:00",
+      "endLocal": "2027-01-15T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-15T06:00:00",
+      "endLocal": "2027-01-15T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-15T14:00:00",
+      "endLocal": "2027-01-15T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-15T22:00:00",
+      "endLocal": "2027-01-16T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-16T06:00:00",
+      "endLocal": "2027-01-16T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-16T14:00:00",
+      "endLocal": "2027-01-16T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-16T22:00:00",
+      "endLocal": "2027-01-17T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-17T06:00:00",
+      "endLocal": "2027-01-17T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-17T14:00:00",
+      "endLocal": "2027-01-17T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-17T22:00:00",
+      "endLocal": "2027-01-18T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-18T06:00:00",
+      "endLocal": "2027-01-18T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-18T14:00:00",
+      "endLocal": "2027-01-18T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-18T22:00:00",
+      "endLocal": "2027-01-19T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-19T06:00:00",
+      "endLocal": "2027-01-19T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-19T14:00:00",
+      "endLocal": "2027-01-19T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-19T22:00:00",
+      "endLocal": "2027-01-20T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-20T06:00:00",
+      "endLocal": "2027-01-20T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-20T14:00:00",
+      "endLocal": "2027-01-20T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-20T22:00:00",
+      "endLocal": "2027-01-21T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-21T06:00:00",
+      "endLocal": "2027-01-21T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-21T14:00:00",
+      "endLocal": "2027-01-21T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-21T22:00:00",
+      "endLocal": "2027-01-22T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-22T06:00:00",
+      "endLocal": "2027-01-22T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-22T14:00:00",
+      "endLocal": "2027-01-22T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-22T22:00:00",
+      "endLocal": "2027-01-23T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-23T06:00:00",
+      "endLocal": "2027-01-23T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-23T14:00:00",
+      "endLocal": "2027-01-23T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-23T22:00:00",
+      "endLocal": "2027-01-24T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-24T06:00:00",
+      "endLocal": "2027-01-24T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-24T14:00:00",
+      "endLocal": "2027-01-24T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-24T22:00:00",
+      "endLocal": "2027-01-25T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-25T06:00:00",
+      "endLocal": "2027-01-25T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-25T14:00:00",
+      "endLocal": "2027-01-25T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-25T22:00:00",
+      "endLocal": "2027-01-26T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-26T06:00:00",
+      "endLocal": "2027-01-26T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-26T14:00:00",
+      "endLocal": "2027-01-26T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-26T22:00:00",
+      "endLocal": "2027-01-27T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-27T06:00:00",
+      "endLocal": "2027-01-27T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-27T14:00:00",
+      "endLocal": "2027-01-27T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-27T22:00:00",
+      "endLocal": "2027-01-28T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-28T06:00:00",
+      "endLocal": "2027-01-28T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-28T14:00:00",
+      "endLocal": "2027-01-28T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-28T22:00:00",
+      "endLocal": "2027-01-29T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-29T06:00:00",
+      "endLocal": "2027-01-29T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-29T14:00:00",
+      "endLocal": "2027-01-29T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-29T22:00:00",
+      "endLocal": "2027-01-30T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-30T06:00:00",
+      "endLocal": "2027-01-30T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-30T14:00:00",
+      "endLocal": "2027-01-30T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-30T22:00:00",
+      "endLocal": "2027-01-31T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-31T06:00:00",
+      "endLocal": "2027-01-31T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-31T14:00:00",
+      "endLocal": "2027-01-31T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-01-31T22:00:00",
+      "endLocal": "2027-02-01T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-01T06:00:00",
+      "endLocal": "2027-02-01T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-01T14:00:00",
+      "endLocal": "2027-02-01T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-01T22:00:00",
+      "endLocal": "2027-02-02T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-02T06:00:00",
+      "endLocal": "2027-02-02T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-02T14:00:00",
+      "endLocal": "2027-02-02T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-02T22:00:00",
+      "endLocal": "2027-02-03T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-03T06:00:00",
+      "endLocal": "2027-02-03T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-03T14:00:00",
+      "endLocal": "2027-02-03T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-03T22:00:00",
+      "endLocal": "2027-02-04T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-04T06:00:00",
+      "endLocal": "2027-02-04T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-04T14:00:00",
+      "endLocal": "2027-02-04T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-04T22:00:00",
+      "endLocal": "2027-02-05T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-05T06:00:00",
+      "endLocal": "2027-02-05T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-05T14:00:00",
+      "endLocal": "2027-02-05T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-05T22:00:00",
+      "endLocal": "2027-02-06T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-06T06:00:00",
+      "endLocal": "2027-02-06T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-06T14:00:00",
+      "endLocal": "2027-02-06T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-06T22:00:00",
+      "endLocal": "2027-02-07T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-07T06:00:00",
+      "endLocal": "2027-02-07T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-07T14:00:00",
+      "endLocal": "2027-02-07T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-07T22:00:00",
+      "endLocal": "2027-02-08T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-08T06:00:00",
+      "endLocal": "2027-02-08T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-08T14:00:00",
+      "endLocal": "2027-02-08T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-08T22:00:00",
+      "endLocal": "2027-02-09T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-09T06:00:00",
+      "endLocal": "2027-02-09T14:00:00",
+      "headcount": 8
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-09T14:00:00",
+      "endLocal": "2027-02-09T22:00:00",
+      "headcount": 5
+    },
+    {
+      "poolKey": "P1",
+      "startLocal": "2027-02-09T22:00:00",
+      "endLocal": "2027-02-10T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-11T06:00:00",
+      "endLocal": "2027-01-11T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-11T14:00:00",
+      "endLocal": "2027-01-11T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-11T22:00:00",
+      "endLocal": "2027-01-12T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-12T06:00:00",
+      "endLocal": "2027-01-12T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-12T14:00:00",
+      "endLocal": "2027-01-12T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-12T22:00:00",
+      "endLocal": "2027-01-13T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-13T06:00:00",
+      "endLocal": "2027-01-13T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-13T14:00:00",
+      "endLocal": "2027-01-13T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-13T22:00:00",
+      "endLocal": "2027-01-14T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-14T06:00:00",
+      "endLocal": "2027-01-14T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-14T14:00:00",
+      "endLocal": "2027-01-14T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-14T22:00:00",
+      "endLocal": "2027-01-15T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-15T06:00:00",
+      "endLocal": "2027-01-15T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-15T14:00:00",
+      "endLocal": "2027-01-15T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-15T22:00:00",
+      "endLocal": "2027-01-16T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-16T06:00:00",
+      "endLocal": "2027-01-16T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-16T14:00:00",
+      "endLocal": "2027-01-16T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-16T22:00:00",
+      "endLocal": "2027-01-17T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-17T06:00:00",
+      "endLocal": "2027-01-17T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-17T14:00:00",
+      "endLocal": "2027-01-17T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-17T22:00:00",
+      "endLocal": "2027-01-18T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-18T06:00:00",
+      "endLocal": "2027-01-18T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-18T14:00:00",
+      "endLocal": "2027-01-18T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-18T22:00:00",
+      "endLocal": "2027-01-19T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-19T06:00:00",
+      "endLocal": "2027-01-19T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-19T14:00:00",
+      "endLocal": "2027-01-19T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-19T22:00:00",
+      "endLocal": "2027-01-20T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-20T06:00:00",
+      "endLocal": "2027-01-20T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-20T14:00:00",
+      "endLocal": "2027-01-20T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-20T22:00:00",
+      "endLocal": "2027-01-21T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-21T06:00:00",
+      "endLocal": "2027-01-21T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-21T14:00:00",
+      "endLocal": "2027-01-21T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-21T22:00:00",
+      "endLocal": "2027-01-22T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-22T06:00:00",
+      "endLocal": "2027-01-22T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-22T14:00:00",
+      "endLocal": "2027-01-22T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-22T22:00:00",
+      "endLocal": "2027-01-23T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-23T06:00:00",
+      "endLocal": "2027-01-23T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-23T14:00:00",
+      "endLocal": "2027-01-23T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-23T22:00:00",
+      "endLocal": "2027-01-24T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-24T06:00:00",
+      "endLocal": "2027-01-24T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-24T14:00:00",
+      "endLocal": "2027-01-24T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-24T22:00:00",
+      "endLocal": "2027-01-25T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-25T06:00:00",
+      "endLocal": "2027-01-25T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-25T14:00:00",
+      "endLocal": "2027-01-25T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-25T22:00:00",
+      "endLocal": "2027-01-26T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-26T06:00:00",
+      "endLocal": "2027-01-26T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-26T14:00:00",
+      "endLocal": "2027-01-26T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-26T22:00:00",
+      "endLocal": "2027-01-27T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-27T06:00:00",
+      "endLocal": "2027-01-27T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-27T14:00:00",
+      "endLocal": "2027-01-27T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-27T22:00:00",
+      "endLocal": "2027-01-28T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-28T06:00:00",
+      "endLocal": "2027-01-28T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-28T14:00:00",
+      "endLocal": "2027-01-28T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-28T22:00:00",
+      "endLocal": "2027-01-29T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-29T06:00:00",
+      "endLocal": "2027-01-29T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-29T14:00:00",
+      "endLocal": "2027-01-29T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-29T22:00:00",
+      "endLocal": "2027-01-30T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-30T06:00:00",
+      "endLocal": "2027-01-30T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-30T14:00:00",
+      "endLocal": "2027-01-30T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-30T22:00:00",
+      "endLocal": "2027-01-31T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-31T06:00:00",
+      "endLocal": "2027-01-31T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-31T14:00:00",
+      "endLocal": "2027-01-31T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-01-31T22:00:00",
+      "endLocal": "2027-02-01T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-01T06:00:00",
+      "endLocal": "2027-02-01T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-01T14:00:00",
+      "endLocal": "2027-02-01T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-01T22:00:00",
+      "endLocal": "2027-02-02T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-02T06:00:00",
+      "endLocal": "2027-02-02T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-02T14:00:00",
+      "endLocal": "2027-02-02T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-02T22:00:00",
+      "endLocal": "2027-02-03T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-03T06:00:00",
+      "endLocal": "2027-02-03T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-03T14:00:00",
+      "endLocal": "2027-02-03T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-03T22:00:00",
+      "endLocal": "2027-02-04T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-04T06:00:00",
+      "endLocal": "2027-02-04T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-04T14:00:00",
+      "endLocal": "2027-02-04T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-04T22:00:00",
+      "endLocal": "2027-02-05T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-05T06:00:00",
+      "endLocal": "2027-02-05T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-05T14:00:00",
+      "endLocal": "2027-02-05T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-05T22:00:00",
+      "endLocal": "2027-02-06T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-06T06:00:00",
+      "endLocal": "2027-02-06T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-06T14:00:00",
+      "endLocal": "2027-02-06T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-06T22:00:00",
+      "endLocal": "2027-02-07T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-07T06:00:00",
+      "endLocal": "2027-02-07T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-07T14:00:00",
+      "endLocal": "2027-02-07T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-07T22:00:00",
+      "endLocal": "2027-02-08T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-08T06:00:00",
+      "endLocal": "2027-02-08T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-08T14:00:00",
+      "endLocal": "2027-02-08T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-08T22:00:00",
+      "endLocal": "2027-02-09T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-09T06:00:00",
+      "endLocal": "2027-02-09T14:00:00",
+      "headcount": 4
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-09T14:00:00",
+      "endLocal": "2027-02-09T22:00:00",
+      "headcount": 3
+    },
+    {
+      "poolKey": "P2",
+      "startLocal": "2027-02-09T22:00:00",
+      "endLocal": "2027-02-10T06:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-11T06:00:00",
+      "endLocal": "2027-01-11T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-11T14:00:00",
+      "endLocal": "2027-01-11T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-11T22:00:00",
+      "endLocal": "2027-01-12T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-12T06:00:00",
+      "endLocal": "2027-01-12T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-12T14:00:00",
+      "endLocal": "2027-01-12T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-12T22:00:00",
+      "endLocal": "2027-01-13T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-13T06:00:00",
+      "endLocal": "2027-01-13T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-13T14:00:00",
+      "endLocal": "2027-01-13T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-13T22:00:00",
+      "endLocal": "2027-01-14T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-14T06:00:00",
+      "endLocal": "2027-01-14T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-14T14:00:00",
+      "endLocal": "2027-01-14T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-14T22:00:00",
+      "endLocal": "2027-01-15T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-15T06:00:00",
+      "endLocal": "2027-01-15T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-15T14:00:00",
+      "endLocal": "2027-01-15T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-15T22:00:00",
+      "endLocal": "2027-01-16T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-16T06:00:00",
+      "endLocal": "2027-01-16T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-16T14:00:00",
+      "endLocal": "2027-01-16T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-16T22:00:00",
+      "endLocal": "2027-01-17T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-17T06:00:00",
+      "endLocal": "2027-01-17T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-17T14:00:00",
+      "endLocal": "2027-01-17T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-17T22:00:00",
+      "endLocal": "2027-01-18T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-18T06:00:00",
+      "endLocal": "2027-01-18T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-18T14:00:00",
+      "endLocal": "2027-01-18T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-18T22:00:00",
+      "endLocal": "2027-01-19T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-19T06:00:00",
+      "endLocal": "2027-01-19T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-19T14:00:00",
+      "endLocal": "2027-01-19T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-19T22:00:00",
+      "endLocal": "2027-01-20T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-20T06:00:00",
+      "endLocal": "2027-01-20T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-20T14:00:00",
+      "endLocal": "2027-01-20T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-20T22:00:00",
+      "endLocal": "2027-01-21T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-21T06:00:00",
+      "endLocal": "2027-01-21T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-21T14:00:00",
+      "endLocal": "2027-01-21T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-21T22:00:00",
+      "endLocal": "2027-01-22T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-22T06:00:00",
+      "endLocal": "2027-01-22T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-22T14:00:00",
+      "endLocal": "2027-01-22T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-22T22:00:00",
+      "endLocal": "2027-01-23T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-23T06:00:00",
+      "endLocal": "2027-01-23T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-23T14:00:00",
+      "endLocal": "2027-01-23T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-23T22:00:00",
+      "endLocal": "2027-01-24T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-24T06:00:00",
+      "endLocal": "2027-01-24T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-24T14:00:00",
+      "endLocal": "2027-01-24T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-24T22:00:00",
+      "endLocal": "2027-01-25T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-25T06:00:00",
+      "endLocal": "2027-01-25T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-25T14:00:00",
+      "endLocal": "2027-01-25T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-25T22:00:00",
+      "endLocal": "2027-01-26T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-26T06:00:00",
+      "endLocal": "2027-01-26T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-26T14:00:00",
+      "endLocal": "2027-01-26T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-26T22:00:00",
+      "endLocal": "2027-01-27T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-27T06:00:00",
+      "endLocal": "2027-01-27T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-27T14:00:00",
+      "endLocal": "2027-01-27T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-27T22:00:00",
+      "endLocal": "2027-01-28T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-28T06:00:00",
+      "endLocal": "2027-01-28T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-28T14:00:00",
+      "endLocal": "2027-01-28T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-28T22:00:00",
+      "endLocal": "2027-01-29T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-29T06:00:00",
+      "endLocal": "2027-01-29T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-29T14:00:00",
+      "endLocal": "2027-01-29T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-29T22:00:00",
+      "endLocal": "2027-01-30T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-30T06:00:00",
+      "endLocal": "2027-01-30T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-30T14:00:00",
+      "endLocal": "2027-01-30T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-30T22:00:00",
+      "endLocal": "2027-01-31T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-31T06:00:00",
+      "endLocal": "2027-01-31T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-31T14:00:00",
+      "endLocal": "2027-01-31T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-01-31T22:00:00",
+      "endLocal": "2027-02-01T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-01T06:00:00",
+      "endLocal": "2027-02-01T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-01T14:00:00",
+      "endLocal": "2027-02-01T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-01T22:00:00",
+      "endLocal": "2027-02-02T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-02T06:00:00",
+      "endLocal": "2027-02-02T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-02T14:00:00",
+      "endLocal": "2027-02-02T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-02T22:00:00",
+      "endLocal": "2027-02-03T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-03T06:00:00",
+      "endLocal": "2027-02-03T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-03T14:00:00",
+      "endLocal": "2027-02-03T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-03T22:00:00",
+      "endLocal": "2027-02-04T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-04T06:00:00",
+      "endLocal": "2027-02-04T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-04T14:00:00",
+      "endLocal": "2027-02-04T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-04T22:00:00",
+      "endLocal": "2027-02-05T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-05T06:00:00",
+      "endLocal": "2027-02-05T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-05T14:00:00",
+      "endLocal": "2027-02-05T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-05T22:00:00",
+      "endLocal": "2027-02-06T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-06T06:00:00",
+      "endLocal": "2027-02-06T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-06T14:00:00",
+      "endLocal": "2027-02-06T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-06T22:00:00",
+      "endLocal": "2027-02-07T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-07T06:00:00",
+      "endLocal": "2027-02-07T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-07T14:00:00",
+      "endLocal": "2027-02-07T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-07T22:00:00",
+      "endLocal": "2027-02-08T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-08T06:00:00",
+      "endLocal": "2027-02-08T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-08T14:00:00",
+      "endLocal": "2027-02-08T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-08T22:00:00",
+      "endLocal": "2027-02-09T06:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-09T06:00:00",
+      "endLocal": "2027-02-09T14:00:00",
+      "headcount": 2
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-09T14:00:00",
+      "endLocal": "2027-02-09T22:00:00",
+      "headcount": 1
+    },
+    {
+      "poolKey": "P3",
+      "startLocal": "2027-02-09T22:00:00",
+      "endLocal": "2027-02-10T06:00:00",
+      "headcount": 1
+    }
+  ],
+  "maintenances": [
+    {
+      "key": "MAINT-1",
+      "machineKey": "A-M1",
+      "kind": "maintenance",
+      "startAt": "2027-02-07T08:00:00.000Z",
+      "endAt": "2027-02-07T10:00:00.000Z",
+      "label": "Maintenance ATELIER 1"
+    },
+    {
+      "key": "MAINT-2",
+      "machineKey": "A-M3",
+      "kind": "maintenance",
+      "startAt": "2027-02-07T12:00:00.000Z",
+      "endAt": "2027-02-07T14:00:00.000Z",
+      "label": "Maintenance ATELIER 2"
+    },
+    {
+      "key": "MAINT-3",
+      "machineKey": "A-M5",
+      "kind": "maintenance",
+      "startAt": "2027-02-08T08:00:00.000Z",
+      "endAt": "2027-02-08T10:00:00.000Z",
+      "label": "Maintenance ATELIER 3"
+    },
+    {
+      "key": "MAINT-4",
+      "machineKey": "B-M2",
+      "kind": "maintenance",
+      "startAt": "2027-02-08T12:00:00.000Z",
+      "endAt": "2027-02-08T14:00:00.000Z",
+      "label": "Maintenance ATELIER 4"
+    },
+    {
+      "key": "MAINT-5",
+      "machineKey": "B-M6",
+      "kind": "maintenance",
+      "startAt": "2027-02-09T08:00:00.000Z",
+      "endAt": "2027-02-09T10:00:00.000Z",
+      "label": "Maintenance ATELIER 5"
+    }
+  ],
+  "routings": [
+    {
+      "key": "A-GAM-4",
+      "sectionKey": "A",
+      "articleCode": "ART-A-4",
+      "revisionCode": "REV-A-4",
+      "routingCode": "GAM-02",
+      "operationCount": 4,
+      "steps": [
+        {
+          "code": "OP-10",
+          "position": 1,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 7200,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-0",
+          "resourceGroupKey": "G-A-1",
+          "workforcePoolKey": "P1",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": []
+        },
+        {
+          "code": "OP-20",
+          "position": 2,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 18000,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-1",
+          "resourceGroupKey": "G-A-1",
+          "workforcePoolKey": "P1",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-10",
+              "delaySeconds": 60,
+              "delayUnit": "second"
+            }
+          ]
+        },
+        {
+          "code": "OP-30",
+          "position": 3,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-2",
+          "resourceGroupKey": "G-A-1",
+          "workforcePoolKey": "P1",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-20",
+              "delaySeconds": 0,
+              "delayUnit": "second",
+              "maxDelaySeconds": 7200
+            }
+          ]
+        },
+        {
+          "code": "OP-40",
+          "position": 4,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 10800,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-0",
+          "resourceGroupKey": "G-A-1",
+          "workforcePoolKey": "P1",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-30",
+              "delaySeconds": 0,
+              "delayUnit": "second"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "A-GAM-5",
+      "sectionKey": "A",
+      "articleCode": "ART-A-5",
+      "revisionCode": "REV-A-5",
+      "routingCode": "GAM-A-5",
+      "operationCount": 5,
+      "steps": [
+        {
+          "code": "OP-10",
+          "position": 1,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 60,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-0",
+          "resourceGroupKey": "G-A-1",
+          "workforcePoolKey": "P1",
+          "workforce": {
+            "setup": 1,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": []
+        },
+        {
+          "code": "OP-20",
+          "position": 2,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 30,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-1",
+          "resourceGroupKey": "G-A-2",
+          "workforcePoolKey": "P1",
+          "workforce": {
+            "setup": 0,
+            "startup": 1,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-10",
+              "delaySeconds": 60,
+              "delayUnit": "second"
+            }
+          ]
+        },
+        {
+          "code": "OP-30",
+          "position": 3,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-2",
+          "resourceGroupKey": "G-A-3",
+          "workforcePoolKey": "P1",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-20",
+              "delaySeconds": 0,
+              "delayUnit": "second",
+              "maxDelaySeconds": 7200
+            }
+          ]
+        },
+        {
+          "code": "OP-40",
+          "position": 4,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-0",
+          "resourceGroupKey": "G-A-1",
+          "workforcePoolKey": "P1",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-30",
+              "delaySeconds": 0,
+              "delayUnit": "second"
+            }
+          ]
+        },
+        {
+          "code": "OP-50",
+          "position": 5,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-1",
+          "resourceGroupKey": "G-A-2",
+          "workforcePoolKey": "P3",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-40",
+              "delaySeconds": 0,
+              "delayUnit": "second"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "A-GAM-6",
+      "sectionKey": "A",
+      "articleCode": "ART-A-6",
+      "revisionCode": "REV-A-6",
+      "routingCode": "GAM-A-6",
+      "operationCount": 6,
+      "steps": [
+        {
+          "code": "OP-10",
+          "position": 1,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 60,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-0",
+          "resourceGroupKey": "G-A-1",
+          "workforcePoolKey": "P1",
+          "workforce": {
+            "setup": 1,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": []
+        },
+        {
+          "code": "OP-20",
+          "position": 2,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 30,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-1",
+          "resourceGroupKey": "G-A-2",
+          "workforcePoolKey": "P1",
+          "workforce": {
+            "setup": 0,
+            "startup": 1,
+            "run": 1
+          },
+          "predecessors": []
+        },
+        {
+          "code": "OP-30",
+          "position": 3,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-2",
+          "resourceGroupKey": "G-A-3",
+          "workforcePoolKey": "P1",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-10",
+              "delaySeconds": 0,
+              "delayUnit": "second"
+            },
+            {
+              "code": "OP-20",
+              "delaySeconds": 60,
+              "delayUnit": "second",
+              "maxDelaySeconds": 7200
+            }
+          ]
+        },
+        {
+          "code": "OP-40",
+          "position": 4,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-0",
+          "resourceGroupKey": "G-A-1",
+          "workforcePoolKey": "P1",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-30",
+              "delaySeconds": 0,
+              "delayUnit": "second"
+            }
+          ]
+        },
+        {
+          "code": "OP-50",
+          "position": 5,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-1",
+          "resourceGroupKey": "G-A-2",
+          "workforcePoolKey": "P3",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-40",
+              "delaySeconds": 0,
+              "delayUnit": "second"
+            }
+          ]
+        },
+        {
+          "code": "OP-60",
+          "position": 6,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-2",
+          "resourceGroupKey": "G-A-3",
+          "workforcePoolKey": "P1",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-50",
+              "delaySeconds": 0,
+              "delayUnit": "second"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "B-GAM-4",
+      "sectionKey": "B",
+      "articleCode": "ART-B-4",
+      "revisionCode": "REV-B-4",
+      "routingCode": "GAM-02",
+      "operationCount": 4,
+      "steps": [
+        {
+          "code": "OP-10",
+          "position": 1,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 7200,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-0",
+          "resourceGroupKey": "G-B-1",
+          "workforcePoolKey": "P2",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": []
+        },
+        {
+          "code": "OP-20",
+          "position": 2,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 18000,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-1",
+          "resourceGroupKey": "G-B-1",
+          "workforcePoolKey": "P2",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-10",
+              "delaySeconds": 60,
+              "delayUnit": "second"
+            }
+          ]
+        },
+        {
+          "code": "OP-30",
+          "position": 3,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-2",
+          "resourceGroupKey": "G-B-1",
+          "workforcePoolKey": "P2",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-20",
+              "delaySeconds": 0,
+              "delayUnit": "second",
+              "maxDelaySeconds": 7200
+            }
+          ]
+        },
+        {
+          "code": "OP-40",
+          "position": 4,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 10800,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-0",
+          "resourceGroupKey": "G-B-1",
+          "workforcePoolKey": "P2",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-30",
+              "delaySeconds": 0,
+              "delayUnit": "second"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "B-GAM-5",
+      "sectionKey": "B",
+      "articleCode": "ART-B-5",
+      "revisionCode": "REV-B-5",
+      "routingCode": "GAM-B-5",
+      "operationCount": 5,
+      "steps": [
+        {
+          "code": "OP-10",
+          "position": 1,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 60,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-0",
+          "resourceGroupKey": "G-B-1",
+          "workforcePoolKey": "P2",
+          "workforce": {
+            "setup": 1,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": []
+        },
+        {
+          "code": "OP-20",
+          "position": 2,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 30,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-1",
+          "resourceGroupKey": "G-B-2",
+          "workforcePoolKey": "P2",
+          "workforce": {
+            "setup": 0,
+            "startup": 1,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-10",
+              "delaySeconds": 60,
+              "delayUnit": "second"
+            }
+          ]
+        },
+        {
+          "code": "OP-30",
+          "position": 3,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-2",
+          "resourceGroupKey": "G-B-3",
+          "workforcePoolKey": "P2",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-20",
+              "delaySeconds": 0,
+              "delayUnit": "second",
+              "maxDelaySeconds": 7200
+            }
+          ]
+        },
+        {
+          "code": "OP-40",
+          "position": 4,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-0",
+          "resourceGroupKey": "G-B-1",
+          "workforcePoolKey": "P2",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-30",
+              "delaySeconds": 0,
+              "delayUnit": "second"
+            }
+          ]
+        },
+        {
+          "code": "OP-50",
+          "position": 5,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-1",
+          "resourceGroupKey": "G-B-2",
+          "workforcePoolKey": "P2",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-40",
+              "delaySeconds": 0,
+              "delayUnit": "second"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "B-GAM-6",
+      "sectionKey": "B",
+      "articleCode": "ART-B-6",
+      "revisionCode": "REV-B-6",
+      "routingCode": "GAM-B-6",
+      "operationCount": 6,
+      "steps": [
+        {
+          "code": "OP-10",
+          "position": 1,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 60,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-0",
+          "resourceGroupKey": "G-B-1",
+          "workforcePoolKey": "P2",
+          "workforce": {
+            "setup": 1,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": []
+        },
+        {
+          "code": "OP-20",
+          "position": 2,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 30,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-1",
+          "resourceGroupKey": "G-B-2",
+          "workforcePoolKey": "P2",
+          "workforce": {
+            "setup": 0,
+            "startup": 1,
+            "run": 1
+          },
+          "predecessors": []
+        },
+        {
+          "code": "OP-30",
+          "position": 3,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-2",
+          "resourceGroupKey": "G-B-3",
+          "workforcePoolKey": "P2",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-10",
+              "delaySeconds": 0,
+              "delayUnit": "second"
+            },
+            {
+              "code": "OP-20",
+              "delaySeconds": 60,
+              "delayUnit": "second",
+              "maxDelaySeconds": 7200
+            }
+          ]
+        },
+        {
+          "code": "OP-40",
+          "position": 4,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-0",
+          "resourceGroupKey": "G-B-1",
+          "workforcePoolKey": "P2",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-30",
+              "delaySeconds": 0,
+              "delayUnit": "second"
+            }
+          ]
+        },
+        {
+          "code": "OP-50",
+          "position": 5,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-1",
+          "resourceGroupKey": "G-B-2",
+          "workforcePoolKey": "P2",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-40",
+              "delaySeconds": 0,
+              "delayUnit": "second"
+            }
+          ]
+        },
+        {
+          "code": "OP-60",
+          "position": 6,
+          "quantityReference": 1,
+          "quantityUnit": "piece",
+          "rawTimeSeconds": 3600,
+          "rawTimeUnit": "second",
+          "setupSeconds": 0,
+          "startupSeconds": 0,
+          "efficiencyRatio": 1,
+          "efficiencyUnit": "ratio",
+          "interruptible": false,
+          "pauseRule": "AUCUNE",
+          "setupKey": "FAMILY-2",
+          "resourceGroupKey": "G-B-3",
+          "workforcePoolKey": "P2",
+          "workforce": {
+            "setup": 0,
+            "startup": 0,
+            "run": 1
+          },
+          "predecessors": [
+            {
+              "code": "OP-50",
+              "delaySeconds": 0,
+              "delayUnit": "second"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "workOrders": [
+    {
+      "key": "OF-1",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-4",
+      "reference": "OF-ATELIER-001",
+      "operationCount": 4,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T00:00:00.000Z",
+      "urgent": true,
+      "urgency": {
+        "motive": "Urgence fictive ATELIER 1",
+        "weight": 5,
+        "validUntil": "2027-02-10T00:00:00.000Z"
+      }
+    },
+    {
+      "key": "OF-2",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-6",
+      "reference": "OF-ATELIER-002",
+      "operationCount": 6,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T01:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-3",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-003",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T02:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-4",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-004",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T03:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-5",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-005",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T04:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-6",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-006",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T05:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-7",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-007",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T06:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-8",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-008",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T07:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-9",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-009",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T08:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-10",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-010",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T09:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-11",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-011",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T10:00:00.000Z",
+      "urgent": true,
+      "urgency": {
+        "motive": "Urgence fictive ATELIER 11",
+        "weight": 5,
+        "validUntil": "2027-02-10T00:00:00.000Z"
+      }
+    },
+    {
+      "key": "OF-12",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-012",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T11:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-13",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-013",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T12:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-14",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-014",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T13:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-15",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-015",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T14:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-16",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-016",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T15:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-17",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-017",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T16:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-18",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-018",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T17:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-19",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-019",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T18:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-20",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-020",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T19:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-21",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-021",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T20:00:00.000Z",
+      "urgent": true,
+      "urgency": {
+        "motive": "Urgence fictive ATELIER 21",
+        "weight": 5,
+        "validUntil": "2027-02-10T00:00:00.000Z"
+      }
+    },
+    {
+      "key": "OF-22",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-022",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T21:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-23",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-023",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T22:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-24",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-024",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T23:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-25",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-025",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T00:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-26",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-026",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T01:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-27",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-027",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T02:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-28",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-028",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T03:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-29",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-029",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T04:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-30",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-030",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T05:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-31",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-031",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T06:00:00.000Z",
+      "urgent": true,
+      "urgency": {
+        "motive": "Urgence fictive ATELIER 31",
+        "weight": 5,
+        "validUntil": "2027-02-10T00:00:00.000Z"
+      }
+    },
+    {
+      "key": "OF-32",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-032",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T07:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-33",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-033",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T08:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-34",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-034",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T09:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-35",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-035",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T10:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-36",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-036",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T11:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-37",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-037",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T12:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-38",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-038",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T13:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-39",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-039",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T14:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-40",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-040",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T15:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-41",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-041",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T16:00:00.000Z",
+      "urgent": true,
+      "urgency": {
+        "motive": "Urgence fictive ATELIER 41",
+        "weight": 5,
+        "validUntil": "2027-02-10T00:00:00.000Z"
+      }
+    },
+    {
+      "key": "OF-42",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-042",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T17:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-43",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-043",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T18:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-44",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-044",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T19:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-45",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-045",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T20:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-46",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-046",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T21:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-47",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-047",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T22:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-48",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-048",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T23:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-49",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-049",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-02T00:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-50",
+      "sectionKey": "A",
+      "routingKey": "A-GAM-5",
+      "reference": "OF-ATELIER-050",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-02T01:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-51",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-4",
+      "reference": "OF-ATELIER-051",
+      "operationCount": 4,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T00:00:00.000Z",
+      "urgent": true,
+      "urgency": {
+        "motive": "Urgence fictive ATELIER 51",
+        "weight": 5,
+        "validUntil": "2027-02-10T00:00:00.000Z"
+      }
+    },
+    {
+      "key": "OF-52",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-6",
+      "reference": "OF-ATELIER-052",
+      "operationCount": 6,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T01:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-53",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-053",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T02:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-54",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-054",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T03:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-55",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-055",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T04:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-56",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-056",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T05:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-57",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-057",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T06:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-58",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-058",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T07:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-59",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-059",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T08:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-60",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-060",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T09:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-61",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-061",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T10:00:00.000Z",
+      "urgent": true,
+      "urgency": {
+        "motive": "Urgence fictive ATELIER 61",
+        "weight": 5,
+        "validUntil": "2027-02-10T00:00:00.000Z"
+      }
+    },
+    {
+      "key": "OF-62",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-062",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T11:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-63",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-063",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T12:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-64",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-064",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T13:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-65",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-065",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T14:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-66",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-066",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T15:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-67",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-067",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T16:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-68",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-068",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T17:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-69",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-069",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T18:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-70",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-070",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T19:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-71",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-071",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T20:00:00.000Z",
+      "urgent": true,
+      "urgency": {
+        "motive": "Urgence fictive ATELIER 71",
+        "weight": 5,
+        "validUntil": "2027-02-10T00:00:00.000Z"
+      }
+    },
+    {
+      "key": "OF-72",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-072",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T21:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-73",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-073",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T22:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-74",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-074",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-01-31T23:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-75",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-075",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T00:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-76",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-076",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T01:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-77",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-077",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T02:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-78",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-078",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T03:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-79",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-079",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T04:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-80",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-080",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T05:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-81",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-081",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T06:00:00.000Z",
+      "urgent": true,
+      "urgency": {
+        "motive": "Urgence fictive ATELIER 81",
+        "weight": 5,
+        "validUntil": "2027-02-10T00:00:00.000Z"
+      }
+    },
+    {
+      "key": "OF-82",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-082",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T07:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-83",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-083",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T08:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-84",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-084",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T09:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-85",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-085",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T10:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-86",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-086",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T11:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-87",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-087",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T12:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-88",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-088",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T13:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-89",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-089",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T14:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-90",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-090",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T15:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-91",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-091",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T16:00:00.000Z",
+      "urgent": true,
+      "urgency": {
+        "motive": "Urgence fictive ATELIER 91",
+        "weight": 5,
+        "validUntil": "2027-02-10T00:00:00.000Z"
+      }
+    },
+    {
+      "key": "OF-92",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-092",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T17:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-93",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-093",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T18:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-94",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-094",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T19:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-95",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-095",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T20:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-96",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-096",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T21:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-97",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-097",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T22:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-98",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-098",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-01T23:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-99",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-099",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-02T00:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    },
+    {
+      "key": "OF-100",
+      "sectionKey": "B",
+      "routingKey": "B-GAM-5",
+      "reference": "OF-ATELIER-100",
+      "operationCount": 5,
+      "quantity": 1,
+      "unit": "piece",
+      "dueAt": "2027-02-02T01:00:00.000Z",
+      "urgent": false,
+      "urgency": null
+    }
+  ],
+  "cardinalities": {
+    "sections": 2,
+    "machines": 12,
+    "workforcePools": 3,
+    "workOrders": 100,
+    "operations": 500,
+    "urgentOrders": 10,
+    "maintenances": 5,
+    "locks": 15
+  },
+  "sha256": "3291bbdddbe95049725c10cbfe52b51aed3c06d67bc6c07767e6b2fc0883512b"
+}

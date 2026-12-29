@@ -33,6 +33,7 @@ import {
   listerUtilisateursAdmin,
   lireDetailOFAdmin,
   modifierRessourceAdmin,
+  partagerEffectifAdmin,
   previsualiserLiberationOFAdmin,
   publierGammeAdmin,
   revoquerSessionAuth,
@@ -151,6 +152,14 @@ avecBase('ADM-02 · installation, authentification et administration', () => {
     const second = await creerSectionAdmin(pool, base(), {
       schemaVersion: 1, kind: 'section.create', reason: 'Seconde section ADM-02', siteId, code: 'SECTION-B', name: 'Atelier B',
     })
+    const initialProfiles = await pool.query<{ section_id: string; version: number }>(
+      'SELECT section_id, version FROM scheduling_profile WHERE section_id = ANY($1::uuid[]) ORDER BY section_id',
+      [[first.sectionId, second.sectionId]],
+    )
+    expect(initialProfiles.rows).toEqual([
+      { section_id: first.sectionId, version: 1 },
+      { section_id: second.sectionId, version: 1 },
+    ].sort((left, right) => left.section_id.localeCompare(right.section_id)))
     await expect(creerSectionAdmin(pool, base(), {
       schemaVersion: 1, kind: 'section.create', reason: 'Doublon refusé', siteId, code: 'SECTION-A', name: 'Doublon',
     })).rejects.toMatchObject({ code: 'CONFLICT' })
@@ -416,6 +425,43 @@ avecBase('ADM-02 · installation, authentification et administration', () => {
     expect(consoleA.revisions.some(revision => revision.articleCode === 'ARTICLE-B-SECRET')).toBe(false)
     expect(consoleA.users.some(user => user.userId === adminId || user.userId === outsider.userId)).toBe(false)
     expect(consoleA.audit.every(event => event.scope !== `section:${second.sectionId}` && event.scope !== `site:${siteId}` && event.scope !== 'global:local')).toBe(true)
+  })
+
+  it('partage un effectif entre sections avec audit, idempotence et refus hors site', async () => {
+    const owner = await creerSectionAdmin(pool, base(), {
+      schemaVersion: 1, kind: 'section.create', reason: 'Section propriétaire du partage', siteId, code: 'SECTION-PARTAGE-A', name: 'Partage A',
+    })
+    const guest = await creerSectionAdmin(pool, base(), {
+      schemaVersion: 1, kind: 'section.create', reason: 'Section invitée du partage', siteId, code: 'SECTION-PARTAGE-B', name: 'Partage B',
+    })
+    const workforce = await creerEffectifAdmin(pool, base(), {
+      schemaVersion: 1,
+      kind: 'workforce.create',
+      reason: 'Effectif partagé ATELIER',
+      sectionId: owner.sectionId,
+      code: 'EQUIPE-PARTAGE',
+      windows: [{ startAt: '2027-01-11T00:00:00Z', endAt: '2027-01-12T00:00:00Z', headcount: 2 }],
+    })
+    const command = {
+      schemaVersion: 1 as const,
+      kind: 'workforce.share' as const,
+      reason: 'Partage contrôlé entre deux sections',
+      poolId: workforce.poolId,
+      sectionId: guest.sectionId,
+    }
+    const basePartage = base()
+    const shared = await partagerEffectifAdmin(pool, basePartage, command)
+    expect(shared).toMatchObject({ poolId: workforce.poolId, sectionId: guest.sectionId, rejoue: false })
+    const replayed = await partagerEffectifAdmin(pool, basePartage, command)
+    expect(replayed).toMatchObject({ poolId: workforce.poolId, sectionId: guest.sectionId, rejoue: true })
+    expect((await pool.query('SELECT count(*)::int AS n FROM workforce_pool_section WHERE pool_id = $1 AND section_id = $2', [workforce.poolId, guest.sectionId])).rows[0]!.n).toBe(1)
+    const otherSite = await creerSiteAdmin(pool, base(), {
+      schemaVersion: 1, kind: 'site.create', reason: 'Site étranger au partage', code: 'SITE-PARTAGE-ETRANGER', timezone: 'Europe/Paris',
+    })
+    const otherSection = await creerSectionAdmin(pool, base(), {
+      schemaVersion: 1, kind: 'section.create', reason: 'Section étrangère au partage', siteId: otherSite.siteId, code: 'SECTION-ETRANGERE', name: 'Étrangère',
+    })
+    await expect(partagerEffectifAdmin(pool, base(), { ...command, sectionId: otherSection.sectionId })).rejects.toMatchObject({ code: 'INVALID_CONTENT' })
   })
 
   it('accepte une seule écriture sur la version initiale entre deux onglets', async () => {

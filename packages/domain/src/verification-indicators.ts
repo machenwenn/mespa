@@ -359,6 +359,15 @@ export function verifyPriorityAndIndicators(
       })
       continue
     }
+    if (entry.status === 'UNKNOWN' || entry.status === 'INFEASIBLE') {
+      if (entry.value !== null) {
+        add('OBJECTIVE_MISMATCH', 'objective', level.name, 'valeur inventée pour une passe sans solution prouvée', {
+          expected: null,
+          observed: entry.value,
+        })
+      }
+      continue
+    }
     let expected = 0
     if (level.name === 'incompleteOrders') {
       const classCode = String(entry.class ?? 'standard')
@@ -381,12 +390,6 @@ export function verifyPriorityAndIndicators(
       add('OPTIMALITY_PROOF_MISMATCH', 'objective', level.name, 'borne ou écart incompatible avec la valeur déclarée', {
         expected: { bound: expected, optimalityGap: 0 },
         observed: { bound: entry.bound, optimalityGap: entry.optimalityGap },
-      })
-    }
-    if ((entry.status === 'UNKNOWN' || entry.status === 'INFEASIBLE') && entry.value !== null) {
-      add('OBJECTIVE_MISMATCH', 'objective', level.name, 'valeur inventée pour une passe sans solution prouvée', {
-        expected: null,
-        observed: entry.value,
       })
     }
   }

@@ -1,4 +1,4 @@
-import type { AdminCommand } from '@mespa/contracts'
+import { initialSchedulingProfile, type AdminCommand } from '@mespa/contracts'
 import {
   fusionner,
   fenetresOuvertes,
@@ -36,6 +36,7 @@ export type CalendarCreate = Extract<Command, { kind: 'calendar.create' }>
 export type CalendarAssign = Extract<Command, { kind: 'calendar.assign' }>
 export type CalendarExceptionCommand = Extract<Command, { kind: 'calendar.exception' }>
 export type WorkforceCreate = Extract<Command, { kind: 'workforce.create' }>
+export type WorkforceShare = Extract<Command, { kind: 'workforce.share' }>
 
 const GLOBAL_SCOPE = { kind: 'global', refId: '00000000-0000-0000-0000-000000000000' } as const
 
@@ -63,12 +64,32 @@ export async function creerSectionAdmin(pool: Pool, base: CommandeAdminBase, com
       [command.siteId, command.code, command.name],
     )
     const sectionId = result.rows[0]!.id
+    const profile = initialSchedulingProfile(`PROFIL-${command.code}`.slice(0, 80))
+    const publishedAt = base.at ?? new Date()
+    const insertedProfile = await client.query<{ id: string }>(
+      `INSERT INTO scheduling_profile (
+         section_id, code, version, priorities, objective, frozen_until_seconds, limited_until_seconds,
+         published_by, published_at, publication_reason, created_at
+       ) VALUES ($1, $2, 1, $3, $4, $5, $6, $7, $8, $9, $8) RETURNING id`,
+      [
+        sectionId,
+        profile.code,
+        JSON.stringify(profile.priorities),
+        JSON.stringify(profile.objective),
+        profile.zones.frozenUntilSeconds,
+        profile.zones.limitedUntilSeconds,
+        base.acteurId,
+        publishedAt,
+        base.reason,
+      ],
+    )
+    const profileId = insertedProfile.rows[0]!.id
     return {
-      result: { sectionId, version: result.rows[0]!.lock_version },
+      result: { sectionId, version: result.rows[0]!.lock_version, profileId },
       entity: 'section',
       entityId: sectionId,
       sectionIds: [sectionId],
-      auditPayload: { siteId: command.siteId, code: command.code },
+      auditPayload: { siteId: command.siteId, code: command.code, profileId },
       invalidateSimulations: false,
     }
   })
@@ -328,6 +349,42 @@ export async function creerEffectifAdmin(pool: Pool, base: CommandeAdminBase, co
       entityId: poolId,
       sectionIds: [command.sectionId],
       auditPayload: { code: command.code, windowCount: command.windows.length },
+    }
+  })
+}
+
+export async function partagerEffectifAdmin(pool: Pool, base: CommandeAdminBase, command: WorkforceShare) {
+  return executerCommandeAdmin(pool, base, command.kind, command, 'admin.workforce.write', client => scopeSection(client, command.sectionId), async client => {
+    const owner = await client.query<{ section_id: string; site_id: string }>(
+      `SELECT wp.section_id, s.site_id FROM workforce_pool wp
+       JOIN section s ON s.id = wp.section_id WHERE wp.id = $1`,
+      [command.poolId],
+    )
+    const ownerRow = owner.rows[0]
+    if (!ownerRow) throw new ErreurCommandePlanning('NOT_FOUND', 'groupe d’effectif introuvable')
+    const target = await client.query<{ site_id: string }>(
+      'SELECT site_id FROM section WHERE id = $1 FOR UPDATE',
+      [command.sectionId],
+    )
+    const targetRow = target.rows[0]
+    if (!targetRow) throw new ErreurCommandePlanning('NOT_FOUND', 'section invitée introuvable')
+    if (ownerRow.section_id === command.sectionId) {
+      throw new ErreurCommandePlanning('INVALID_CONTENT', 'le groupe appartient déjà à cette section')
+    }
+    if (ownerRow.site_id !== targetRow.site_id) {
+      throw new ErreurCommandePlanning('INVALID_CONTENT', 'le partage est limité aux sections du même site')
+    }
+    await verrouillerPerimetreSections(client, [ownerRow.section_id, command.sectionId])
+    await client.query(
+      'INSERT INTO workforce_pool_section (pool_id, section_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+      [command.poolId, command.sectionId],
+    )
+    return {
+      result: { poolId: command.poolId, sectionId: command.sectionId },
+      entity: 'workforce_pool_section',
+      entityId: command.poolId,
+      sectionIds: [ownerRow.section_id, command.sectionId],
+      auditPayload: { ownerSectionId: ownerRow.section_id, sectionId: command.sectionId },
     }
   })
 }

@@ -24,7 +24,9 @@ const avecSolveur = describe.skipIf(!solveurDispo)
 
 avecSolveur('OPT-01 · cas discriminant, minimum prouvé', () => {
   it('trouve et prouve l’ordre [B, A] à retard pondéré nul', async () => {
-    const sortie = await resoudre(CAS_OPT01, { budgetSeconds: 30, seed: 0, threads: 1 })
+    let solverPid: number | undefined
+    const sortie = await resoudre(CAS_OPT01, { budgetSeconds: 30, seed: 0, threads: 1, onSolverStart: pid => { solverPid = pid } })
+    expect(solverPid).toBeGreaterThan(0)
     expect(sortie.ok).toBe(true)
     if (!sortie.ok) return
     const r = sortie.resultat

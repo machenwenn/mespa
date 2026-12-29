@@ -227,6 +227,7 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
           operation.workforceNeeds,
         ),
         external,
+        baseSetupSeconds: operation.phaseDurations.setup,
         workforceNeeds: operation.workforceNeeds,
       })
     }
@@ -272,7 +273,7 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
       invalidReason = { code: 'LOCK_CONFLICT', detail: 'encours ou verrou incompatible avec une fermeture ou une maintenance' }
     }
     if (invalidReason) {
-      for (const segment of fixedSegments) reservations.push({ ...segment, external: false, workforceNeeds: op.workforceNeeds })
+      for (const segment of fixedSegments) reservations.push({ ...segment, external: false, baseSetupSeconds: op.phaseDurations.setup, workforceNeeds: op.workforceNeeds })
       fixedSegments = []
       referenceSegments = []
     }
@@ -344,12 +345,13 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
         commitment.startAt,
         commitment.endAt,
         commitment.setupKey,
-        commitment.setupSeconds ?? 0,
+        commitment.phases?.setup ?? commitment.setupSeconds ?? 0,
         commitment.resourceId,
         commitment.phases,
         commitment.workforceNeeds ?? [],
       ),
       external: true,
+      baseSetupSeconds: commitment.setupSeconds ?? commitment.phases?.setup ?? 0,
       workforceNeeds: commitment.workforceNeeds?.map(besoin => ({ ...besoin })) ?? [],
     })
   }
@@ -361,6 +363,7 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
       external: reservation.external,
       setupKey: reservation.setupKey,
       setupSeconds: reservation.setupSeconds,
+      baseSetupSeconds: reservation.baseSetupSeconds,
       phases: reservation.phases,
       workforceNeeds: reservation.workforceNeeds,
     })

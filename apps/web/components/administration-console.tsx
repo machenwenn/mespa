@@ -258,12 +258,15 @@ function AdministrationConsoleInner(props: Props) {
             sectionId: stringValue(form, 'sectionId'),
             code: stringValue(form, 'code'),
             resourceKind: stringValue(form, 'resourceKind'),
-            slots: lines(stringValue(form, 'slots')).map(label => ({ label })),
+            slots: lines(stringValue(form, 'slots')).map(line => {
+              const [label, initialSetupKey] = line.split('|').map(value => value.trim())
+              return { label, initialSetupKey: initialSetupKey || undefined }
+            }),
           })}>
             <SelectField label="Section" name="sectionId" options={sectionOptions} defaultValue={activeSectionId} />
             <label>Code<input name="code" required pattern="[A-Za-z0-9][A-Za-z0-9_.-]*" /></label>
             <label>Type<select name="resourceKind"><option value="machine">Machine</option><option value="poste">Poste</option></select></label>
-            <label>Slots, un libellé par ligne<textarea name="slots" required rows={3} /></label>
+            <label>Slots : LIBELLE|CLÉ_DE_RÉGLAGE_INITIALE (clé facultative), un par ligne<textarea name="slots" required rows={3} /></label>
           </CommandForm>
           <CommandForm title="Modifier ou désactiver une ressource" permission="admin.organization.write" permissions={data.permissions} build={form => {
             const resource = parseVersioned(stringValue(form, 'resource'))
@@ -396,6 +399,16 @@ function AdministrationConsoleInner(props: Props) {
             <SelectField label="Section" name="sectionId" options={sectionOptions} defaultValue={activeSectionId} />
             <label>Code du groupe<input name="code" required pattern="[A-Za-z0-9][A-Za-z0-9_.-]*" /></label>
             <label>Plages : DEBUT_ISO|FIN_ISO|EFFECTIF, une par ligne<textarea name="windows" required rows={4} placeholder="2027-01-11T21:00:00Z|2027-01-12T05:00:00Z|2" /></label>
+          </CommandForm>
+          <CommandForm title="Partager un groupe d’effectif" permission="admin.workforce.write" permissions={data.permissions} resetOnSuccess build={form => ({
+            schemaVersion: 1,
+            kind: 'workforce.share',
+            reason: stringValue(form, 'reason'),
+            poolId: stringValue(form, 'poolId'),
+            sectionId: stringValue(form, 'sectionId'),
+          })}>
+            <SelectField label="Groupe d’effectif" name="poolId" options={poolOptions} />
+            <SelectField label="Section invitée" name="sectionId" options={sectionOptions} />
           </CommandForm>
         </div>
         <form onSubmit={previewCalendar} className="card">

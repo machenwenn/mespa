@@ -102,6 +102,10 @@ const adminCommandSchema = {
       code,
       windows: { type: 'array', minItems: 1, maxItems: 500, items: { type: 'object' } },
     }, ['sectionId', 'code', 'windows']),
+    adminVariant('workforce.share', {
+      poolId: uuid,
+      sectionId: uuid,
+    }, ['poolId', 'sectionId']),
     adminVariant('routing.draft', {
       siteId: uuid,
       articleCode: code,

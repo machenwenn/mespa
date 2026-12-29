@@ -428,6 +428,33 @@ describe('OPT-04 · projection industrielle depuis la photographie', () => {
     expect(cas.setupRules[0]).toMatchObject({ fromSetupKey: 'SERIE-A', toSetupKey: 'SERIE-B', setupSeconds: 900 })
   })
 
+  it('distingue le réglage de base du réglage observé dans une réservation', () => {
+    const entree = entreeCharge()
+    entree.workOrders[1]!.selected = false
+    entree.selection = [OF_1]
+    entree.operations[1]!.phaseDurations.setup = 60
+    entree.operations[1]!.setupKey = 'FAMILY-0'
+    entree.activeSegments = [{
+      operationId: OP_2,
+      orderId: OF_2,
+      sectionId: SECTION,
+      slotId: SLOT,
+      startAt: REF,
+      endAt: '2027-01-11T09:00:00Z',
+      phases: { setup: 0, startup: 0, run: 3_600, unallocated: 0 },
+    }]
+
+    const cas = construireCasSolveur(entree)
+    expect(cas.reservations[0]).toMatchObject({
+      operationId: OP_2,
+      setupKey: 'FAMILY-0',
+      setupSeconds: 0,
+      baseSetupSeconds: 60,
+      phases: { setup: 0, startup: 0, run: 3_600, unallocated: 0 },
+    })
+    expect(chargerCas(cas).reservations[0]).toMatchObject({ setupSeconds: 0, baseSetupSeconds: 60 })
+  })
+
   it('réserve le travail hors sélection sans le proposer à nouveau', () => {
     const entree = entreeCharge()
     entree.workOrders[1]!.selected = false

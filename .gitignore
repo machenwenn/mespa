@@ -6,6 +6,7 @@ coverage/
 .env.*
 !.env.example
 *.log
+!docs/recette/MES-029-rapports/*.log
 *.pem
 *.key
 *.dump
