@@ -1,0 +1,1169 @@
+{
+  "schema": "mespa-performance-report-v1",
+  "mission": "MES-030",
+  "case": "PERF-02",
+  "commit": "44208f4d7184fdd7532103a14db895b21def27f8",
+  "profile": "CALCUL",
+  "variant": "normal",
+  "load": {
+    "horizonDays": 30,
+    "expectedOperations": 1000,
+    "expectedSegments": 1000,
+    "sessions": 1,
+    "concurrent": false
+  },
+  "seed": 42,
+  "origin": "2027-01-11T00:00:00.000Z",
+  "timezone": "Europe/Paris",
+  "createdAt": "2026-12-29T14:16:42.803Z",
+  "scenario": {
+    "sha256": "f04d60860db7539e1b6f3e20485bcdccaf2fc8f1c541be0762cf06c6bcf8ac46"
+  },
+  "environment": {
+    "hostLabel": "non déclaré",
+    "referenceHardware": false,
+    "platform": "linux 6.18.62",
+    "cpu": {
+      "model": "INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz",
+      "cores": 5,
+      "cgroupMax": "400000 100000"
+    },
+    "memory": {
+      "totalBytes": 6359326720,
+      "cgroupMax": "4236247040"
+    },
+    "disk": {
+      "blockSize": 4096,
+      "blocks": 105707386,
+      "availableBlocks": 105559936
+    },
+    "containerLimits": "non déclaré",
+    "clientHardware": "non déclaré",
+    "network": "non déclaré",
+    "timezone": "Europe/Paris",
+    "node": "v22.24.0",
+    "python": "Python 3.12.16",
+    "postgresql": "17.12 (Debian 17.12-0+deb13u1)",
+    "browser": {
+      "name": "chromium",
+      "version": "161.0.8219.4"
+    }
+  },
+  "series": [
+    {
+      "id": "plan-read",
+      "warmups": [
+        {
+          "iteration": 1,
+          "phase": "warmup",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 732.6945840000117
+        },
+        {
+          "iteration": 2,
+          "phase": "warmup",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 700.9734910000116
+        },
+        {
+          "iteration": 3,
+          "phase": "warmup",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 757.7353759999969
+        }
+      ],
+      "attempts": [
+        {
+          "iteration": 4,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 672.7913340000086
+        },
+        {
+          "iteration": 5,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 631.9601780000085
+        },
+        {
+          "iteration": 6,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 628.7598510000098
+        },
+        {
+          "iteration": 7,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 631.5331829999923
+        },
+        {
+          "iteration": 8,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 614.4759650000196
+        },
+        {
+          "iteration": 9,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 618.7171810000145
+        },
+        {
+          "iteration": 10,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 602.1635189999943
+        },
+        {
+          "iteration": 11,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 604.4156269999803
+        },
+        {
+          "iteration": 12,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 622.1019949999754
+        },
+        {
+          "iteration": 13,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 616.2156459999969
+        },
+        {
+          "iteration": 14,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 607.7854360000056
+        },
+        {
+          "iteration": 15,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 604.8064630000154
+        },
+        {
+          "iteration": 16,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 628.9639959999768
+        },
+        {
+          "iteration": 17,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 589.0575710000121
+        },
+        {
+          "iteration": 18,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 667.1317489999929
+        },
+        {
+          "iteration": 19,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 611.4807520000031
+        },
+        {
+          "iteration": 20,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 621.7177009999868
+        },
+        {
+          "iteration": 21,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 596.468531999999
+        },
+        {
+          "iteration": 22,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 638.927938000008
+        },
+        {
+          "iteration": 23,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 602.6813479999837
+        },
+        {
+          "iteration": 24,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 612.3384159999841
+        },
+        {
+          "iteration": 25,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 688.9857119999942
+        },
+        {
+          "iteration": 26,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 584.169630999997
+        },
+        {
+          "iteration": 27,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 593.8759399999981
+        },
+        {
+          "iteration": 28,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 597.5530689999869
+        },
+        {
+          "iteration": 29,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 595.4051999999792
+        },
+        {
+          "iteration": 30,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 591.6526529999974
+        },
+        {
+          "iteration": 31,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 589.3225019999954
+        },
+        {
+          "iteration": 32,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 566.7961740000173
+        },
+        {
+          "iteration": 33,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 1569577,
+            "segments": 1000,
+            "version": 1
+          },
+          "durationMs": 580.0988070000021
+        }
+      ],
+      "summary": {
+        "name": "Lecture paginée du plan",
+        "targetMs": 500,
+        "minimumSamples": 30,
+        "count": 30,
+        "totalAttempts": 33,
+        "warmupCount": 3,
+        "errorCount": 0,
+        "timeoutCount": 0,
+        "invalidCount": 0,
+        "conflictCount": 0,
+        "errorRate": 0,
+        "timeoutRate": 0,
+        "invalidRate": 0,
+        "conflictRate": 0,
+        "p50Ms": 607.7854360000056,
+        "p95Ms": 672.7913340000086,
+        "maxMs": 688.9857119999942,
+        "meanMs": 613.7451356333312,
+        "standardDeviationMs": 26.810964363080178,
+        "valid": true,
+        "targetMet": false
+      }
+    },
+    {
+      "id": "validated-move",
+      "warmups": [
+        {
+          "iteration": 1,
+          "phase": "warmup",
+          "durationMs": 523.7519939999911,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"16d55e3a-5e72-46c4-9c53-2b575cd7babf\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 2,
+          "phase": "warmup",
+          "durationMs": 542.2420459999994,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"36b4446e-0fb0-4570-9454-b9a7fd6cc6a8\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 3,
+          "phase": "warmup",
+          "durationMs": 642.9606269999931,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"70d3c923-7615-42d4-8aff-a2430b6a0518\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        }
+      ],
+      "attempts": [
+        {
+          "iteration": 4,
+          "phase": "measurement",
+          "durationMs": 546.9729210000078,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"b5f6b4ed-684f-4435-bf58-986d7e5a3ec7\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 5,
+          "phase": "measurement",
+          "durationMs": 541.5727489999845,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"a1dd4197-51d4-49d5-bf15-57d1269c7a5a\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 6,
+          "phase": "measurement",
+          "durationMs": 496.8342010000197,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"2a869e63-1cf4-4917-b9a6-3a28f081153f\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 7,
+          "phase": "measurement",
+          "durationMs": 561.2290369999828,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"2a36b881-9d33-4c25-9a38-fcb59d0f61a9\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 8,
+          "phase": "measurement",
+          "durationMs": 540.6100559999759,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"6a6096e1-c7be-462a-a906-657ec2c43bc0\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 9,
+          "phase": "measurement",
+          "durationMs": 523.024739000015,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"fba480da-6e6c-495b-ad9c-dde990624dea\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 10,
+          "phase": "measurement",
+          "durationMs": 679.7008959999948,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"b0536753-c6c9-41d8-8213-729edb03dca8\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 11,
+          "phase": "measurement",
+          "durationMs": 546.1834270000109,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"27d7a725-8409-4793-9496-79f684ef4294\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 12,
+          "phase": "measurement",
+          "durationMs": 540.237328999996,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"a62305d7-8aaa-49b4-a3d2-891026ad0084\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 13,
+          "phase": "measurement",
+          "durationMs": 547.1695829999808,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"7c4a4ed5-9b1c-4b94-b9ab-073f8d0838ea\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 14,
+          "phase": "measurement",
+          "durationMs": 526.295736,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"ae502043-556f-4aae-9504-551c0119d14a\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 15,
+          "phase": "measurement",
+          "durationMs": 515.9399850000045,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"a94f3fac-ce90-443d-b630-9c860383a80c\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 16,
+          "phase": "measurement",
+          "durationMs": 602.0059929999989,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"d9ae5b59-f50b-48fa-af9c-143eeb3a9c34\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 17,
+          "phase": "measurement",
+          "durationMs": 517.0213779999758,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"10ea400d-6f62-482f-a584-e64d1858fc71\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 18,
+          "phase": "measurement",
+          "durationMs": 646.1648520000163,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"eb3e68a1-273d-4504-ac81-910b72604989\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 19,
+          "phase": "measurement",
+          "durationMs": 597.0844440000074,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"8af4b4b1-8275-4410-9207-4d3450c361a1\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 20,
+          "phase": "measurement",
+          "durationMs": 545.7499610000232,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"773bdcaa-7f25-4a88-b902-89adb23f9bcb\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 21,
+          "phase": "measurement",
+          "durationMs": 516.8328930000134,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"5cdab185-d02c-4a13-9093-37f8153ee8f4\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 22,
+          "phase": "measurement",
+          "durationMs": 566.6651750000019,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"ee920b37-3d5a-491b-8154-618a4e970b85\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 23,
+          "phase": "measurement",
+          "durationMs": 530.9932029999909,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"cc976a58-9576-4169-8f33-512bfa9ec212\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 24,
+          "phase": "measurement",
+          "durationMs": 508.67501300000004,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"1e2ac742-e561-4013-9c8c-a8ce58283e23\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 25,
+          "phase": "measurement",
+          "durationMs": 550.3294119999919,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"a554fb8d-c194-452e-94d0-c1c9557ffa27\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 26,
+          "phase": "measurement",
+          "durationMs": 536.8461959999986,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"9a02b87c-8435-4f66-9fbf-78c1bc51ff6e\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 27,
+          "phase": "measurement",
+          "durationMs": 567.0887990000192,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"288b9360-59ae-425a-a08f-b147189a7cd7\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 28,
+          "phase": "measurement",
+          "durationMs": 515.6386059999932,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"657dbd4f-0c9d-453a-882e-49727ff2e06a\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 29,
+          "phase": "measurement",
+          "durationMs": 518.1893430000055,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"b66589b5-9b7a-4982-811a-b88658b16f5b\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 30,
+          "phase": "measurement",
+          "durationMs": 493.28267600000254,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"81825523-152c-47ae-b55f-14f769b2e419\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 31,
+          "phase": "measurement",
+          "durationMs": 507.43349700002,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"3ad4ec5e-a488-466c-b699-46f395ad3bae\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 32,
+          "phase": "measurement",
+          "durationMs": 485.7814129999897,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"8d9d2b01-9b45-4887-93d8-eb7748e01c37\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        },
+        {
+          "iteration": 33,
+          "phase": "measurement",
+          "durationMs": 502.1375939999998,
+          "ok": false,
+          "timeout": false,
+          "conflict": true,
+          "error": "déplacement HTTP 409: {\"type\":\"https://mespa.invalid/problems/conflict\",\"title\":\"Conflit métier\",\"status\":409,\"detail\":\"déplacement refusé par les contraintes du plan\",\"code\":\"CONFLICT\",\"correlationId\":\"bdf0c2fa-a6c8-48e8-ada4-7f1787f07c66\",\"violations\":[{\"code\":\"SETUP_CONFLICT\",\"slotId\":\"85ba1498-6833-4212-909a-baf0c2b11d15\",\"operationId\":\"00ae6d7f-91a5-4336-9757-bf9b9680d263\",\"detail\":\"réglage observé 0 s au lieu de 300 s\"}]}"
+        }
+      ],
+      "summary": {
+        "name": "Déplacement validé",
+        "targetMs": 1000,
+        "minimumSamples": 30,
+        "count": 0,
+        "totalAttempts": 33,
+        "warmupCount": 3,
+        "errorCount": 33,
+        "timeoutCount": 0,
+        "invalidCount": 0,
+        "conflictCount": 33,
+        "errorRate": 1,
+        "timeoutRate": 0,
+        "invalidRate": 0,
+        "conflictRate": 1,
+        "p50Ms": null,
+        "p95Ms": null,
+        "maxMs": null,
+        "meanMs": null,
+        "standardDeviationMs": null,
+        "valid": false,
+        "targetMet": null
+      }
+    },
+    {
+      "id": "calculate-1000",
+      "warmups": [
+        {
+          "iteration": 1,
+          "phase": "warmup",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "fc45c2ce-16b2-4ba8-bc2f-920768435433",
+            "jobId": "50c2b141-1c5d-49f6-9dce-78a7991ce03e"
+          },
+          "durationMs": 3018.9912599999807
+        },
+        {
+          "iteration": 2,
+          "phase": "warmup",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "d679aecb-1c75-45ba-88d9-3ba73dbea74c",
+            "jobId": "7bed06a8-8f06-48ed-9315-93100105a779"
+          },
+          "durationMs": 2860.342528999987
+        },
+        {
+          "iteration": 3,
+          "phase": "warmup",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "19759eab-3417-43c3-b78f-2d3c69d72696",
+            "jobId": "6e739b5b-abe7-4eb3-a20e-88ee40f1f24b"
+          },
+          "durationMs": 2562.6239150000038
+        }
+      ],
+      "attempts": [
+        {
+          "iteration": 4,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "049d7141-fd86-42b0-8998-bc08fe7047e0",
+            "jobId": "e6f97517-f245-447a-b870-13720ae5a201"
+          },
+          "durationMs": 2907.094117999979
+        },
+        {
+          "iteration": 5,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "0e84ea6c-5494-48ca-aa08-084bd186426e",
+            "jobId": "16a4a4a1-bb4f-4fe9-a62e-87f61f857b9d"
+          },
+          "durationMs": 2900.730779000005
+        },
+        {
+          "iteration": 6,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "a2cf6525-3da2-4eaa-8c06-b3dd0353b16e",
+            "jobId": "0fbbdd51-fcf1-45f5-9900-9854cf2f1939"
+          },
+          "durationMs": 2811.2049429999897
+        },
+        {
+          "iteration": 7,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "4dcb6ba7-494e-44eb-b367-bc799b469a55",
+            "jobId": "b16106cd-d2bb-49d7-9473-4db94b431f91"
+          },
+          "durationMs": 2907.6211649999896
+        },
+        {
+          "iteration": 8,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "d47536cc-bd64-4c1c-a8c4-16a80779d000",
+            "jobId": "ba89d513-521c-4acb-82a1-c76c0d1a860d"
+          },
+          "durationMs": 2890.8355120000197
+        },
+        {
+          "iteration": 9,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "a73bd54f-4bbd-4b29-8e4a-0ce73da5a4d7",
+            "jobId": "db25c129-ee62-436e-8d54-48a102d5993e"
+          },
+          "durationMs": 2626.6932130000205
+        },
+        {
+          "iteration": 10,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "d393e1a9-9d1e-408b-8b03-13ae6a54ef01",
+            "jobId": "2b7fe2ba-9973-40df-9f7d-fb80ea55db6d"
+          },
+          "durationMs": 2840.3300020000315
+        },
+        {
+          "iteration": 11,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "d8748ba0-6bee-4b36-81d6-4c7d335cef5d",
+            "jobId": "33c0055e-fcaf-4ef3-a21a-36e4b71324f3"
+          },
+          "durationMs": 2867.4415020000306
+        },
+        {
+          "iteration": 12,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "7c08d18f-77e4-4082-98d4-fb69288166b4",
+            "jobId": "ce33ad91-48ae-4c39-87bb-eb935bf18615"
+          },
+          "durationMs": 2626.333851000003
+        },
+        {
+          "iteration": 13,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "00435506-8fc5-4cd7-9af3-e65202a47d57",
+            "jobId": "2f780a42-1c05-4599-ae17-1672002328a6"
+          },
+          "durationMs": 2981.0489170000073
+        },
+        {
+          "iteration": 14,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "8439b9c8-d707-412e-8765-e68a20cf6b38",
+            "jobId": "742db301-96dc-4253-a056-b26dbc322f0f"
+          },
+          "durationMs": 2854.6032100000302
+        },
+        {
+          "iteration": 15,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "6f60f845-7b42-4c7f-9b89-31c261374ec2",
+            "jobId": "c51ae436-e92e-41b5-9dbb-9baf5ebcc89f"
+          },
+          "durationMs": 2575.0144100000034
+        },
+        {
+          "iteration": 16,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "c6f9fa93-d7e1-4c06-8c93-d088fa313af8",
+            "jobId": "eabdb3d5-a71f-4860-a91f-39306ae247d9"
+          },
+          "durationMs": 2900.377513000043
+        },
+        {
+          "iteration": 17,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "9a5744b3-4c7e-4110-944a-ac753dc3fc85",
+            "jobId": "2b7aedce-96dc-4488-8c80-77edb0d83a6f"
+          },
+          "durationMs": 2873.3843179999967
+        },
+        {
+          "iteration": 18,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "11c108ea-024e-4d73-8ab4-82d457e8f8e0",
+            "jobId": "e54437dc-78bc-42bf-b448-3e42a259efd7"
+          },
+          "durationMs": 2837.303275000013
+        },
+        {
+          "iteration": 19,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "9c053716-b99b-4f57-9b04-73e285e8b627",
+            "jobId": "39e99c1a-d0f4-4af4-9d2b-b0af92466cf5"
+          },
+          "durationMs": 2581.519612999982
+        },
+        {
+          "iteration": 20,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "58855069-5099-4d09-aecf-cf21155ee10b",
+            "jobId": "237f1c7d-56c4-4fbf-9e0d-6fb2a7fa86a2"
+          },
+          "durationMs": 2871.391576999973
+        },
+        {
+          "iteration": 21,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "da6d832b-830e-4ef7-a776-997ea8585a95",
+            "jobId": "d4c145df-5c5a-43f1-ac19-cbb5206766b2"
+          },
+          "durationMs": 2862.87124399998
+        },
+        {
+          "iteration": 22,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "ef62438d-e800-493e-8d64-8d456c255685",
+            "jobId": "e2736ba4-e2e7-439f-970f-8d7444eaa188"
+          },
+          "durationMs": 2965.994033999974
+        },
+        {
+          "iteration": 23,
+          "phase": "measurement",
+          "ok": false,
+          "timeout": false,
+          "error": "job FAILED: invalid-input : horodatage non entier en secondes : 2027-01-19T09:55:15.000Z",
+          "detail": {
+            "simulationId": "ea2963dc-ee52-4230-af1d-c373d318ef87",
+            "jobId": "ae30e0b8-fc52-4931-b6c4-576116a0e9eb"
+          },
+          "durationMs": 2617.6466610000352
+        }
+      ],
+      "summary": {
+        "name": "Calcul vérifié de 1 000 opérations",
+        "targetMs": 60000,
+        "minimumSamples": 20,
+        "count": 0,
+        "totalAttempts": 23,
+        "warmupCount": 3,
+        "errorCount": 23,
+        "timeoutCount": 0,
+        "invalidCount": 0,
+        "conflictCount": 0,
+        "errorRate": 1,
+        "timeoutRate": 0,
+        "invalidRate": 0,
+        "conflictRate": 0,
+        "p50Ms": null,
+        "p95Ms": null,
+        "maxMs": null,
+        "meanMs": null,
+        "standardDeviationMs": null,
+        "valid": false,
+        "targetMet": null
+      }
+    }
+  ],
+  "coverage": {
+    "browser": true,
+    "network": true,
+    "api": true,
+    "queue": false,
+    "model": false,
+    "solverSearch": false,
+    "verification": false,
+    "engagement": false,
+    "sse": false,
+    "postgresql": true,
+    "heuristic": false
+  },
+  "notMeasured": [
+    "gantt-5000: non sélectionné",
+    "local-gesture: non sélectionné",
+    "engagement: aucun scénario validé mesuré",
+    "SSE: aucun délai navigateur mesuré"
+  ],
+  "artifacts": {
+    "raw": "/tmp/mespa-perf02-dev/0633cd73a702/calcul-normal-44208f4d7184-raw.json",
+    "summary": "/tmp/mespa-perf02-dev/0633cd73a702/calcul-normal-44208f4d7184-summary.md"
+  }
+}

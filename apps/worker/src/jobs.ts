@@ -2,6 +2,8 @@
 // Bail avec renouvellement, fencing à l'écriture, annulation cooperative (JOB-01).
 // La photographie d'entrée est relue dans une transaction cohérente avant calcul (SIM-01).
 
+import { performance } from 'node:perf_hooks'
+
 import type { Pool } from 'pg'
 
 import {
@@ -97,6 +99,15 @@ export async function traiterProchainJob(
   if (!bail) return { jobId: '', issue: 'aucun_job' }
 
   const { job, leaseToken } = bail
+  const metrics: Record<string, unknown> = {
+    queueMs: Math.max(0, job.updatedAt.getTime() - job.createdAt.getTime()),
+    workerId,
+    attempt: job.attempt,
+    modelMs: null,
+    solver: null,
+    verificationMs: null,
+    persistenceMs: null,
+  }
 
   // Arrêt coopératif : renouveller le bail pendant que le solveur tourne.
   let bailPerdu = false
@@ -139,10 +150,13 @@ export async function traiterProchainJob(
 
     let cas: ReturnType<typeof construireCasSolveur>
     let entreeValidee: SimulationInput
+    const modelStarted = performance.now()
     try {
       cas = construireCasSolveur(entree.payload)
       entreeValidee = validerSimulationInputCourante(entree.payload)
+      metrics.modelMs = performance.now() - modelStarted
     } catch (erreur) {
+      metrics.modelMs = performance.now() - modelStarted
       clearInterval(minuteur)
       if (erreur instanceof ErreurCharge || erreur instanceof ErreurSimulationInput) {
         await marquerEchec(pool, job.id, workerId, leaseToken, `${erreur.code} : ${erreur.message}`)
@@ -161,7 +175,9 @@ export async function traiterProchainJob(
           signal: calculAnnulation.signal,
           onSolverStart: options.onSolverStart ? pid => options.onSolverStart!(job.id, pid) : undefined,
           photographie: entreeValidee,
+          caseFingerprint: fingerprint(cas),
         })
+    metrics.solver = sortie.metrics ?? null
 
     clearInterval(minuteur)
 
@@ -179,6 +195,7 @@ export async function traiterProchainJob(
           sortie.resultatBrut,
           sortie.verification,
           sortie.detail,
+          metrics,
         )
         if (ecriture === 'ok') return { jobId: job.id, issue: 'failed', detail: sortie.detail }
         return { jobId: job.id, issue: ecriture, detail: 'écriture refusée par le fencing' }
@@ -190,10 +207,12 @@ export async function traiterProchainJob(
 
     const checkedAt = options.now?.() ?? new Date()
     const execution = { timeBudgetSeconds: options.budgetSeconds ?? entreeValidee.parameters.timeBudgetSeconds }
+    const verificationStarted = performance.now()
     const preliminary = verifyOriginalSolution({ input: entreeValidee, result: sortie.resultat, checkedAt, execution })
+    metrics.verificationMs = performance.now() - verificationStarted
     if (preliminary.decision === 'REJECTED') {
       const detail = `solution originale invalide : ${preliminary.violations.map(violation => violation.code).join(', ')}`
-      const ecriture = await ecrireVerificationRefusee(pool, job.id, workerId, leaseToken, sortie.resultat, preliminary, detail)
+      const ecriture = await ecrireVerificationRefusee(pool, job.id, workerId, leaseToken, sortie.resultat, preliminary, detail, metrics)
       if (ecriture === 'ok') return { jobId: job.id, issue: 'failed', detail }
       return { jobId: job.id, issue: ecriture, detail: 'écriture refusée par le fencing' }
     }
@@ -204,16 +223,18 @@ export async function traiterProchainJob(
       engageable: preliminary.engagementCandidate,
       verificationScope: 'original-snapshot' as const,
     }
+    const finalVerificationStarted = performance.now()
     const decisionFinale = verifyOriginalSolution({ input: entreeValidee, result: normalized, checkedAt, execution })
+    metrics.verificationMs = (metrics.verificationMs as number) + (performance.now() - finalVerificationStarted)
     if (decisionFinale.decision === 'REJECTED') {
       const detail = `solution normalisée invalide : ${decisionFinale.violations.map(violation => violation.code).join(', ')}`
-      const ecriture = await ecrireVerificationRefusee(pool, job.id, workerId, leaseToken, normalized, decisionFinale, detail)
+      const ecriture = await ecrireVerificationRefusee(pool, job.id, workerId, leaseToken, normalized, decisionFinale, detail, metrics)
       if (ecriture === 'ok') return { jobId: job.id, issue: 'failed', detail }
       return { jobId: job.id, issue: ecriture, detail: 'écriture refusée par le fencing' }
     }
-    sortie = { ok: true, resultat: { ...normalized, verification: decisionFinale } }
+    sortie = { ok: true, resultat: { ...normalized, verification: decisionFinale }, metrics: sortie.metrics }
 
-    const ecriture = await ecrireResultat(pool, job.id, workerId, leaseToken, sortie)
+    const ecriture = await ecrireResultat(pool, job.id, workerId, leaseToken, sortie, metrics)
     if (ecriture === 'ok') return { jobId: job.id, issue: 'succeeded' }
     return { jobId: job.id, issue: ecriture, detail: 'écriture refusée par le fencing' }
   } finally {
@@ -267,11 +288,19 @@ async function ecrireResultat(
   workerId: string,
   leaseToken: number,
   sortie: Extract<SortieAdaptateur<ResultatIndustriel>, { ok: true }>,
+  metrics: Record<string, unknown>,
 ): Promise<'ok' | 'stale' | 'cancelled'> {
-  return enTransaction(pool, client => persisterResultatJob(client, jobId, workerId, leaseToken, {
-    solverStatus: sortie.resultat.status,
-    payload: sortie.resultat,
-  }))
+  const started = performance.now()
+  return enTransaction(pool, async client => {
+    const issue = await persisterResultatJob(client, jobId, workerId, leaseToken, {
+      solverStatus: sortie.resultat.status,
+      payload: sortie.resultat,
+      metrics,
+    })
+    metrics.persistenceMs = performance.now() - started
+    await client.query('UPDATE simulation_result SET metrics = $2 WHERE job_id = $1', [jobId, JSON.stringify(metrics)])
+    return issue
+  })
 }
 
 async function ecrireVerificationRefusee(
@@ -282,16 +311,24 @@ async function ecrireVerificationRefusee(
   resultatBrut: unknown,
   verification: SolutionVerification,
   detail: string,
+  metrics: Record<string, unknown>,
 ): Promise<'ok' | 'stale' | 'cancelled'> {
   const payload = resultatBrut !== null && typeof resultatBrut === 'object' && !Array.isArray(resultatBrut)
     ? { ...resultatBrut as Record<string, unknown>, verification }
     : { resultatBrut, verification }
-  return enTransaction(pool, client => persisterVerificationRefuseeJob(client, jobId, workerId, leaseToken, {
-    solverStatus: verification.solverStatus,
-    payload,
-    verification,
-    detail,
-  }))
+  const started = performance.now()
+  return enTransaction(pool, async client => {
+    const issue = await persisterVerificationRefuseeJob(client, jobId, workerId, leaseToken, {
+      solverStatus: verification.solverStatus,
+      payload,
+      verification,
+      detail,
+      metrics,
+    })
+    metrics.persistenceMs = performance.now() - started
+    await client.query('UPDATE simulation_result SET metrics = $2 WHERE job_id = $1', [jobId, JSON.stringify(metrics)])
+    return issue
+  })
 }
 
 /**

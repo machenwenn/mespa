@@ -52,7 +52,7 @@ function scenario(overrides: Partial<SimulationView> = {}): SimulationView {
       payload: {},
       verification: {
         schemaVersion: 1,
-        controllerVersion: 'VER-02-1.0.0',
+        controllerVersion: 'VER-02-1.1.0',
         decision: 'ACCEPTED',
         physicalValid: true,
         complete: true,

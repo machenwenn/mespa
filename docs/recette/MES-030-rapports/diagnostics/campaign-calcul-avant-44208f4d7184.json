@@ -1,0 +1,59 @@
+{
+  "schema": "mespa-performance-campaign-v1",
+  "mission": "MES-030",
+  "case": "PERF-02",
+  "profile": "CALCUL",
+  "variant": "normal",
+  "horizonDays": 30,
+  "commit": "44208f4d7184fdd7532103a14db895b21def27f8",
+  "databaseName": "mespa_perf02_calcul_0633cd73a702",
+  "port": "42697",
+  "baseURL": "http://localhost:42697",
+  "status": "échoué",
+  "prepareOnly": false,
+  "createdAt": "2026-12-29T14:13:41.627Z",
+  "preparation": {
+    "profile": "CALCUL",
+    "variant": "normal",
+    "seed": 42,
+    "generatorVersion": "1.1.0",
+    "sha256": "b4c2ad83dc8cbd179c6793e6b961678e0bb3aba9ce2a28f880246f9ef51d53db",
+    "cardinalities": {
+      "resources": 12,
+      "workOrders": 250,
+      "operations": 1000,
+      "segments": 1000
+    },
+    "initialSimulationId": "3defbe10-9df7-473e-8eb6-7819d06bb0a3"
+  },
+  "measurementWorker": {
+    "workerId": "perf02-0633cd73a702-measure",
+    "budgetSeconds": 60
+  },
+  "measurement": {
+    "status": "échoué",
+    "reasons": [
+      "plan-read: objectif p95 non démontré",
+      "gantt-5000: mesure absente",
+      "local-gesture: mesure absente",
+      "validated-move: échantillon insuffisant (0/30)",
+      "validated-move: essais invalides ou incomplets",
+      "validated-move: objectif p95 non démontré",
+      "calculate-1000: échantillon insuffisant (0/20)",
+      "calculate-1000: essais invalides ou incomplets",
+      "calculate-1000: objectif p95 non démontré",
+      "couverture non démontrée: queue",
+      "couverture non démontrée: model",
+      "couverture non démontrée: solverSearch",
+      "couverture non démontrée: verification",
+      "couverture non démontrée: engagement",
+      "couverture non démontrée: sse",
+      "couverture non démontrée: heuristic"
+    ],
+    "artifacts": {
+      "raw": "/tmp/mespa-perf02-dev/0633cd73a702/calcul-normal-44208f4d7184-raw.json",
+      "summary": "/tmp/mespa-perf02-dev/0633cd73a702/calcul-normal-44208f4d7184-summary.md"
+    }
+  },
+  "finishedAt": "2026-12-29T14:18:50.231Z"
+}

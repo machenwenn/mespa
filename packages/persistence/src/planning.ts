@@ -400,6 +400,7 @@ function construireInput(contexte: ContextePlanification, segments: PlanSegment[
     horizonSeconds: contexte.horizonSeconds,
     operations: contexte.operations,
     slots: contexte.slots,
+    setupRules: contexte.setupRules,
     segments,
     workforcePools: contexte.workforcePools,
     zones: contexte.zones,

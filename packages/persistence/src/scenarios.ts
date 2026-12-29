@@ -56,6 +56,7 @@ export interface SimulationScenarioDetail extends SimulationScenarioSummary {
     solverStatus: SolverStatus
     payload: Record<string, unknown>
     verification: SolutionVerification | null
+    metrics?: Record<string, unknown>
     createdAt: string
   } | null
   permissions: string[]
@@ -97,6 +98,7 @@ interface ScenarioRow {
   last_error: string | null
   solver_status: SolverStatus | null
   result_payload: unknown
+  result_metrics: Record<string, unknown> | null
   result_created_at: Date | null
 }
 
@@ -110,7 +112,7 @@ const SCENARIO_COLUMNS = `
   s.correlation_id, s.label, s.created_at, s.updated_at, si.payload AS input_payload,
   j.id AS job_id, j.state AS job_state, j.attempt, j.created_at AS job_created_at,
   j.updated_at AS job_updated_at, j.finished_at AS job_finished_at, j.last_error,
-  sr.solver_status, sr.payload AS result_payload, sr.created_at AS result_created_at
+  sr.solver_status, sr.payload AS result_payload, sr.metrics AS result_metrics, sr.created_at AS result_created_at
 `
 
 const SCENARIO_JOINS = `
@@ -241,6 +243,7 @@ function mapScenario(row: ScenarioRow, correlationId: string, now: Date): Simula
       solverStatus: row.solver_status,
       payload: resultPayload ?? { resultatBrut: row.result_payload },
       verification: verificationValue,
+      metrics: row.result_metrics ?? {},
       createdAt: row.result_created_at.toISOString(),
     } : null,
     permissions: [],

@@ -1465,6 +1465,7 @@ export function contexteDomainDepuisPhotographie(
       predecessors: operation.predecessors.map(predecessor => ({
         id: predecessor.operationId,
         minDelaySeconds: predecessor.minDelaySeconds,
+        maxDelaySeconds: predecessor.maxDelaySeconds,
         completedEndSeconds: predecessor.completedAt ? relatifPhoto(predecessor.completedAt) : undefined,
       })),
       earliestStartSeconds: relatifPhoto(operation.earliestStart),
@@ -1501,7 +1502,7 @@ export function contexteDomainDepuisPhotographie(
     })
   }
 
-  const slots = new Map<string, { id: string; windows: { start: number; end: number }[] }>()
+  const slots = new Map<string, { id: string; windows: { start: number; end: number }[]; initialSetupKey?: string | null }>()
   for (const resource of input.resources) {
     for (const slot of resource.slots) {
       let windows = normalizeWindows((slot.windows ?? []).map(window => ({
@@ -1515,7 +1516,7 @@ export function contexteDomainDepuisPhotographie(
         if (hypothesis.kind === 'breakdown') windows = subtractWindow(windows, start, end, input.horizonSeconds)
         if (hypothesis.kind === 'overtime') windows = normalizeWindows([...windows, { start, end }], input.horizonSeconds)
       }
-      slots.set(slot.id, { id: slot.id, windows })
+      slots.set(slot.id, { id: slot.id, windows, initialSetupKey: slot.initialSetupKey ?? null })
     }
   }
   const segmentsActifs: PlanSegment[] = (input.activeSegments ?? []).map(segment => ({
@@ -1580,6 +1581,11 @@ export function contexteDomainDepuisPhotographie(
       horizonSeconds: input.horizonSeconds,
       operations: [...operations.values()],
       slots: [...slots.values()],
+      setupRules: (input.setupRules ?? []).map(rule => ({
+        fromSetupKey: rule.fromSetupKey,
+        toSetupKey: rule.toSetupKey,
+        setupSeconds: rule.setupSeconds,
+      })),
       workforcePools: input.workforcePools.flatMap(pool => pool.windows.map(window => ({
         poolId: pool.id,
         start: relatifPhoto(window.from),

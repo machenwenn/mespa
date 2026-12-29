@@ -20,7 +20,7 @@ import type {
 import { analyserEffectifsPlan, phaseSecondsTotal } from './workforce.js'
 import { zoneTouchee } from './zones.js'
 
-export const SOLUTION_CONTROLLER_VERSION = 'VER-02-1.0.0'
+export const SOLUTION_CONTROLLER_VERSION = 'VER-02-1.1.0'
 export const STATUSES: SolverStatus[] = ['OPTIMAL', 'FEASIBLE', 'INFEASIBLE', 'UNKNOWN']
 export const PHASES = ['setup', 'startup', 'run', 'unallocated'] as const
 export const NON_PHYSICAL_CODES = new Set<VerificationCode>([
@@ -666,6 +666,7 @@ export function reservationPlanOperation(reservations: ReservationContext[]): Pl
     slotIds: [...new Set(reservations.map(reservation => reservation.slotId))],
     setupKey: first.setupKey,
     setupSeconds: reservations.reduce((sum, reservation) => sum + reservation.setupSeconds, 0),
+    baseSetupSeconds: first.baseSetupSeconds,
     phaseDurations: sumPhases(segments),
     workforce: first.workforceNeeds.map(need => ({ poolId: need.poolId, count: need.run })),
     workforcePhases: first.workforceNeeds,
@@ -700,7 +701,16 @@ export function buildPlanInput(context: OriginalContext, segments: RawSegment[],
     input: {
       horizonSeconds: context.input.horizonSeconds,
       operations: [...operations.values()],
-      slots: [...context.slots.values()].map(slot => ({ id: slot.id, windows: slot.windows })),
+      slots: [...context.slots.values()].map(slot => ({
+        id: slot.id,
+        windows: slot.windows,
+        initialSetupKey: slot.initialSetupKey ?? null,
+      })),
+      setupRules: (context.input.setupRules ?? []).map(rule => ({
+        fromSetupKey: rule.fromSetupKey,
+        toSetupKey: rule.toSetupKey,
+        setupSeconds: rule.setupSeconds,
+      })),
       segments: [...segments, ...reservations].map(planSegment),
       workforcePools: context.input.workforcePools.flatMap(pool => pool.windows.map(window => ({
         poolId: pool.id,

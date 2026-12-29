@@ -28,6 +28,27 @@ describe('VER-02 · contrôle contre la photographie originale', () => {
     expect(decision.violations).toEqual([])
   })
 
+  it('choisit la contrainte active selon les identifiants et non selon l’ordre du tableau source', () => {
+    const candidate = createVer02Input()
+    candidate.operations.reverse()
+    const input = validerSimulationInputCourante(candidate)
+    const result = createVer02PartialResult(input)
+    const firstReason = {
+      code: 'TIME_LIMIT',
+      detail: 'recherche interrompue avant placement de l’opération',
+      params: { orderId: VER02.order1 },
+    } as const
+    result.unplaced.unshift({ operationId: VER02.operationA, reasons: [firstReason] })
+    result.orderExplanations.find(explanation => explanation.id === VER02.order1)!.activeConstraint = firstReason
+
+    const decision = verifyOriginalSolution({ input, result, checkedAt })
+    expect(decision.violations).not.toContainEqual(expect.objectContaining({
+      code: 'INDICATOR_MISMATCH',
+      detail: 'contrainte explicable altérée pour activeConstraint',
+      entityId: VER02.order1,
+    }))
+  })
+
   it('rattache les priorités et les profils à leur propre section', () => {
     const candidate = createVer02Input()
     const firstSection = candidate.sections[0]!
@@ -299,7 +320,7 @@ describe('VER-02 · contrôle contre la photographie originale', () => {
 
     const obsolete = {
       ...persisted,
-      verification: { ...proof, controllerVersion: 'VER-02-0.9.0' },
+      verification: { ...proof, controllerVersion: 'VER-02-1.0.0' },
     }
     const obsoleteDecision = verifyPersistedSolution({ input, result: obsolete, checkedAt })
     expect(obsoleteDecision.decision).toBe('REJECTED')

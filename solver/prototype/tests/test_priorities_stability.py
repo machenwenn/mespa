@@ -168,6 +168,8 @@ class TestPri02Stability(unittest.TestCase):
         hints = []
 
         def observing_solve(solver, model):
+            if not model.HasObjective():
+                return original_solve(solver, model)
             proto = model.Proto()
             hints.append({
                 proto.variables[index].name: value
@@ -186,6 +188,108 @@ class TestPri02Stability(unittest.TestCase):
         self.assertGreaterEqual(len(hints), 2)
         self.assertNotIn("placed_A", hints[0])
         self.assertEqual(hints[1].get("placed_A"), 1)
+
+    def test_une_amorce_vide_ne_reprend_pas_la_reference(self):
+        reference = segment("A", "OF-A", "M1", 3600, 7200)
+        mobile = operation("A", "OF-A", ["M1"], references=[reference])
+        mobile["hintSegments"] = []
+        data = case(
+            [mobile],
+            horizon=10800,
+            slots=[{"id": "M1", "resourceId": "R-M1", "initialSetupKey": None, "windows": [{"start": 0, "end": 10800}]}],
+        )
+        problem = IndustrialProblem.from_dict(data)
+        original_solve = cp_model.CpSolver.Solve
+        hints = []
+
+        def observing_solve(solver, model):
+            if not model.HasObjective():
+                return original_solve(solver, model)
+            proto = model.Proto()
+            hints.append({
+                proto.variables[index].name: value
+                for index, value in zip(proto.solution_hint.vars, proto.solution_hint.values)
+            })
+            return original_solve(solver, model)
+
+        cp_model.CpSolver.Solve = observing_solve
+        try:
+            solution = cpsat.solve_industrial(problem, time_limit_sec=10, threads=1, seed=42)
+        finally:
+            cp_model.CpSolver.Solve = original_solve
+
+        self.assertEqual(validate_industrial(problem, solution), [])
+        self.assertNotIn("placed_A", hints[0])
+        self.assertEqual(hints[0].get("makespan"), 0)
+
+    def test_une_operation_non_placee_est_hintee_explicitement(self):
+        reference = segment("A", "OF-A", "M1", 3600, 7200)
+        mobile = operation("A", "OF-A", ["M1"], references=[reference])
+        mobile["hintSegments"] = []
+        mobile["hintPlaced"] = False
+        data = case(
+            [mobile],
+            horizon=10800,
+            slots=[{"id": "M1", "resourceId": "R-M1", "initialSetupKey": None, "windows": [{"start": 0, "end": 10800}]}],
+        )
+        problem = IndustrialProblem.from_dict(data)
+        original_solve = cp_model.CpSolver.Solve
+        hints = []
+
+        def observing_solve(solver, model):
+            if not model.HasObjective():
+                return original_solve(solver, model)
+            proto = model.Proto()
+            hints.append({
+                proto.variables[index].name: value
+                for index, value in zip(proto.solution_hint.vars, proto.solution_hint.values)
+            })
+            return original_solve(solver, model)
+
+        cp_model.CpSolver.Solve = observing_solve
+        try:
+            solution = cpsat.solve_industrial(problem, time_limit_sec=10, threads=1, seed=42)
+        finally:
+            cp_model.CpSolver.Solve = original_solve
+
+        self.assertEqual(validate_industrial(problem, solution), [])
+        self.assertEqual(hints[0].get("placed_A"), 0)
+        self.assertEqual(hints[0].get("empty_M1"), 1)
+        self.assertEqual(hints[0].get("makespan"), 0)
+
+    def test_la_desactivation_desamorces_supprime_tous_les_hints(self):
+        reference = segment("A", "OF-A", "M1", 3600, 7200)
+        mobile = operation("A", "OF-A", ["M1"], references=[reference])
+        mobile["hintSegments"] = [reference]
+        mobile["hintPlaced"] = True
+        data = case(
+            [mobile],
+            horizon=10800,
+            slots=[{"id": "M1", "resourceId": "R-M1", "initialSetupKey": None, "windows": [{"start": 0, "end": 10800}]}],
+        )
+        data["parameters"]["hintsEnabled"] = False
+        problem = IndustrialProblem.from_dict(data)
+        original_solve = cp_model.CpSolver.Solve
+        hints = []
+
+        def observing_solve(solver, model):
+            if not model.HasObjective():
+                return original_solve(solver, model)
+            proto = model.Proto()
+            hints.append({
+                proto.variables[index].name: value
+                for index, value in zip(proto.solution_hint.vars, proto.solution_hint.values)
+            })
+            return original_solve(solver, model)
+
+        cp_model.CpSolver.Solve = observing_solve
+        try:
+            solution = cpsat.solve_industrial(problem, time_limit_sec=10, threads=1, seed=42)
+        finally:
+            cp_model.CpSolver.Solve = original_solve
+
+        self.assertEqual(validate_industrial(problem, solution), [])
+        self.assertEqual(hints[0], {})
 
     def test_interruption_avec_solution_ne_prétend_pas_optimalité_globale(self):
         data = workforce_case(

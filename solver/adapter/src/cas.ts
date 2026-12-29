@@ -105,6 +105,8 @@ export interface OperationIndustrielle {
   priorityClass?: string
   priorityClassRank?: number
   referenceSegments?: SegmentFixeCas[]
+  hintSegments?: SegmentFixeCas[]
+  hintPlaced?: boolean
   zones?: { frozenUntilSeconds: number; limitedUntilSeconds: number }
   interruptible: boolean
   eligibleSlotIds: string[]
@@ -169,6 +171,7 @@ export interface CasIndustriel {
     threads: number
     timeBudgetSeconds: number
     deterministicTimeBudget?: number
+    hintsEnabled?: boolean
     objective: unknown
   }
   profile?: unknown
@@ -310,9 +313,21 @@ export interface ResultatIndustriel {
 
 export type StatutEntree = 'INPUT_REJECTED' | 'FAILED' | 'CANCELLED'
 
-export type SortieAdaptateur<T = ResultatSolveur> =
+export interface SolverExecutionMetrics {
+  wallTimeMs: number
+  solverWallTimeMs: number | null
+  userCpuMs: number | null
+  systemCpuMs: number | null
+  maxRssKb: number | null
+  threads: number
+  seed: number
+  budgetSeconds: number
+}
+
+export type SortieAdaptateur<T = ResultatSolveur> = (
   | { ok: true; resultat: T }
   | { ok: false; statut: StatutEntree; detail: string; resultatBrut?: unknown; verification?: SolutionVerification }
+) & { metrics?: SolverExecutionMetrics }
 
 function entier(value: unknown, label: string, minimum = Number.MIN_SAFE_INTEGER): number {
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum) {
@@ -442,6 +457,12 @@ function chargerIndustriel(json: unknown): CasIndustriel {
     if (typeof operation.interruptible !== 'boolean' || typeof operation.started !== 'boolean' || typeof operation.fixedRequired !== 'boolean') {
       throw new Error(`drapeaux invalides pour ${operation.id}`)
     }
+    if (operation.hintPlaced !== undefined && typeof operation.hintPlaced !== 'boolean') {
+      throw new Error(`hintPlaced booléen requis pour ${operation.id}`)
+    }
+    if (operation.hintPlaced === false && (operation.hintSegments?.length ?? 0) > 0) {
+      throw new Error(`amorce placée et non placée contradictoire pour ${operation.id}`)
+    }
     if (!Array.isArray(operation.eligibleSlotIds) || operation.eligibleSlotIds.length === 0) {
       throw new Error(`slots éligibles requis pour ${operation.id}`)
     }
@@ -480,9 +501,17 @@ function chargerIndustriel(json: unknown): CasIndustriel {
         throw new Error(`segment de référence incohérent pour ${operation.id}`)
       }
     }
+    for (const segment of operation.hintSegments ?? []) {
+      segmentFixe(segment, `segment d’amorce de ${operation.id}`)
+      const slot = slots.get(segment.slotId)
+      if (segment.operationId !== operation.id || segment.orderId !== operation.orderId || !slot || slot.resourceId !== segment.resourceId || !operation.eligibleSlotIds.includes(segment.slotId) || segment.end > cas.horizon) {
+        throw new Error(`segment d’amorce incohérent pour ${operation.id}`)
+      }
+    }
     validerBesoins(operation.workforceNeeds, operation.id)
     validerPhasesFixes(operation.fixedSegments, operation.workforceNeeds, operation.id)
     validerPhasesFixes(operation.referenceSegments ?? [], operation.workforceNeeds, operation.id)
+    validerPhasesFixes(operation.hintSegments ?? [], operation.workforceNeeds, operation.id)
     operations.set(operation.id, operation)
   }
   const operationsByOrder = new Map<string, OperationIndustrielle[]>()
@@ -551,6 +580,9 @@ function chargerIndustriel(json: unknown): CasIndustriel {
   entier(cas.parameters?.timeBudgetSeconds, 'parameters.timeBudgetSeconds', 1)
   if (cas.parameters.deterministicTimeBudget !== undefined && (typeof cas.parameters.deterministicTimeBudget !== 'number' || !Number.isFinite(cas.parameters.deterministicTimeBudget) || cas.parameters.deterministicTimeBudget <= 0 || cas.parameters.deterministicTimeBudget > 3600)) {
     throw new Error('parameters.deterministicTimeBudget invalide')
+  }
+  if (cas.parameters.hintsEnabled !== undefined && typeof cas.parameters.hintsEnabled !== 'boolean') {
+    throw new Error('parameters.hintsEnabled booléen requis')
   }
   const objective = cas.parameters.objective as { levels?: unknown } | undefined
   if (objective?.levels !== undefined) {

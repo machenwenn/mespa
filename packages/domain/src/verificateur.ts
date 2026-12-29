@@ -1,7 +1,7 @@
 // Vérificateur indépendant d'un plan (MES-008) : contrôle hors solveur, déterministe.
 // Toute violation est expliquée par un code stable (REQ-APS-007). Aucune date inventée.
 
-import type { PlanInput, PlanSegment, PlageEffectif, ResultatVerification, Violation, WindowSec } from './plan.js'
+import type { PlanInput, PlanOperation, PlanSegment, PlageEffectif, ResultatVerification, Violation, WindowSec } from './plan.js'
 import { segmentReferenceInchange, zoneTouchee } from './zones.js'
 import { analyserEffectifsPlan } from './workforce.js'
 
@@ -19,6 +19,27 @@ export function segmentCoveredBy(segment: { start: number; end: number }, window
     if (b > a) reste -= b - a
   }
   return reste <= 0
+}
+
+export function expectedSetupPlan(
+  input: PlanInput,
+  operation: PlanOperation,
+  previousKey: string | null | undefined,
+): number | null {
+  const base = operation.baseSetupSeconds ?? operation.phaseDurations?.setup ?? operation.setupSeconds
+  if (operation.setupKey === undefined || previousKey === undefined) return base
+  const rules = input.setupRules ?? []
+  if (previousKey !== null) {
+    const rule = rules.find(candidate => candidate.fromSetupKey === previousKey && candidate.toSetupKey === operation.setupKey)
+    if (rule) return rule.setupSeconds
+    return previousKey === operation.setupKey ? 0 : base
+  }
+  const possible = new Set([
+    base,
+    0,
+    ...rules.filter(candidate => candidate.toSetupKey === operation.setupKey).map(candidate => candidate.setupSeconds),
+  ])
+  return possible.size === 1 ? [...possible][0]! : null
 }
 
 /** Vérifie un plan proposé contre toutes les contraintes dures. */
@@ -72,13 +93,36 @@ export function verifierPlan(input: PlanInput): ResultatVerification {
         violations.push({ code: 'RESOURCE_CAPACITY', slotId, operationId: tries[i]!.operationId, detail: `chevauchement avec ${tries[i - 1]!.operationId}` })
       }
     }
-    // Réglage entre voisins de slot : l'écart doit couvrir le réglage du successeur.
-    for (let i = 1; i < tries.length; i++) {
-      const a = operationsById.get(tries[i - 1]!.operationId)
-      const b = operationsById.get(tries[i]!.operationId)
-      if (a && b && a.setupKey !== b.setupKey) {
-        if (tries[i]!.start - tries[i - 1]!.end < b.setupSeconds) {
-          violations.push({ code: 'SETUP_CONFLICT', slotId, operationId: b.id, detail: `réglage ${b.setupSeconds} s non couvert par l'écart ${tries[i]!.start - tries[i - 1]!.end} s` })
+    const envelopes = new Map<string, { operationId: string; start: number; end: number; segments: PlanSegment[] }>()
+    for (const segment of liste) {
+      const key = `${segment.operationId}:${segment.slotId}`
+      const current = envelopes.get(key) ?? { operationId: segment.operationId, start: segment.start, end: segment.end, segments: [] }
+      current.start = Math.min(current.start, segment.start)
+      current.end = Math.max(current.end, segment.end)
+      current.segments.push(segment)
+      envelopes.set(key, current)
+    }
+    const ordered = [...envelopes.values()].sort((a, b) => a.start - b.start || a.end - b.end || a.operationId.localeCompare(b.operationId))
+    for (let index = 1; index < ordered.length; index += 1) {
+      const current = ordered[index]!
+      const previous = ordered[index - 1]!
+      const operation = operationsById.get(current.operationId)
+      if (!operation) continue
+      const previousOperation = operationsById.get(previous.operationId)
+      const phasesAllocated = current.segments.every(segment => segment.phases)
+      const phasesKnown = phasesAllocated || operation.phaseDurations !== undefined
+      if (operation.setupKey !== undefined && phasesKnown) {
+        const expected = expectedSetupPlan(input, operation, previousOperation?.setupKey ?? null)
+        const observed = phasesAllocated
+          ? current.segments.reduce((total, segment) => total + (segment.phases?.setup ?? 0), 0)
+          : operation.phaseDurations?.setup ?? 0
+        if (expected === null || observed !== expected) {
+          violations.push({ code: 'SETUP_CONFLICT', slotId, operationId: operation.id, detail: `réglage observé ${observed} s au lieu de ${expected ?? 'ambiguous'} s` })
+        }
+      } else if (previousOperation && previousOperation.setupKey !== operation.setupKey) {
+        const gap = current.start - previous.end
+        if (gap < operation.setupSeconds) {
+          violations.push({ code: 'SETUP_CONFLICT', slotId, operationId: operation.id, detail: `réglage ${operation.setupSeconds} s non couvert par l'écart ${gap} s` })
         }
       }
     }
@@ -107,11 +151,14 @@ export function verifierPlan(input: PlanInput): ResultatVerification {
         ? Math.max(...predSegs.map(s => s.end))
         : predecesseur.completedEndSeconds
       if (finPred === undefined) {
-        violations.push({ code: 'PREDECESSOR_NOT_SCHEDULABLE', operationId: o.id, detail: `prédécesseur ${predecesseur.id} non placé ou sans borne terminée` })
+        violations.push({ code: 'PREDECESSOR_NOT_SCHEDULABLE', operationId: o.id, predecessorId: predecesseur.id, detail: `prédécesseur ${predecesseur.id} non placé ou sans borne terminée` })
         continue
       }
       if (debut < finPred + predecesseur.minDelaySeconds) {
-        violations.push({ code: 'PREDECESSOR_NOT_SCHEDULABLE', operationId: o.id, detail: `début ${debut} < fin prédécesseur ${finPred} + délai ${predecesseur.minDelaySeconds}` })
+        violations.push({ code: 'PREDECESSOR_NOT_SCHEDULABLE', operationId: o.id, predecessorId: predecesseur.id, detail: `début ${debut} < fin prédécesseur ${finPred} + délai ${predecesseur.minDelaySeconds}` })
+      }
+      if (predecesseur.maxDelaySeconds !== undefined && debut > finPred + predecesseur.maxDelaySeconds) {
+        violations.push({ code: 'PREDECESSOR_NOT_SCHEDULABLE', operationId: o.id, predecessorId: predecesseur.id, detail: `début ${debut} > fin prédécesseur ${finPred} + délai maximal ${predecesseur.maxDelaySeconds}` })
       }
     }
   }

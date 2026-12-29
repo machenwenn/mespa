@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
+import { fingerprint } from '@mespa/contracts'
+
 import {
   chargerCas,
   FORMAT_INDUSTRIEL,
@@ -67,6 +69,25 @@ describe('OPT-04 · contrat industriel versionné', () => {
     const cas = { ...casIndustrial(), format: 'format-inconnu' }
     expect(() => chargerCas(cas as unknown as CasIndustriel)).toThrow('format industriel inattendu')
   })
+
+  it('valide une amorce distincte des segments fixes et refuse son rattachement altéré', () => {
+    const cas = casIndustrial()
+    cas.operations[0]!.hintSegments = [{
+      operationId: OPERATION,
+      orderId: ORDER,
+      slotId: SLOT_2,
+      resourceId: RESOURCE_2,
+      start: 7_200,
+      end: 10_800,
+      setupSeconds: 0,
+      phases: { setup: 0, startup: 0, run: 3_600, unallocated: 0 },
+    }]
+    expect(chargerCas(cas).operations[0]?.fixedSegments).toEqual([])
+    expect(chargerCas(cas).operations[0]?.hintSegments).toHaveLength(1)
+    const invalid = casIndustrial()
+    invalid.operations[0]!.hintSegments = [{ ...cas.operations[0]!.hintSegments[0]!, operationId: OPERATION_2 }]
+    expect(() => chargerCas(invalid)).toThrow('segment d’amorce incohérent')
+  })
 })
 
 avecSolveur('OPT-04 · processus Python industriel réel', () => {
@@ -88,6 +109,25 @@ avecSolveur('OPT-04 · processus Python industriel réel', () => {
       end: 7_200,
       phases: { setup: 0, startup: 0, run: 3_600, unallocated: 0 },
     })
+  }, 60_000)
+
+  it('utilise une amorce sans la transformer en contrainte de placement', async () => {
+    const cas = casIndustrial()
+    cas.operations[0]!.hintSegments = [{
+      operationId: OPERATION,
+      orderId: ORDER,
+      slotId: SLOT_2,
+      resourceId: RESOURCE_2,
+      start: 7_200,
+      end: 10_800,
+      setupSeconds: 0,
+      phases: { setup: 0, startup: 0, run: 3_600, unallocated: 0 },
+    }]
+    const sortie = await resoudre(cas, { budgetSeconds: 10, seed: 42, threads: 1, caseFingerprint: fingerprint(cas) })
+    expect(sortie.ok).toBe(true)
+    if (!sortie.ok) return
+    expect(sortie.resultat.status).toBe('OPTIMAL')
+    expect(sortie.resultat.segments[0]).toMatchObject({ start: 3_600, end: 7_200 })
   }, 60_000)
 
   it('retourne deux segments bornés pour une opération interruptible', async () => {

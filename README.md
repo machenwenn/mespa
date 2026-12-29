@@ -45,7 +45,7 @@ node scripts/generate.mjs 42 1000 > /tmp/mespa-1000.json
 
 La configuration locale se déclare dans `infra/.env` à partir de [infra/.env.example](infra/.env.example) (valeurs fictives uniquement). Injecter un vrai `MESPA_SESSION_SECRET` hors Git ; la valeur vide de l’exemple refuse le démarrage. Télémétrie désactivée par `NEXT_TELEMETRY_DISABLED=1`. Les procédures d’[amorçage et de récupération](docs/exploitation.md#amorçage-et-récupération-locale--mes-026) sont documentées sans secret.
 
-Pour les essais d’intégration, suivre [la préparation des contrôles](AGENTS.md). Les mesures et le protocole de pilote constituent des outils de travail. [MES-031](docs/missions/MES-031.md) prépare la revue humaine préalable au pilote.
+Pour les essais d’intégration, suivre [la préparation des contrôles](AGENTS.md). La [preuve MES-030](docs/recette/MES-030-preuve.md) consigne une reprise OPS-02 locale réussie, mais des objectifs PERF-02 non tenus et des cellules critiques non mesurées. [MES-031](docs/missions/MES-031.md) et le pilote restent suspendus à la résolution de ces écarts et à une revue humaine distincte.
 
 ## Guide de lecture
 

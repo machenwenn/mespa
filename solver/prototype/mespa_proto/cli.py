@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import resource
 import sys
+import time
 from pathlib import Path
 
 from . import cpsat, greedy, pulp_cbc
@@ -28,6 +30,19 @@ SOLVERS = {
 }
 
 
+def write_metrics(path: str | None, started: float) -> None:
+    if path is None:
+        return
+    usage = resource.getrusage(resource.RUSAGE_SELF)
+    payload = {
+        "solverWallTimeMs": (time.perf_counter() - started) * 1000,
+        "userCpuMs": usage.ru_utime * 1000,
+        "systemCpuMs": usage.ru_stime * 1000,
+        "maxRssKb": usage.ru_maxrss,
+    }
+    Path(path).write_text(json.dumps(payload) + "\n", encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="mespa_proto", description="Prototype de solveur APS (MES-002)")
     parser.add_argument("--case", required=True, help="chemin du cas JSON")
@@ -36,7 +51,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--threads", type=int, default=1, help="fils de recherche (1 = déterministe)")
     parser.add_argument("--seed", type=int, default=0, help="graine")
     parser.add_argument("--output", help="fichier de sortie JSON (stdout sinon)")
+    parser.add_argument("--metrics-output", help="fichier technique de mesures d'exécution")
     args = parser.parse_args(argv)
+    started = time.perf_counter()
 
     try:
         raw = json.loads(Path(args.case).read_text(encoding="utf-8"))
@@ -59,12 +76,14 @@ def main(argv: list[str] | None = None) -> int:
             errors = validate(problem, solution.assignments)
     except (ValueError, KeyError, TypeError) as error:
         print(f"entrée ou modèle industriel refusé : {error}", file=sys.stderr)
+        write_metrics(args.metrics_output, started)
         return 3
 
     if errors and (industrial or solution.status in ("OPTIMAL", "FEASIBLE")):
         print("échec de la vérification indépendante :", file=sys.stderr)
         for error in errors:
             print(" -", error, file=sys.stderr)
+        write_metrics(args.metrics_output, started)
         return 2
 
     payload = solution.to_dict()
@@ -74,6 +93,7 @@ def main(argv: list[str] | None = None) -> int:
         Path(args.output).write_text(text, encoding="utf-8")
     else:
         sys.stdout.write(text)
+    write_metrics(args.metrics_output, started)
     return 0
 
 

@@ -889,6 +889,7 @@ export function buildOpenApi(): OpenApiDocument {
                 solverStatus: { type: 'string', enum: ['OPTIMAL', 'FEASIBLE', 'INFEASIBLE', 'UNKNOWN'] },
                 payload: { type: 'object' },
                 verification: { anyOf: [{ $ref: '#/components/schemas/SolutionVerification' }, { type: 'null' }] },
+                metrics: { type: 'object', additionalProperties: true },
                 createdAt: iso,
               },
             },

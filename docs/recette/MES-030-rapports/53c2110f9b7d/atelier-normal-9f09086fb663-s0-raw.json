@@ -1,0 +1,1436 @@
+{
+  "schema": "mespa-performance-report-v1",
+  "mission": "MES-030",
+  "case": "PERF-02",
+  "commit": "9f09086fb6634abb19ea1d6165a0a9e1f265f7b7",
+  "profile": "ATELIER",
+  "variant": "normal",
+  "load": {
+    "horizonDays": 30,
+    "expectedOperations": 250,
+    "expectedSegments": 250,
+    "profileExpectedOperations": 500,
+    "profileExpectedSegments": 500,
+    "sectionKey": "A",
+    "sectionCount": 2,
+    "sessions": 2,
+    "sessionIndex": 0,
+    "concurrent": false
+  },
+  "seed": 42,
+  "origin": "2027-01-11T00:00:00.000Z",
+  "timezone": "Europe/Paris",
+  "createdAt": "2026-12-29T16:31:40.113Z",
+  "scenario": {
+    "sha256": "b236e975dc6eacf4f8c9014b3090d9533a8bf6c0fa01e1c513e9295cf7ea7c38"
+  },
+  "environment": {
+    "hostLabel": "non déclaré",
+    "referenceHardware": false,
+    "platform": "linux 6.18.62",
+    "cpu": {
+      "model": "INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz",
+      "cores": 5,
+      "cgroupMax": "400000 100000"
+    },
+    "memory": {
+      "totalBytes": 6359326720,
+      "cgroupMax": "4236247040"
+    },
+    "disk": {
+      "blockSize": 4096,
+      "blocks": 105707386,
+      "availableBlocks": 105557733
+    },
+    "containerLimits": "non déclaré",
+    "clientHardware": "non déclaré",
+    "network": "non déclaré",
+    "timezone": "Europe/Paris",
+    "node": "v22.24.0",
+    "python": "Python 3.12.16",
+    "postgresql": "17.12 (Debian 17.12-0+deb13u1)",
+    "browser": {
+      "name": "chromium",
+      "version": "161.0.8219.4"
+    }
+  },
+  "series": [
+    {
+      "id": "plan-read",
+      "warmups": [
+        {
+          "iteration": 1,
+          "phase": "warmup",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 239.87209299999995
+        },
+        {
+          "iteration": 2,
+          "phase": "warmup",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 163.6335680000011
+        },
+        {
+          "iteration": 3,
+          "phase": "warmup",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 146.1585869999999
+        }
+      ],
+      "attempts": [
+        {
+          "iteration": 4,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 151.06431300000077
+        },
+        {
+          "iteration": 5,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 147.16512800000055
+        },
+        {
+          "iteration": 6,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 141.47851600000104
+        },
+        {
+          "iteration": 7,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 145.6349050000008
+        },
+        {
+          "iteration": 8,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 145.89306600000054
+        },
+        {
+          "iteration": 9,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 139.83967500000108
+        },
+        {
+          "iteration": 10,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 147.10877699999946
+        },
+        {
+          "iteration": 11,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 141.89265500000147
+        },
+        {
+          "iteration": 12,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 144.77263400000083
+        },
+        {
+          "iteration": 13,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 152.9267060000002
+        },
+        {
+          "iteration": 14,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 164.40618800000084
+        },
+        {
+          "iteration": 15,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 147.45213800000056
+        },
+        {
+          "iteration": 16,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 147.97074600000087
+        },
+        {
+          "iteration": 17,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 139.73707599999943
+        },
+        {
+          "iteration": 18,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 132.13713500000085
+        },
+        {
+          "iteration": 19,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 153.97552199999882
+        },
+        {
+          "iteration": 20,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 145.57146399999874
+        },
+        {
+          "iteration": 21,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 135.32926899999984
+        },
+        {
+          "iteration": 22,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 150.30775600000015
+        },
+        {
+          "iteration": 23,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 162.43874199999846
+        },
+        {
+          "iteration": 24,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 143.74115600000005
+        },
+        {
+          "iteration": 25,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 130.91886199999863
+        },
+        {
+          "iteration": 26,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 131.2704700000013
+        },
+        {
+          "iteration": 27,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 133.89506400000027
+        },
+        {
+          "iteration": 28,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 128.2681360000006
+        },
+        {
+          "iteration": 29,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 134.59366299999965
+        },
+        {
+          "iteration": 30,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 135.10257599999932
+        },
+        {
+          "iteration": 31,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 131.6022039999989
+        },
+        {
+          "iteration": 32,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 136.52923200000077
+        },
+        {
+          "iteration": 33,
+          "phase": "measurement",
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "pages": 1,
+            "bytes": 431001,
+            "segments": 250,
+            "version": 1
+          },
+          "durationMs": 150.46915100000115
+        }
+      ],
+      "summary": {
+        "name": "Lecture paginée du plan",
+        "targetMs": 500,
+        "minimumSamples": 30,
+        "count": 30,
+        "totalAttempts": 33,
+        "warmupCount": 3,
+        "errorCount": 0,
+        "timeoutCount": 0,
+        "invalidCount": 0,
+        "conflictCount": 0,
+        "errorRate": 0,
+        "timeoutRate": 0,
+        "invalidRate": 0,
+        "conflictRate": 0,
+        "p50Ms": 143.74115600000005,
+        "p95Ms": 162.43874199999846,
+        "maxMs": 164.40618800000084,
+        "meanMs": 143.11643083333354,
+        "standardDeviationMs": 8.986254481721575,
+        "valid": true,
+        "targetMet": true
+      }
+    },
+    {
+      "id": "local-gesture",
+      "warmups": [
+        {
+          "iteration": 1,
+          "phase": "warmup",
+          "durationMs": 208.20652500000142,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 2,
+          "phase": "warmup",
+          "durationMs": 169.55280299999868,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 3,
+          "phase": "warmup",
+          "durationMs": 185.78470899999957,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        }
+      ],
+      "attempts": [
+        {
+          "iteration": 4,
+          "phase": "measurement",
+          "durationMs": 274.65166899999895,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 5,
+          "phase": "measurement",
+          "durationMs": 198.56904600000053,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 6,
+          "phase": "measurement",
+          "durationMs": 188.87708500000008,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 7,
+          "phase": "measurement",
+          "durationMs": 193.80652100000225,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 8,
+          "phase": "measurement",
+          "durationMs": 202.47769999999946,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 9,
+          "phase": "measurement",
+          "durationMs": 193.5527719999991,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 10,
+          "phase": "measurement",
+          "durationMs": 190.42759300000034,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 11,
+          "phase": "measurement",
+          "durationMs": 174.4114699999991,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 12,
+          "phase": "measurement",
+          "durationMs": 176.37557799999922,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 13,
+          "phase": "measurement",
+          "durationMs": 193.70423900000242,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 14,
+          "phase": "measurement",
+          "durationMs": 189.7976430000017,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 15,
+          "phase": "measurement",
+          "durationMs": 179.81235799999922,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 16,
+          "phase": "measurement",
+          "durationMs": 192.45012599999973,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 17,
+          "phase": "measurement",
+          "durationMs": 191.1325020000004,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 18,
+          "phase": "measurement",
+          "durationMs": 175.54011199999877,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 19,
+          "phase": "measurement",
+          "durationMs": 173.37199899999905,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 20,
+          "phase": "measurement",
+          "durationMs": 175.08890800000154,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 21,
+          "phase": "measurement",
+          "durationMs": 201.1323889999985,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 22,
+          "phase": "measurement",
+          "durationMs": 172.97098099999857,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 23,
+          "phase": "measurement",
+          "durationMs": 187.7828240000017,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 24,
+          "phase": "measurement",
+          "durationMs": 175.97207999999955,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 25,
+          "phase": "measurement",
+          "durationMs": 199.01692300000286,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 26,
+          "phase": "measurement",
+          "durationMs": 190.35815500000172,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 27,
+          "phase": "measurement",
+          "durationMs": 190.31545600000027,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 28,
+          "phase": "measurement",
+          "durationMs": 177.21022000000085,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 29,
+          "phase": "measurement",
+          "durationMs": 199.1656269999985,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 30,
+          "phase": "measurement",
+          "durationMs": 185.44275800000105,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 31,
+          "phase": "measurement",
+          "durationMs": 189.2234959999987,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 32,
+          "phase": "measurement",
+          "durationMs": 181.89008699999977,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        },
+        {
+          "iteration": 33,
+          "phase": "measurement",
+          "durationMs": 208.00974399999905,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "d81f7dba-23b9-4c5b-bfa3-1ee6fbbc4074",
+            "proposal": "Proposition : 0 s · nouveau début 2027-01-14T13:02:30.000Z · version initiale 1"
+          }
+        }
+      ],
+      "summary": {
+        "name": "Geste local après chargement",
+        "targetMs": 200,
+        "minimumSamples": 30,
+        "count": 30,
+        "totalAttempts": 33,
+        "warmupCount": 3,
+        "errorCount": 0,
+        "timeoutCount": 0,
+        "invalidCount": 0,
+        "conflictCount": 0,
+        "errorRate": 0,
+        "timeoutRate": 0,
+        "invalidRate": 0,
+        "conflictRate": 0,
+        "p50Ms": 189.7976430000017,
+        "p95Ms": 208.00974399999905,
+        "maxMs": 274.65166899999895,
+        "meanMs": 190.7512687000001,
+        "standardDeviationMs": 18.279552807765533,
+        "valid": true,
+        "targetMet": false
+      }
+    },
+    {
+      "id": "validated-move",
+      "warmups": [
+        {
+          "iteration": 1,
+          "phase": "warmup",
+          "durationMs": 258.13695000000007,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 2,
+            "replayed": false,
+            "sseDelayMs": 1346.6593839999987,
+            "responseBytes": 58937
+          }
+        },
+        {
+          "iteration": 2,
+          "phase": "warmup",
+          "durationMs": 204.48574299999746,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 3,
+            "replayed": false,
+            "sseDelayMs": 1605.051610999999,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 3,
+          "phase": "warmup",
+          "durationMs": 171.3736949999984,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 4,
+            "replayed": false,
+            "sseDelayMs": 1689.9710139999988,
+            "responseBytes": 58937
+          }
+        }
+      ],
+      "attempts": [
+        {
+          "iteration": 4,
+          "phase": "measurement",
+          "durationMs": 231.3934539999973,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 5,
+            "replayed": false,
+            "sseDelayMs": 1658.5127690000008,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 5,
+          "phase": "measurement",
+          "durationMs": 199.47411699999793,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 6,
+            "replayed": false,
+            "sseDelayMs": 1600.3265719999981,
+            "responseBytes": 58937
+          }
+        },
+        {
+          "iteration": 6,
+          "phase": "measurement",
+          "durationMs": 190.591330999996,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 7,
+            "replayed": false,
+            "sseDelayMs": 1631.4351840000018,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 7,
+          "phase": "measurement",
+          "durationMs": 188.0591690000001,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 8,
+            "replayed": false,
+            "sseDelayMs": 1706.5889279999974,
+            "responseBytes": 58937
+          }
+        },
+        {
+          "iteration": 8,
+          "phase": "measurement",
+          "durationMs": 170.75557999999728,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 9,
+            "replayed": false,
+            "sseDelayMs": 1639.647791000003,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 9,
+          "phase": "measurement",
+          "durationMs": 196.03575799999817,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 10,
+            "replayed": false,
+            "sseDelayMs": 1639.5081959999952,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 10,
+          "phase": "measurement",
+          "durationMs": 224.4812710000042,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 11,
+            "replayed": false,
+            "sseDelayMs": 1598.967012000001,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 11,
+          "phase": "measurement",
+          "durationMs": 202.88411699999415,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 12,
+            "replayed": false,
+            "sseDelayMs": 1665.4606249999997,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 12,
+          "phase": "measurement",
+          "durationMs": 190.71449700000085,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 13,
+            "replayed": false,
+            "sseDelayMs": 1639.089340999999,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 13,
+          "phase": "measurement",
+          "durationMs": 174.2070939999976,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 14,
+            "replayed": false,
+            "sseDelayMs": 1664.0974730000016,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 14,
+          "phase": "measurement",
+          "durationMs": 174.34289100000024,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 15,
+            "replayed": false,
+            "sseDelayMs": 1675.2909549999968,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 15,
+          "phase": "measurement",
+          "durationMs": 209.66251300000295,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 16,
+            "replayed": false,
+            "sseDelayMs": 1608.9239570000063,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 16,
+          "phase": "measurement",
+          "durationMs": 248.41017999999895,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 17,
+            "replayed": false,
+            "sseDelayMs": 1582.5347120000006,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 17,
+          "phase": "measurement",
+          "durationMs": 213.48012400000152,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 18,
+            "replayed": false,
+            "sseDelayMs": 1631.025330999997,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 18,
+          "phase": "measurement",
+          "durationMs": 178.52005400000053,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 19,
+            "replayed": false,
+            "sseDelayMs": 1603.3809019999971,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 19,
+          "phase": "measurement",
+          "durationMs": 188.7378480000043,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 20,
+            "replayed": false,
+            "sseDelayMs": 1645.9005749999997,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 20,
+          "phase": "measurement",
+          "durationMs": 177.41487599999527,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 21,
+            "replayed": false,
+            "sseDelayMs": 1583.9866729999994,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 21,
+          "phase": "measurement",
+          "durationMs": 176.25895299999684,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 22,
+            "replayed": false,
+            "sseDelayMs": 1665.0272600000026,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 22,
+          "phase": "measurement",
+          "durationMs": 177.23295299999882,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 23,
+            "replayed": false,
+            "sseDelayMs": 1642.5576369999908,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 23,
+          "phase": "measurement",
+          "durationMs": 184.4026659999945,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 24,
+            "replayed": false,
+            "sseDelayMs": 1646.4988509999966,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 24,
+          "phase": "measurement",
+          "durationMs": 245.72595699998783,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 25,
+            "replayed": false,
+            "sseDelayMs": 1559.9297459999943,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 25,
+          "phase": "measurement",
+          "durationMs": 222.52219800000603,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 26,
+            "replayed": false,
+            "sseDelayMs": 1535.0953140000056,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 26,
+          "phase": "measurement",
+          "durationMs": 197.52063400000043,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 27,
+            "replayed": false,
+            "sseDelayMs": 1612.4703789999912,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 27,
+          "phase": "measurement",
+          "durationMs": 190.24462099999073,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 28,
+            "replayed": false,
+            "sseDelayMs": 1613.8394060000137,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 28,
+          "phase": "measurement",
+          "durationMs": 188.92543899999873,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 29,
+            "replayed": false,
+            "sseDelayMs": 1624.0479550000018,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 29,
+          "phase": "measurement",
+          "durationMs": 190.10809100000188,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 30,
+            "replayed": false,
+            "sseDelayMs": 1587.1276950000029,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 30,
+          "phase": "measurement",
+          "durationMs": 182.50487200000498,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 31,
+            "replayed": false,
+            "sseDelayMs": 1653.1907720000017,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 31,
+          "phase": "measurement",
+          "durationMs": 190.11770999999135,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 32,
+            "replayed": false,
+            "sseDelayMs": 1581.3010519999953,
+            "responseBytes": 58938
+          }
+        },
+        {
+          "iteration": 32,
+          "phase": "measurement",
+          "durationMs": 234.60869999999704,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 33,
+            "replayed": false,
+            "sseDelayMs": 1567.9559810000064,
+            "responseBytes": 58939
+          }
+        },
+        {
+          "iteration": 33,
+          "phase": "measurement",
+          "durationMs": 183.010746999993,
+          "ok": true,
+          "timeout": false,
+          "detail": {
+            "operationId": "91eaadba-1f4e-478e-9819-c27a26238ada",
+            "planVersion": 34,
+            "replayed": false,
+            "sseDelayMs": 1618.775502000004,
+            "responseBytes": 58938
+          }
+        }
+      ],
+      "summary": {
+        "name": "Déplacement validé",
+        "targetMs": 1000,
+        "minimumSamples": 30,
+        "count": 30,
+        "totalAttempts": 33,
+        "warmupCount": 3,
+        "errorCount": 0,
+        "timeoutCount": 0,
+        "invalidCount": 0,
+        "conflictCount": 0,
+        "errorRate": 0,
+        "timeoutRate": 0,
+        "invalidRate": 0,
+        "conflictRate": 0,
+        "p50Ms": 190.11770999999135,
+        "p95Ms": 245.72595699998783,
+        "maxMs": 248.41017999999895,
+        "meanMs": 197.41161383333164,
+        "standardDeviationMs": 21.41383552072069,
+        "valid": true,
+        "targetMet": true
+      }
+    }
+  ],
+  "coldStart": {
+    "browserLaunchMs": 623.0434089999999,
+    "initialRenderMs": 2174.2236730000022,
+    "firstRender": {
+      "version": "1",
+      "domSegments": 24,
+      "domRows": 6,
+      "axisTicks": 8,
+      "resourceRows": 6,
+      "scrollLeft": 2392
+    }
+  },
+  "coverage": {
+    "browser": true,
+    "network": true,
+    "api": true,
+    "queue": false,
+    "model": false,
+    "solverSearch": false,
+    "verification": false,
+    "engagement": true,
+    "sse": true,
+    "postgresql": true,
+    "heuristic": false
+  },
+  "notMeasured": [
+    "gantt-5000: non sélectionné",
+    "calculate-1000: non sélectionné"
+  ],
+  "artifacts": {
+    "raw": "/tmp/mespa-perf02-final-9f09086/53c2110f9b7d/atelier-normal-9f09086fb663-s0-raw.json",
+    "summary": "/tmp/mespa-perf02-final-9f09086/53c2110f9b7d/atelier-normal-9f09086fb663-s0-summary.md"
+  }
+}

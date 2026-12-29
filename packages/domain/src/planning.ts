@@ -22,6 +22,7 @@ export interface ContextePlanification {
   horizonSeconds: number
   operations: PlanOperation[]
   slots: PlanSlot[]
+  setupRules?: { fromSetupKey: string; toSetupKey: string; setupSeconds: number }[]
   workforcePools: PlageEffectif[]
   zones: ZonesStabilite
   nowSeconds: number
@@ -36,6 +37,7 @@ function construireInput(contexte: ContextePlanification, segments: PlanSegment[
     horizonSeconds: contexte.horizonSeconds,
     operations: contexte.operations,
     slots: contexte.slots,
+    setupRules: contexte.setupRules,
     segments,
     workforcePools: contexte.workforcePools,
     zones: contexte.zones,

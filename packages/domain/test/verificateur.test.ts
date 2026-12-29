@@ -107,6 +107,47 @@ describe('SEQ-01 · précédences et rejets expliqués', () => {
     expect(r.violations.some(v => v.code === 'SETUP_CONFLICT')).toBe(true)
   })
 
+  it('accepte le réglage inclus dans les phases sans exiger un second intervalle', () => {
+    const phasesA = { setup: 0, startup: 0, run: H, unallocated: 0 }
+    const phasesB = { setup: H, startup: 0, run: H, unallocated: 0 }
+    const result = verifierPlan(input({
+      operations: [
+        op({ id: 'a', durationSeconds: H, setupKey: 'X', setupSeconds: 0, phaseDurations: phasesA }),
+        op({ id: 'b', durationSeconds: 2 * H, setupKey: 'Y', setupSeconds: H, phaseDurations: phasesB }),
+      ],
+      segments: [
+        { operationId: 'a', slotId: 'S1', start: 0, end: H, phases: phasesA },
+        { operationId: 'b', slotId: 'S1', start: H, end: 3 * H, phases: phasesB },
+      ],
+    }))
+    expect(result.ok).toBe(true)
+  })
+
+  it('exige un réglage nul entre deux opérations de même famille', () => {
+    const phasesA = { setup: 0, startup: 0, run: H, unallocated: 0 }
+    const baseB = { setup: H, startup: 0, run: H, unallocated: 0 }
+    const operations = [
+      op({ id: 'a', durationSeconds: H, setupKey: 'X', setupSeconds: 0, phaseDurations: phasesA }),
+      op({ id: 'b', durationSeconds: 2 * H, setupKey: 'X', setupSeconds: H, phaseDurations: baseB }),
+    ]
+    const valid = verifierPlan(input({
+      operations,
+      segments: [
+        { operationId: 'a', slotId: 'S1', start: 0, end: H, phases: phasesA },
+        { operationId: 'b', slotId: 'S1', start: H, end: 2 * H, phases: phasesA },
+      ],
+    }))
+    expect(valid.ok).toBe(true)
+    const invalid = verifierPlan(input({
+      operations,
+      segments: [
+        { operationId: 'a', slotId: 'S1', start: 0, end: H, phases: phasesA },
+        { operationId: 'b', slotId: 'S1', start: H, end: 3 * H, phases: baseB },
+      ],
+    }))
+    expect(invalid.violations).toContainEqual(expect.objectContaining({ code: 'SETUP_CONFLICT', operationId: 'b' }))
+  })
+
   it('un plan erroné est rejeté : chevauchement, hors horizon, hors calendrier, durée fausse', () => {
     const r = verifierPlan(input({
       horizonSeconds: 10 * H,

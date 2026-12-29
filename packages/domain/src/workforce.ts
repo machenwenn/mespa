@@ -26,6 +26,43 @@ export interface WorkforceAnalysis {
   groups: WorkforceGroupProjection[]
 }
 
+function heapPush(heap: number[], value: number): void {
+  let index = heap.length
+  heap.push(value)
+  while (index > 0) {
+    const parent = Math.floor((index - 1) / 2)
+    if (heap[parent]! <= value) break
+    heap[index] = heap[parent]!
+    index = parent
+  }
+  heap[index] = value
+}
+
+function heapPop(heap: number[]): number | undefined {
+  if (heap.length === 0) return undefined
+  const root = heap[0]!
+  const last = heap.pop()!
+  if (heap.length === 0) return root
+  let index = 0
+  while (true) {
+    const left = index * 2 + 1
+    if (left >= heap.length) break
+    const right = left + 1
+    const child = right < heap.length && heap[right]! < heap[left]! ? right : left
+    if (heap[child]! >= last) break
+    heap[index] = heap[child]!
+    index = child
+  }
+  heap[index] = last
+  return root
+}
+
+function addEvent(events: Map<number, number[]>, at: number, index: number): void {
+  const list = events.get(at) ?? []
+  list.push(index)
+  events.set(at, list)
+}
+
 export function phaseSecondsTotal(phases: PhaseSeconds): number {
   return phases.setup + phases.startup + phases.run + phases.unallocated
 }
@@ -119,11 +156,15 @@ function addPhaseDemands(
 export function repartirPhasesOperation(
   operation: PlanOperation,
   segments: PlanSegment[],
+  forcePhases = false,
 ): { ok: true; segments: PlanSegment[] } | { ok: false; reason: string } {
   if ((operation.workforcePhases?.length ?? 0) === 0) {
-    return operation.workforce.some(besoin => besoin.count > 0)
-      ? { ok: false, reason: `besoins par phase absents pour ${operation.id}` }
-      : { ok: true, segments }
+    const missing = operation.workforce.some(besoin => besoin.count > 0)
+    if (missing || !forcePhases || !operation.phaseDurations) {
+      return missing
+        ? { ok: false, reason: `besoins par phase absents pour ${operation.id}` }
+        : { ok: true, segments }
+    }
   }
   if (segments.every(segment => segment.phases)) return { ok: true, segments }
   if (segments.some(segment => segment.phases) || !operation.phaseDurations) {
@@ -226,21 +267,50 @@ export function analyserEffectifsPlan(
       ...poolDemands.flatMap(demand => [demand.start, demand.end]),
       ...windows.flatMap(window => [window.start, window.end]),
     ])].sort((a, b) => a - b)
+    const demandStarts = new Map<number, number[]>()
+    const demandEnds = new Map<number, number[]>()
+    const windowStarts = new Map<number, number[]>()
+    const windowEnds = new Map<number, number[]>()
+    poolDemands.forEach((demand, index) => {
+      addEvent(demandStarts, demand.start, index)
+      addEvent(demandEnds, demand.end, index)
+    })
+    windows.forEach((window, index) => {
+      if (window.end <= window.start) return
+      addEvent(windowStarts, window.start, index)
+      addEvent(windowEnds, window.end, index)
+    })
+    const activeDemands = new Set<number>()
+    const activeWindows = new Set<number>()
+    const demandHeap: number[] = []
+    let demand = 0
+    let committed = 0
     const intervals: WorkforceIntervalProjection[] = []
     let peak = 0
     for (let index = 0; index + 1 < points.length; index += 1) {
       const start = points[index]!
       const end = points[index + 1]!
       if (end <= start) continue
-      const middle = start + (end - start) / 2
-      const active = poolDemands.filter(demand => demand.start <= middle && middle < demand.end)
-      const demand = active.reduce((sum, item) => sum + item.count, 0)
+      for (const demandIndex of demandEnds.get(start) ?? []) {
+        if (!activeDemands.delete(demandIndex)) continue
+        const item = poolDemands[demandIndex]!
+        demand -= item.count
+        if (item.committed) committed -= item.count
+      }
+      for (const demandIndex of demandStarts.get(start) ?? []) {
+        activeDemands.add(demandIndex)
+        heapPush(demandHeap, demandIndex)
+        const item = poolDemands[demandIndex]!
+        demand += item.count
+        if (item.committed) committed += item.count
+      }
+      for (const windowIndex of windowEnds.get(start) ?? []) activeWindows.delete(windowIndex)
+      for (const windowIndex of windowStarts.get(start) ?? []) activeWindows.add(windowIndex)
+      while (demandHeap.length > 0 && !activeDemands.has(demandHeap[0]!)) heapPop(demandHeap)
       if (demand === 0) continue
-      const committed = active.reduce((sum, item) => sum + (item.committed ? item.count : 0), 0)
-      const covering = windows.filter(window => window.start <= middle && middle < window.end)
-      const available = covering.length === 1 ? covering[0]!.headcount : null
+      const available = activeWindows.size === 1 ? windows[activeWindows.values().next().value!]!.headcount : null
       const deficit = available === null ? null : Math.max(0, demand - available)
-      const operationId = active[0]?.operationId
+      const operationId = demandHeap.length > 0 ? poolDemands[demandHeap[0]!]!.operationId : undefined
       if (available === null) {
         violations.push({
           code: 'WORKFORCE_UNKNOWN',
