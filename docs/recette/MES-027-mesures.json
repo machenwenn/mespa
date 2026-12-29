@@ -3,9 +3,9 @@
   "case": "GNT-02",
   "origin": "2027-01-07T23:00:00.000Z",
   "timezone": "Europe/Paris",
-  "commit": "working-tree",
+  "commit": "1d767db03be51dbf2fd51837129210c1d589b8a8",
   "functional": {
-    "convergenceMs": 1921,
+    "convergenceMs": 1937,
     "initialLocalBounds": [
       "08:00–10:00",
       "11:00–12:00"
@@ -56,17 +56,17 @@
       "width": 1440,
       "height": 1000
     },
-    "fixturePreparationMs": 31198,
-    "loadMs": 7522,
+    "fixturePreparationMs": 32329,
+    "loadMs": 7748,
     "zoomMs": 37,
-    "moveResponseMs": 4477,
-    "moveMs": 12174,
+    "moveResponseMs": 4434,
+    "moveMs": 11865,
     "translatedOperation": {
-      "operationId": "a774c95f-1477-4d22-9800-03290adfa0e1",
-      "startAt": "2027-01-11T08:00:00.000Z",
+      "operationId": "3ff06948-0c66-4bf4-ad37-d473f763124c",
+      "startAt": "2027-01-11T22:00:00.000Z",
       "proposedStartAt": "2027-01-15T00:00:00.000Z"
     },
-    "domSegments": 362,
+    "domSegments": 347,
     "domRows": 15,
     "finalVersion": 2,
     "pageErrors": []

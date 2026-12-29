@@ -7,7 +7,7 @@
 - **Mission / cas / exigence** : [MES-027](../missions/MES-027.md) / GNT-02 — deux sessions convergent après translation stricte, conflit et reconnexion.
 - **Commit de départ** : `d87c9a055a669173e2a9aec7d7852c2d8d29716d` (`main`, intégration de MES-026).
 - **Branche** : `vibe/mes-027-gantt-cd067e`.
-- **Commit de code testé** : `working-tree` (recette préliminaire, remplacée par le hash post-commit).
+- **Commit de code testé** : `1d767db03be51dbf2fd51837129210c1d589b8a8`.
 - **Commit de preuve** : commit documentaire distinct ; seule la preuve, ses mesures et ses contrôles documentaires sont ajoutés après l’exécution sur le commit de code.
 - **Version intégrée / CI distante** : non disponible au moment de la recette locale.
 - **Exécution** : 2026-12-28, Node.js 22.24.0, pnpm 12.23.0, Next.js 16.5.3, Playwright 1.66.1, Chromium 161.0.8219.4, PostgreSQL 17.12, Python 3.12.16, OR-Tools 9.15.6755 et PuLP 3.3.0.
@@ -36,7 +36,7 @@ node --test scripts/recette.test.mjs
 
 export DATABASE_URL='postgres://USER:PASSWORD@127.0.0.1:5432/mespa_mes027_browser'
 export MESPA_BROWSER_ALLOW_RESET='1'
-export MESPA_TEST_COMMIT='working-tree'
+export MESPA_TEST_COMMIT='1d767db03be51dbf2fd51837129210c1d589b8a8'
 corepack pnpm --filter @mespa/web build
 corepack pnpm --filter @mespa/web exec playwright test gantt.spec.ts --workers=1
 ```
@@ -66,15 +66,15 @@ corepack pnpm --filter @mespa/web exec playwright test gantt.spec.ts --workers=1
 | Segment partiel | Segment coupé par le viewport sans déplacement implicite | **40 px rognés**, **248 px visibles**, assertions horizontales et verticales | Réussi | [05-partiel](MES-027-captures/05-partiel.png) et mesures JSON |
 | Heures locales ambiguës | Deux 02:30 locales restent deux UTC distincts, delta d’une heure | `2027-10-31T02:30:00+02:00` et `2027-10-31T02:30:00+01:00` : même libellé local, 3 600 s écoulées et borne résultat exacte | Réussi | [`gantt.test.ts`](../../packages/domain/test/gantt.test.ts) |
 | Contrats et refus | Champs interdits, durée client et motif > 1 000 refusés sans mutation ; rejeu exact | HTTP 422 et une seule version initiale ; translation puis rejeu `rejoue:true` ; section dérivée par le serveur | Réussi | [`gantt-http.test.ts`](../../apps/web/test/gantt-http.test.ts), contrats et OpenAPI |
-| Profil VUE réel | Chargement, zoom et translation Chromium sur 5 000 segments/200 ressources | 5 000 segments avant **et après** rechargement, version 2, 362 segments et 15 lignes DOM, viewport 1440×1000. Durées exactes dans [`MES-027-mesures.json`](MES-027-mesures.json) | Réussi | [06-vue-5000](MES-027-captures/06-vue-5000.png), mesures JSON |
+| Profil VUE réel | Chargement, zoom et translation Chromium sur 5 000 segments/200 ressources | 5 000 segments avant **et après** rechargement, version 2, 347 segments et 15 lignes DOM, viewport 1440×1000. Durées exactes dans [`MES-027-mesures.json`](MES-027-mesures.json) | Réussi | [06-vue-5000](MES-027-captures/06-vue-5000.png), mesures JSON |
 
-### Mesures navigateur de la dernière exécution
+### Mesures navigateur sur le commit de code
 
-Les valeurs ci-dessous sont celles de l’arbre de travail avant le commit de preuve ; l’exécution post-commit les remplace dans le JSON sans modifier les assertions :
+Les valeurs suivantes sont celles de l’exécution post-commit sur `1d767db03be51dbf2fd51837129210c1d589b8a8` :
 
-- fonctionnel : convergence **1 921 ms**, versions retournées **2, 3, 4, 5**, aucun `pageerror` ;
-- VUE : préparation **31 198 ms**, chargement **7 522 ms**, zoom **37 ms**, réponse de translation **4 477 ms**, translation et relecture **12 174 ms** ;
-- DOM VUE : **362 segments**, **15 lignes**, contre 5 000 segments métier et 200 ressources ;
+- fonctionnel : convergence **1 937 ms**, versions retournées **2, 3, 4, 5**, aucun `pageerror` ;
+- VUE : préparation **32 329 ms**, chargement **7 748 ms**, zoom **37 ms**, réponse de translation **4 434 ms**, translation et relecture **11 865 ms** ;
+- DOM VUE : **347 segments**, **15 lignes**, contre 5 000 segments métier et 200 ressources ;
 - environnement consigné : Chromium 161.0.8219.4, PostgreSQL 17.12, Node 22.24.0, Linux x64.
 
 ## Commandes et résultats
