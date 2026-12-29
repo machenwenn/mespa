@@ -32,6 +32,7 @@ export function verifyPriorityAndIndicators(
     horizonSeconds: input.horizonSeconds,
     operations: [...new Map(operations.map(operation => [operation.id, operation])).values()],
     slots: plan.input.slots,
+    setupRules: plan.input.setupRules,
     workforcePools: plan.input.workforcePools,
     zones: { frozenUntilSeconds: 0, limitedUntilSeconds: 0 } as ZonesStabilite,
     nowSeconds: 0,

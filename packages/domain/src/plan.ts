@@ -9,6 +9,7 @@ export interface WindowSec {
 export interface PlanSlot {
   id: string
   windows: WindowSec[]
+  initialSetupKey?: string | null
 }
 
 export interface BesoinHumain {
@@ -87,6 +88,7 @@ export interface PlanInput {
   operations: PlanOperation[]
   slots: PlanSlot[]
   segments: PlanSegment[]
+  setupRules?: { fromSetupKey: string; toSetupKey: string; setupSeconds: number }[]
   workforcePools: PlageEffectif[]
   zones: ZonesStabilite
   nowSeconds: number

@@ -364,7 +364,7 @@ export async function persisterResultatJob(
   jobId: string,
   workerId: string,
   leaseToken: number,
-  resultat: { solverStatus: string; payload: unknown },
+  resultat: { solverStatus: string; payload: unknown; metrics?: Record<string, unknown> },
 ): Promise<'ok' | 'stale' | 'cancelled'> {
   // Revérification sous verrou : le bail peut avoir été repris entre la lecture et ici.
   // La transaction est gérée par l'appelant (enTransaction) ; pas de BEGIN/COMMIT imbriqué.
@@ -384,9 +384,9 @@ export async function persisterResultatJob(
   if (courant.lease_worker_id !== workerId || Number(courant.lease_token) !== leaseToken) return 'stale'
 
   await client.query(
-    `INSERT INTO simulation_result (job_id, simulation_id, solver_status, payload, worker_id)
-     VALUES ($1, $2, $3, $4, $5) ON CONFLICT (job_id) DO NOTHING`,
-    [jobId, courant.simulation_id, resultat.solverStatus, JSON.stringify(resultat.payload), workerId],
+    `INSERT INTO simulation_result (job_id, simulation_id, solver_status, payload, worker_id, metrics)
+     VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (job_id) DO NOTHING`,
+    [jobId, courant.simulation_id, resultat.solverStatus, JSON.stringify(resultat.payload), workerId, JSON.stringify(resultat.metrics ?? {})],
   )
   await client.query(
     `UPDATE job SET state = 'SUCCEEDED', finished_at = now(), updated_at = now(),
@@ -407,6 +407,7 @@ export async function persisterVerificationRefuseeJob(
     payload: unknown
     verification: SolutionVerification
     detail: string
+    metrics?: Record<string, unknown>
   },
 ): Promise<'ok' | 'stale' | 'cancelled'> {
   const verrou = await client.query<{
@@ -428,9 +429,9 @@ export async function persisterVerificationRefuseeJob(
     ? { ...resultat.payload as Record<string, unknown>, verification: resultat.verification }
     : { resultatBrut: resultat.payload, verification: resultat.verification }
   await client.query(
-    `INSERT INTO simulation_result (job_id, simulation_id, solver_status, payload, worker_id)
-     VALUES ($1, $2, $3, $4, $5) ON CONFLICT (job_id) DO NOTHING`,
-    [jobId, courant.simulation_id, resultat.solverStatus, JSON.stringify(payload), workerId],
+    `INSERT INTO simulation_result (job_id, simulation_id, solver_status, payload, worker_id, metrics)
+     VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (job_id) DO NOTHING`,
+    [jobId, courant.simulation_id, resultat.solverStatus, JSON.stringify(payload), workerId, JSON.stringify(resultat.metrics ?? {})],
   )
   await client.query(
     `UPDATE job SET state = 'FAILED', last_error = $4, finished_at = now(), updated_at = now(),
@@ -512,6 +513,7 @@ export interface SimulationResultRow {
   solverStatus: string
   workerId: string | null
   payload: unknown
+  metrics: Record<string, unknown>
   createdAt: Date
 }
 
@@ -526,9 +528,10 @@ export async function lireResultatSimulation(
     solver_status: string
     worker_id: string | null
     payload: unknown
+    metrics: Record<string, unknown>
     created_at: Date
   }>(
-    `SELECT id, job_id, simulation_id, solver_status, worker_id, payload, created_at
+    `SELECT id, job_id, simulation_id, solver_status, worker_id, payload, metrics, created_at
      FROM simulation_result WHERE simulation_id = $1 ORDER BY created_at DESC LIMIT 1`,
     [simulationId],
   )
@@ -541,6 +544,7 @@ export async function lireResultatSimulation(
     solverStatus: row.solver_status,
     workerId: row.worker_id,
     payload: row.payload,
+    metrics: row.metrics,
     createdAt: row.created_at,
   }
 }

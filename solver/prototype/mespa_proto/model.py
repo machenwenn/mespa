@@ -240,6 +240,7 @@ class IndustrialOperation:
     priority_class: str = "standard"
     priority_class_rank: int = 99
     reference_segments: tuple[FixedSegment, ...] = ()
+    hint_segments: tuple[FixedSegment, ...] = ()
     zones: tuple[int, int] | None = None
 
     @property
@@ -415,6 +416,21 @@ class IndustrialProblem:
                     or segment.end > horizon
                 ):
                     raise ValueError(f"segment de référence incohérent pour {operation_id}")
+            hint_segments = tuple(
+                fixed_segment(value, f"segment d’amorce de {operation_id}")
+                for value in raw.get("hintSegments", [])
+            )
+            for segment in hint_segments:
+                slot = slot_map.get(segment.slot_id)
+                if (
+                    segment.operation_id != operation_id
+                    or segment.order_id != order_id
+                    or segment.slot_id not in eligible
+                    or slot is None
+                    or slot.resource_id != segment.resource_id
+                    or segment.end > horizon
+                ):
+                    raise ValueError(f"segment d’amorce incohérent pour {operation_id}")
             predecessors = []
             for raw_predecessor in raw.get("predecessors", []):
                 minimum = _integer(raw_predecessor.get("minDelaySeconds"), f"délai minimal de {operation_id}", 0)
@@ -447,6 +463,7 @@ class IndustrialProblem:
             needs = validate_needs(raw.get("workforceNeeds", []), operation_id)
             validate_fixed_phases(fixed, needs, operation_id)
             validate_fixed_phases(reference_segments, needs, operation_id)
+            validate_fixed_phases(hint_segments, needs, operation_id)
             setup_key = raw.get("setupKey")
             if setup_key is not None:
                 setup_key = _identifier(setup_key, f"setupKey de {operation_id}")
@@ -471,6 +488,7 @@ class IndustrialProblem:
                 priority_class=priority_class,
                 priority_class_rank=priority_class_rank,
                 reference_segments=reference_segments,
+                hint_segments=hint_segments,
                 zones=zones,
             )
             operations.append(operation)

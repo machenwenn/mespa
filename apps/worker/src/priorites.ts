@@ -17,6 +17,7 @@ export interface ProjectionPriorites {
   orders: OrderIndustriel[]
   referenceObjective: Record<string, number>
   parOrder: Map<string, OrderPriorityExplanation>
+  referenceSegments: PlanSegment[]
 }
 
 function relative(iso: string | undefined, referenceMs: number): number | undefined {
@@ -73,6 +74,7 @@ export function projeterPriorites(
     horizonSeconds: horizon,
     operations: uniqueOperations(operationsBase),
     slots: photograph.contexte.slots,
+    setupRules: photograph.contexte.setupRules,
     workforcePools: photograph.contexte.workforcePools,
     zones: photograph.contexte.zones,
     nowSeconds: 0,
@@ -208,5 +210,5 @@ export function projeterPriorites(
     referenceObjective[level.name] = level.weight * value
   }
 
-  return { orders: projectedOrders, referenceObjective, parOrder }
+  return { orders: projectedOrders, referenceObjective, parOrder, referenceSegments: reference.segments }
 }

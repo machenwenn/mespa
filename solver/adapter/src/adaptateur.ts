@@ -3,11 +3,13 @@
 // direct à la base. Toute solution est revérifiée par le domaine avant émission.
 
 import { spawn } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
 
+import { fingerprint } from '@mespa/contracts'
 import type { SimulationInput, SolutionVerification } from '@mespa/contracts'
 import { verifierPlan, verifyOriginalSolution, type PlanInput } from '@mespa/domain'
 
@@ -17,6 +19,7 @@ import {
   type CasSolveur,
   type ResultatIndustriel,
   type ResultatSolveur,
+  type SolverExecutionMetrics,
   type SortieAdaptateur,
 } from './cas.js'
 import { decoderResultatIndustriel, verifierResultatIndustriel } from './verification-industrielle.js'
@@ -30,6 +33,7 @@ export interface OptionsSolveur {
   solveur?: 'cpsat' | 'pulp' | 'greedy'
   signal?: AbortSignal
   photographie?: SimulationInput
+  caseFingerprint?: string
   checkedAt?: Date
   onSolverStart?: (pid: number) => void
 }
@@ -103,6 +107,24 @@ async function executerPython(
   })
 }
 
+function lireMetriquesPython(path: string): Pick<SolverExecutionMetrics, 'solverWallTimeMs' | 'userCpuMs' | 'systemCpuMs' | 'maxRssKb'> {
+  const value = JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>
+  const nombre = (key: string): number | null => {
+    const candidate = value[key]
+    if (candidate === null) return null
+    if (typeof candidate !== 'number' || !Number.isFinite(candidate) || candidate < 0) {
+      throw new Error(`métrique solveur invalide: ${key}`)
+    }
+    return candidate
+  }
+  return {
+    solverWallTimeMs: nombre('solverWallTimeMs'),
+    userCpuMs: nombre('userCpuMs'),
+    systemCpuMs: nombre('systemCpuMs'),
+    maxRssKb: nombre('maxRssKb'),
+  }
+}
+
 function decoderLegacy(value: unknown, caseId: string): ResultatSolveur {
   if (!value || typeof value !== 'object') throw new Error('résultat solveur invalide')
   const result = value as ResultatSolveur
@@ -120,13 +142,28 @@ function decoderLegacy(value: unknown, caseId: string): ResultatSolveur {
   return result
 }
 
+function sansAmorceReference(cas: CasSolveur | CasIndustriel): CasSolveur | CasIndustriel {
+  if (!('format' in cas)) return cas
+  return {
+    ...cas,
+    operations: cas.operations.map(operation => ({ ...operation, hintSegments: [] })),
+  }
+}
+
 export function resoudre(cas: CasIndustriel, options?: OptionsSolveur): Promise<SortieAdaptateur<ResultatIndustriel>>
 export function resoudre(cas: CasSolveur, options?: OptionsSolveur): Promise<SortieAdaptateur<ResultatSolveur>>
 export function resoudre(casBrut: unknown, options?: OptionsSolveur): Promise<SortieAdaptateur<ResultatSolveur | ResultatIndustriel>>
 export async function resoudre(casBrut: unknown, options: OptionsSolveur = {}): Promise<SortieAdaptateur<ResultatSolveur | ResultatIndustriel>> {
+  let executionMetrics: SolverExecutionMetrics | undefined
+  const avecMetriques = <T extends SortieAdaptateur<ResultatSolveur | ResultatIndustriel>>(sortie: T): T => executionMetrics
+    ? Object.assign(sortie, { metrics: executionMetrics })
+    : sortie
   let cas: CasSolveur | CasIndustriel
   try {
-    cas = chargerCas(casBrut)
+    const charge = chargerCas(casBrut)
+    cas = options.caseFingerprint !== undefined && options.caseFingerprint === fingerprint(charge)
+      ? charge
+      : sansAmorceReference(charge)
   } catch (erreur) {
     return { ok: false, statut: 'INPUT_REJECTED', detail: (erreur as Error).message }
   }
@@ -141,7 +178,9 @@ export async function resoudre(casBrut: unknown, options: OptionsSolveur = {}): 
   try {
     const casPath = join(dossier, 'cas.json')
     const outPath = join(dossier, 'sortie.json')
+    const metricsPath = join(dossier, 'metriques.json')
     writeFileSync(casPath, JSON.stringify(cas), 'utf8')
+    const processStarted = performance.now()
     const execution = await executerPython(
       python,
       [
@@ -152,16 +191,29 @@ export async function resoudre(casBrut: unknown, options: OptionsSolveur = {}): 
         '--threads', String(threads),
         '--seed', String(seed),
         '--output', outPath,
+        '--metrics-output', metricsPath,
       ],
       budget,
       options.signal,
       options.onSolverStart,
     )
-    if (execution.code === 130) return { ok: false, statut: 'CANCELLED', detail: 'calcul annulé' }
-    if (execution.code === 124) return { ok: false, statut: 'FAILED', detail: `processus solveur dépassé après ${budget} s de budget` }
-    if (execution.code === 3) return { ok: false, statut: 'INPUT_REJECTED', detail: execution.stderr || 'entrée refusée par le solveur' }
-    if (execution.code === 2) return { ok: false, statut: 'FAILED', detail: execution.stderr || 'solution rejetée par la vérification indépendante du prototype' }
-    if (execution.code !== 0) return { ok: false, statut: 'FAILED', detail: `CLI solveur exit ${execution.code}: ${execution.stderr}` }
+    executionMetrics = {
+      wallTimeMs: performance.now() - processStarted,
+      ...(existsSync(metricsPath) ? lireMetriquesPython(metricsPath) : {
+        solverWallTimeMs: null,
+        userCpuMs: null,
+        systemCpuMs: null,
+        maxRssKb: null,
+      }),
+      threads,
+      seed,
+      budgetSeconds: budget,
+    }
+    if (execution.code === 130) return avecMetriques({ ok: false, statut: 'CANCELLED', detail: 'calcul annulé' })
+    if (execution.code === 124) return avecMetriques({ ok: false, statut: 'FAILED', detail: `processus solveur dépassé après ${budget} s de budget` })
+    if (execution.code === 3) return avecMetriques({ ok: false, statut: 'INPUT_REJECTED', detail: execution.stderr || 'entrée refusée par le solveur' })
+    if (execution.code === 2) return avecMetriques({ ok: false, statut: 'FAILED', detail: execution.stderr || 'solution rejetée par la vérification indépendante du prototype' })
+    if (execution.code !== 0) return avecMetriques({ ok: false, statut: 'FAILED', detail: `CLI solveur exit ${execution.code}: ${execution.stderr}` })
 
     const brut: unknown = JSON.parse(readFileSync(outPath, 'utf8'))
     if ('format' in cas) {
@@ -169,19 +221,19 @@ export async function resoudre(casBrut: unknown, options: OptionsSolveur = {}): 
         ? verifyIndustrialOutput(options.photographie, brut, options.checkedAt ?? new Date(), { timeBudgetSeconds: budget })
         : undefined
       if (original?.decision === 'REJECTED') {
-        return {
+        return avecMetriques({
           ok: false,
           statut: 'FAILED',
           detail: `solution originale invalide : ${original.violations.map(violation => violation.code).join(', ')}`,
           resultatBrut: brut,
           verification: original,
-        }
+        })
       }
       const resultat = decoderResultatIndustriel(brut)
-      if (resultat.caseId !== cas.caseId) return { ok: false, statut: 'FAILED', detail: 'caseId de résultat différent du cas industriel' }
+      if (resultat.caseId !== cas.caseId) return avecMetriques({ ok: false, statut: 'FAILED', detail: 'caseId de résultat différent du cas industriel' })
       const violations = verifierResultatIndustriel(cas, resultat)
       if (!resultat.verified || violations.length > 0) {
-        return { ok: false, statut: 'FAILED', detail: `solution industrielle invalide : ${violations.join(' | ') || 'preuve Python absente'}` }
+        return avecMetriques({ ok: false, statut: 'FAILED', detail: `solution industrielle invalide : ${violations.join(' | ') || 'preuve Python absente'}` })
       }
       if (original) {
         const normalized = {
@@ -193,27 +245,27 @@ export async function resoudre(casBrut: unknown, options: OptionsSolveur = {}): 
         }
         const verified = verifyIndustrialOutput(options.photographie!, normalized, options.checkedAt ?? new Date(), { timeBudgetSeconds: budget })
         if (verified.decision === 'REJECTED') {
-          return {
+          return avecMetriques({
             ok: false,
             statut: 'FAILED',
             detail: `solution normalisée invalide : ${verified.violations.map(violation => violation.code).join(', ')}`,
             resultatBrut: normalized,
             verification: verified,
-          }
+          })
         }
-        return { ok: true, resultat: { ...normalized, verification: verified } }
+        return avecMetriques({ ok: true, resultat: { ...normalized, verification: verified } })
       }
-      return { ok: true, resultat: { ...resultat, verified: true } }
+      return avecMetriques({ ok: true, resultat: { ...resultat, verified: true } })
     }
 
     const resultat = decoderLegacy(brut, cas.caseId)
     const violations = verifierAssignations(cas, resultat)
     if ((resultat.status === 'OPTIMAL' || resultat.status === 'FEASIBLE') && (!resultat.verified || violations.length > 0)) {
-      return { ok: false, statut: 'FAILED', detail: `solution invalide côté domaine : ${violations.map(v => v.code).join(', ')}` }
+      return avecMetriques({ ok: false, statut: 'FAILED', detail: `solution invalide côté domaine : ${violations.map(v => v.code).join(', ')}` })
     }
-    return { ok: true, resultat: { ...resultat, verified: resultat.verified && violations.length === 0 } }
+    return avecMetriques({ ok: true, resultat: { ...resultat, verified: resultat.verified && violations.length === 0 } })
   } catch (erreur) {
-    return { ok: false, statut: 'FAILED', detail: `échec du processus solveur : ${(erreur as Error).message}` }
+    return avecMetriques({ ok: false, statut: 'FAILED', detail: `échec du processus solveur : ${(erreur as Error).message}` })
   } finally {
     rmSync(dossier, { recursive: true, force: true })
   }

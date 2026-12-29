@@ -228,6 +228,7 @@ export const SimulationResultView = z.strictObject({
   solverStatus: SolverStatus,
   payload: z.record(z.string(), z.unknown()),
   verification: SolutionVerification.nullable(),
+  metrics: z.record(z.string(), z.unknown()).optional(),
   createdAt: IsoTimestamp,
 })
 

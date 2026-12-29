@@ -299,7 +299,7 @@ describe('VER-02 · contrôle contre la photographie originale', () => {
 
     const obsolete = {
       ...persisted,
-      verification: { ...proof, controllerVersion: 'VER-02-0.9.0' },
+      verification: { ...proof, controllerVersion: 'VER-02-1.0.0' },
     }
     const obsoleteDecision = verifyPersistedSolution({ input, result: obsolete, checkedAt })
     expect(obsoleteDecision.decision).toBe('REJECTED')

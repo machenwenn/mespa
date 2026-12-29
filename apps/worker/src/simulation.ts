@@ -17,6 +17,7 @@ import {
   VERSION_REGLE_CHARGE,
   zoneTouchee,
   type ChargeOperationResult,
+  type PlanSegment,
 } from '@mespa/domain'
 import {
   FORMAT_INDUSTRIEL,
@@ -125,6 +126,12 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
   const orders = new Map(entree.workOrders.map(order => [order.id, order]))
   const selectedOrderIds = new Set(entree.workOrders.filter(order => order.selected !== false).map(order => order.id))
   const priorites = projeterPriorites(entree, chargeParOperation)
+  const hintByOperation = new Map<string, PlanSegment[]>()
+  for (const segment of priorites.referenceSegments) {
+    const segments = hintByOperation.get(segment.operationId) ?? []
+    segments.push(segment)
+    hintByOperation.set(segment.operationId, segments)
+  }
   const activeByOperation = new Map<string, NonNullable<SimulationInput['activeSegments']>>()
   for (const segment of entree.activeSegments ?? []) {
     const segments = activeByOperation.get(segment.operationId) ?? []
@@ -321,6 +328,17 @@ export function construireCasSolveur(payload: unknown): CasIndustriel {
       priorityClass: priority.priorityClass,
       priorityClassRank: priority.priorityClassRank,
       referenceSegments,
+      hintSegments: (hintByOperation.get(op.id) ?? []).map(segment => ({
+        operationId: op.id,
+        orderId: op.orderId,
+        slotId: segment.slotId,
+        resourceId: resourceBySlot.get(segment.slotId)!,
+        start: segment.start,
+        end: segment.end,
+        phases: segment.phases,
+        setupKey: op.setupKey,
+        setupSeconds: segment.phases?.setup ?? op.phaseDurations.setup,
+      })),
       zones,
       interruptible: op.interruptible,
       eligibleSlotIds: [...op.eligibleSlotIds].sort(),

@@ -1,0 +1,148 @@
+{
+  "schema": "mespa-performance-manifest-v1",
+  "seed": 42,
+  "profiles": [
+    {
+      "schema": "mespa-performance-profile-v1",
+      "profile": "ATELIER",
+      "variant": "normal",
+      "seed": 42,
+      "horizonDays": 30,
+      "generatorVersion": "1.0.0",
+      "cardinalities": {
+        "workOrders": 100,
+        "operations": 500,
+        "resources": 12
+      },
+      "sha256": "1e81085595a5536f50fea03d8fed42ca4133a3e5ec9e8d384ca2bb9f9b17bc65"
+    },
+    {
+      "schema": "mespa-performance-profile-v1",
+      "profile": "ATELIER",
+      "variant": "sature",
+      "seed": 42,
+      "horizonDays": 30,
+      "generatorVersion": "1.0.0",
+      "cardinalities": {
+        "workOrders": 100,
+        "operations": 500,
+        "resources": 12
+      },
+      "sha256": "264d56c322543509a87c9dc82623b1d216fb431bbb018c0bc5fb28f66d04d9ed"
+    },
+    {
+      "schema": "mespa-performance-profile-v1",
+      "profile": "CALCUL",
+      "variant": "normal",
+      "seed": 42,
+      "horizonDays": 30,
+      "generatorVersion": "1.1.0",
+      "cardinalities": {
+        "workOrders": 250,
+        "operations": 1000,
+        "resources": 12
+      },
+      "sha256": "b4c2ad83dc8cbd179c6793e6b961678e0bb3aba9ce2a28f880246f9ef51d53db"
+    },
+    {
+      "schema": "mespa-performance-profile-v1",
+      "profile": "CALCUL",
+      "variant": "sature",
+      "seed": 42,
+      "horizonDays": 30,
+      "generatorVersion": "1.1.0",
+      "cardinalities": {
+        "workOrders": 250,
+        "operations": 1000,
+        "resources": 12
+      },
+      "sha256": "faa9d0acbe7f78abed6a59ce3ae94ee2b4cf58111bf0e048f420b193f8db4549"
+    },
+    {
+      "schema": "mespa-performance-profile-v1",
+      "profile": "VUE",
+      "variant": "normal",
+      "seed": 42,
+      "horizonDays": 30,
+      "generatorVersion": "1.1.0",
+      "cardinalities": {
+        "workOrders": 1250,
+        "operations": 5000,
+        "resources": 200,
+        "segments": 5000
+      },
+      "sha256": "cf55301e0088eb5d5b243f9154dd00569ddfea422f068d0f1af07b24722a248f"
+    },
+    {
+      "schema": "mespa-performance-profile-v1",
+      "profile": "VUE",
+      "variant": "sature",
+      "seed": 42,
+      "horizonDays": 30,
+      "generatorVersion": "1.1.0",
+      "cardinalities": {
+        "workOrders": 1250,
+        "operations": 5000,
+        "resources": 200,
+        "segments": 5000
+      },
+      "sha256": "63b1e8b706db440d31fd7b3cea13462214bbf3260d6d9d7f612d834465d545b7"
+    },
+    {
+      "schema": "mespa-performance-profile-v1",
+      "profile": "VOLUME",
+      "variant": "normal",
+      "seed": 42,
+      "horizonDays": 30,
+      "generatorVersion": "1.1.0",
+      "cardinalities": {
+        "workOrders": 5000,
+        "operations": 20000,
+        "resources": 200
+      },
+      "sha256": "af433f0c061a9d890c0a309931ad795169dc1fd81519bc74d78051d22a0fa624"
+    },
+    {
+      "schema": "mespa-performance-profile-v1",
+      "profile": "VOLUME",
+      "variant": "sature",
+      "seed": 42,
+      "horizonDays": 30,
+      "generatorVersion": "1.1.0",
+      "cardinalities": {
+        "workOrders": 5000,
+        "operations": 20000,
+        "resources": 200
+      },
+      "sha256": "d4754dcae9ae70fcbc10ff7a698bb69384871ed6f692b794ceb483f1af56278a"
+    },
+    {
+      "schema": "mespa-performance-profile-v1",
+      "profile": "VOLUME",
+      "variant": "normal",
+      "seed": 42,
+      "horizonDays": 90,
+      "generatorVersion": "1.1.0",
+      "cardinalities": {
+        "workOrders": 5000,
+        "operations": 20000,
+        "resources": 200
+      },
+      "sha256": "e9538eaf9166d308cadf345507ffa137214258d0ada68ef96cc6ef77e93c6526"
+    },
+    {
+      "schema": "mespa-performance-profile-v1",
+      "profile": "VOLUME",
+      "variant": "sature",
+      "seed": 42,
+      "horizonDays": 90,
+      "generatorVersion": "1.1.0",
+      "cardinalities": {
+        "workOrders": 5000,
+        "operations": 20000,
+        "resources": 200
+      },
+      "sha256": "33c8254665582469b92441c204b4bc63a3509bf0544ade283f0ef1b0a22cd25d"
+    }
+  ]
+}

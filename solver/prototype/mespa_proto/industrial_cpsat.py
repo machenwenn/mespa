@@ -272,6 +272,9 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
     presences = {}
     nodes_by_slot = {slot.id: [] for slot in problem.slots}
     envelopes_by_slot = {slot.id: [] for slot in problem.slots}
+    first_arcs_by_slot: dict[str, dict[int, object]] = {slot.id: {} for slot in problem.slots}
+    last_arcs_by_slot: dict[str, dict[int, object]] = {slot.id: {} for slot in problem.slots}
+    arc_vars_by_slot: dict[str, dict[tuple[int, int], object]] = {slot.id: {} for slot in problem.slots}
     workforce_intervals: dict[str, list] = {}
     workforce_demands: dict[str, list[int]] = {}
 
@@ -405,54 +408,44 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
                 envelopes_by_slot[slot_id].append(envelope)
                 nodes_by_slot[slot_id].append(Node(operation.id, on_slot, start, end, operation.setup_key, setup, operation=operation))
                 phase_sizes_by_slot[slot_id] = {phase: [] for phase in ("setup", "startup", "run", "unallocated")}
-                for window_index, window in enumerate(work_windows(slot, operation.interruptible)):
-                    window_start = max(0, window.start)
-                    window_end = min(problem.horizon, window.end)
-                    if window_end <= window_start:
-                        continue
-                    work_presence = model.NewBoolVar(f"work_{operation.id}_{slot_id}_{window_index}")
-                    model.Add(work_presence <= on_slot)
-                    work_start = model.NewIntVar(window_start, window_end - 1, f"work_start_{operation.id}_{slot_id}_{window_index}")
-                    work_end = model.NewIntVar(window_start + 1, window_end, f"work_end_{operation.id}_{slot_id}_{window_index}")
-                    if operation.interruptible:
-                        interval_size = model.NewIntVar(1, window_end - window_start, f"work_size_{operation.id}_{slot_id}_{window_index}")
-                        maximum_size = window_end - window_start
-                    else:
-                        interval_size = duration
-                        maximum_size = maximum_setup + operation.production_seconds
-                    work_size = model.NewIntVar(0, maximum_size, f"active_work_size_{operation.id}_{slot_id}_{window_index}")
-                    model.Add(work_size == interval_size).OnlyEnforceIf(work_presence)
-                    model.Add(work_size == 0).OnlyEnforceIf(work_presence.Not())
-                    interval = model.NewOptionalIntervalVar(work_start, interval_size, work_end, work_presence, f"work_iv_{operation.id}_{slot_id}_{window_index}")
-                    model.Add(work_start >= start).OnlyEnforceIf(work_presence)
-                    model.Add(work_end <= end).OnlyEnforceIf(work_presence)
-                    first = model.NewBoolVar(f"first_{operation.id}_{slot_id}_{window_index}")
-                    last = model.NewBoolVar(f"last_{operation.id}_{slot_id}_{window_index}")
-                    model.Add(first <= work_presence)
-                    model.Add(last <= work_presence)
-                    model.Add(start == work_start).OnlyEnforceIf(first)
-                    model.Add(end == work_end).OnlyEnforceIf(last)
-                    operation_work.append(WorkInterval(work_presence, work_start, work_end, work_size, first, last, window_start, window_end))
+                if not operation.interruptible:
+                    maximum_size = maximum_setup + operation.production_seconds
+                    model.Add(end == start + duration).OnlyEnforceIf(on_slot)
+                    window_presences = []
+                    for window_index, window in enumerate(work_windows(slot, False)):
+                        window_start = max(0, window.start)
+                        window_end = min(problem.horizon, window.end)
+                        if window_end <= window_start:
+                            continue
+                        window_presence = model.NewBoolVar(f"window_{operation.id}_{slot_id}_{window_index}")
+                        window_presences.append(window_presence)
+                        model.Add(start >= window_start).OnlyEnforceIf(window_presence)
+                        model.Add(end <= window_end).OnlyEnforceIf(window_presence)
+                    model.Add(sum(window_presences) == on_slot)
+                    work_size = model.NewIntVar(0, maximum_size, f"active_work_size_{operation.id}_{slot_id}")
+                    model.Add(work_size == duration).OnlyEnforceIf(on_slot)
+                    model.Add(work_size == 0).OnlyEnforceIf(on_slot.Not())
+                    operation_work.append(WorkInterval(on_slot, start, end, work_size, on_slot, on_slot, 0, problem.horizon))
                     work_phase_sizes = []
                     for phase in ("setup", "startup", "run", "unallocated"):
                         maximum_phase = maximum_setup if phase == "setup" else getattr(operation.phases, phase)
                         if maximum_phase == 0:
                             continue
-                        phase_presence = model.NewBoolVar(f"phase_{operation.id}_{slot_id}_{window_index}_{phase}")
-                        model.Add(phase_presence <= work_presence)
-                        phase_start = model.NewIntVar(window_start, window_end, f"phase_start_{operation.id}_{slot_id}_{window_index}_{phase}")
-                        phase_end = model.NewIntVar(window_start, window_end, f"phase_end_{operation.id}_{slot_id}_{window_index}_{phase}")
-                        phase_size = model.NewIntVar(0, maximum_phase, f"phase_size_{operation.id}_{slot_id}_{window_index}_{phase}")
+                        phase_presence = model.NewBoolVar(f"phase_{operation.id}_{slot_id}_{phase}")
+                        model.Add(phase_presence <= on_slot)
+                        phase_start = model.NewIntVar(0, problem.horizon, f"phase_start_{operation.id}_{slot_id}_{phase}")
+                        phase_end = model.NewIntVar(0, problem.horizon, f"phase_end_{operation.id}_{slot_id}_{phase}")
+                        phase_size = model.NewIntVar(0, maximum_phase, f"phase_size_{operation.id}_{slot_id}_{phase}")
                         model.Add(phase_size >= 1).OnlyEnforceIf(phase_presence)
                         model.Add(phase_size == 0).OnlyEnforceIf(phase_presence.Not())
-                        model.Add(phase_start >= work_start).OnlyEnforceIf(phase_presence)
-                        model.Add(phase_end <= work_end).OnlyEnforceIf(phase_presence)
+                        model.Add(phase_start >= start).OnlyEnforceIf(phase_presence)
+                        model.Add(phase_end <= end).OnlyEnforceIf(phase_presence)
                         phase_interval = model.NewOptionalIntervalVar(
                             phase_start,
                             phase_size,
                             phase_end,
                             phase_presence,
-                            f"phase_iv_{operation.id}_{slot_id}_{window_index}_{phase}",
+                            f"phase_iv_{operation.id}_{slot_id}_{phase}",
                         )
                         item = PhaseInterval(phase, phase_presence, phase_start, phase_end, phase_size)
                         operation_phase_intervals.append(item)
@@ -461,6 +454,59 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
                         for need in operation.workforce_needs:
                             register_demand(need.pool_id, phase_interval, getattr(need, phase, 0))
                     model.Add(work_size == sum(work_phase_sizes))
+                else:
+                    for window_index, window in enumerate(work_windows(slot, True)):
+                        window_start = max(0, window.start)
+                        window_end = min(problem.horizon, window.end)
+                        if window_end <= window_start:
+                            continue
+                        work_presence = model.NewBoolVar(f"work_{operation.id}_{slot_id}_{window_index}")
+                        model.Add(work_presence <= on_slot)
+                        work_start = model.NewIntVar(window_start, window_end - 1, f"work_start_{operation.id}_{slot_id}_{window_index}")
+                        work_end = model.NewIntVar(window_start + 1, window_end, f"work_end_{operation.id}_{slot_id}_{window_index}")
+                        interval_size = model.NewIntVar(1, window_end - window_start, f"work_size_{operation.id}_{slot_id}_{window_index}")
+                        maximum_size = window_end - window_start
+                        work_size = model.NewIntVar(0, maximum_size, f"active_work_size_{operation.id}_{slot_id}_{window_index}")
+                        model.Add(work_size == interval_size).OnlyEnforceIf(work_presence)
+                        model.Add(work_size == 0).OnlyEnforceIf(work_presence.Not())
+                        interval = model.NewOptionalIntervalVar(work_start, interval_size, work_end, work_presence, f"work_iv_{operation.id}_{slot_id}_{window_index}")
+                        model.Add(work_start >= start).OnlyEnforceIf(work_presence)
+                        model.Add(work_end <= end).OnlyEnforceIf(work_presence)
+                        first = model.NewBoolVar(f"first_{operation.id}_{slot_id}_{window_index}")
+                        last = model.NewBoolVar(f"last_{operation.id}_{slot_id}_{window_index}")
+                        model.Add(first <= work_presence)
+                        model.Add(last <= work_presence)
+                        model.Add(start == work_start).OnlyEnforceIf(first)
+                        model.Add(end == work_end).OnlyEnforceIf(last)
+                        operation_work.append(WorkInterval(work_presence, work_start, work_end, work_size, first, last, window_start, window_end))
+                        work_phase_sizes = []
+                        for phase in ("setup", "startup", "run", "unallocated"):
+                            maximum_phase = maximum_setup if phase == "setup" else getattr(operation.phases, phase)
+                            if maximum_phase == 0:
+                                continue
+                            phase_presence = model.NewBoolVar(f"phase_{operation.id}_{slot_id}_{window_index}_{phase}")
+                            model.Add(phase_presence <= work_presence)
+                            phase_start = model.NewIntVar(window_start, window_end, f"phase_start_{operation.id}_{slot_id}_{window_index}_{phase}")
+                            phase_end = model.NewIntVar(window_start, window_end, f"phase_end_{operation.id}_{slot_id}_{window_index}_{phase}")
+                            phase_size = model.NewIntVar(0, maximum_phase, f"phase_size_{operation.id}_{slot_id}_{window_index}_{phase}")
+                            model.Add(phase_size >= 1).OnlyEnforceIf(phase_presence)
+                            model.Add(phase_size == 0).OnlyEnforceIf(phase_presence.Not())
+                            model.Add(phase_start >= work_start).OnlyEnforceIf(phase_presence)
+                            model.Add(phase_end <= work_end).OnlyEnforceIf(phase_presence)
+                            phase_interval = model.NewOptionalIntervalVar(
+                                phase_start,
+                                phase_size,
+                                phase_end,
+                                phase_presence,
+                                f"phase_iv_{operation.id}_{slot_id}_{window_index}_{phase}",
+                            )
+                            item = PhaseInterval(phase, phase_presence, phase_start, phase_end, phase_size)
+                            operation_phase_intervals.append(item)
+                            phase_sizes_by_slot[slot_id][phase].append(phase_size)
+                            work_phase_sizes.append(phase_size)
+                            for need in operation.workforce_needs:
+                                register_demand(need.pool_id, phase_interval, getattr(need, phase, 0))
+                        model.Add(work_size == sum(work_phase_sizes))
                 for phase in ("setup", "startup", "run", "unallocated"):
                     total = sum(phase_sizes_by_slot[slot_id][phase])
                     target = setup if phase == "setup" else getattr(operation.phases, phase)
@@ -574,6 +620,7 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
         for index, node in enumerate(nodes, start=1):
             arcs.append((index, index, node.on.Not()))
             first_arc = model.NewBoolVar(f"first_arc_{slot.id}_{node.key}_{index}")
+            first_arcs_by_slot[slot.id][index] = first_arc
             arcs.append((0, index, first_arc))
             initial_setup = _setup_duration(problem, node.operation, slot.initial_setup_key) if node.operation else _reservation_setup(problem, node.reservation, slot.initial_setup_key)
             if initial_setup is None:
@@ -581,11 +628,13 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
             else:
                 model.Add(node.setup_var == initial_setup).OnlyEnforceIf(first_arc)
             last_arc = model.NewBoolVar(f"last_arc_{slot.id}_{node.key}_{index}")
+            last_arcs_by_slot[slot.id][index] = last_arc
             arcs.append((index, 0, last_arc))
             for other_index, other in enumerate(nodes, start=1):
                 if index == other_index:
                     continue
                 arc = model.NewBoolVar(f"arc_{slot.id}_{index}_{other_index}")
+                arc_vars_by_slot[slot.id][index, other_index] = arc
                 arcs.append((index, other_index, arc))
                 model.Add(node.end <= other.start).OnlyEnforceIf(arc)
                 if other.operation:
@@ -597,6 +646,47 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
                 else:
                     model.Add(other.setup_var == expected).OnlyEnforceIf(arc)
         model.AddCircuit(arcs)
+        hinted_nodes = []
+        complete_hints = True
+        for index, node in enumerate(nodes, start=1):
+            if node.operation is None:
+                reservation = node.reservation
+                if reservation is None:
+                    complete_hints = False
+                    break
+                hinted_nodes.append((index, node, True, reservation.start, reservation.end))
+                continue
+            references = node.operation.hint_segments or node.operation.reference_segments
+            if _is_fixed(node.operation):
+                fixed = _fixed_segments(node.operation)
+                hinted_nodes.append((index, node, True, min(segment.start for segment in fixed), max(segment.end for segment in fixed)))
+                continue
+            if not references or len({segment.slot_id for segment in references}) != 1:
+                complete_hints = False
+                break
+            present = references[0].slot_id == slot.id
+            hinted_nodes.append((
+                index,
+                node,
+                present,
+                min(segment.start for segment in references),
+                max(segment.end for segment in references),
+            ))
+        if complete_hints:
+            present_nodes = sorted(
+                (item for item in hinted_nodes if item[2]),
+                key=lambda item: (item[3], item[4], item[1].key),
+            )
+            present_indices = [item[0] for item in present_nodes]
+            successors = dict(zip(present_indices, present_indices[1:]))
+            model.AddHint(empty, int(not present_indices))
+            for index, node, present, _, _ in hinted_nodes:
+                model.AddHint(first_arcs_by_slot[slot.id][index], int(present_indices[:1] == [index]))
+                model.AddHint(last_arcs_by_slot[slot.id][index], int(present_indices[-1:] == [index]))
+                for other_index in range(1, len(nodes) + 1):
+                    if index == other_index:
+                        continue
+                    model.AddHint(arc_vars_by_slot[slot.id][index, other_index], int(successors.get(index) == other_index))
 
     order_operations: dict[str, list[IndustrialOperation]] = {}
     for operation in problem.operations:
@@ -711,9 +801,10 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
     makespan = model.NewIntVar(0, problem.horizon, "makespan")
     model.AddMaxEquality(makespan, [effective_ends[operation.id] for operation in problem.operations])
     for order_id, operations in order_operations.items():
-        complete_reference = all(operation.reference_segments for operation in operations)
+        reference_segments = [operation.hint_segments or operation.reference_segments for operation in operations]
+        complete_reference = all(references for references in reference_segments)
         reference_end = max(
-            (segment.end for operation in operations for segment in operation.reference_segments),
+            (segment.end for references in reference_segments for segment in references),
             default=0,
         ) if complete_reference else problem.horizon
         model.AddHint(incomplete[order_id], int(not complete_reference))
@@ -722,7 +813,7 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
         if order_id in order_lates and due is not None:
             model.AddHint(order_lates[order_id], max(0, reference_end - due))
     model.AddHint(makespan, max(
-        (segment.end for operation in problem.operations for segment in operation.reference_segments),
+        (segment.end for operation in problem.operations for segment in (operation.hint_segments or operation.reference_segments)),
         default=0,
     ))
 
@@ -764,7 +855,7 @@ def solve(problem: IndustrialProblem, time_limit_sec: float = 30.0, threads: int
             passes.append({"name": name, "weight": weight, "level": level_index, "expression": weight * makespan, "referenceKey": name})
 
     for operation in problem.operations:
-        references = operation.reference_segments
+        references = operation.hint_segments or operation.reference_segments
         if not references or _is_fixed(operation):
             continue
         reference_start = min(segment.start for segment in references)

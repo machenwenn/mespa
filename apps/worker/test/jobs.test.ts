@@ -466,6 +466,18 @@ avecBase('CHG-02 · worker persistant et solveur réel', () => {
     expect(payload.segments).toHaveLength(1)
     expect(payload.segments[0]!.end - payload.segments[0]!.start).toBe(36_000)
     expect(payload.segments[0]!.slotId).toBe(entree.resources[0]!.slots[0]!.id)
+    expect(resultat?.metrics).toMatchObject({
+      queueMs: expect.any(Number),
+      modelMs: expect.any(Number),
+      verificationMs: expect.any(Number),
+      persistenceMs: expect.any(Number),
+      workerId: 'worker-chg-02',
+    })
+    expect(resultat?.metrics.solver).toMatchObject({
+      wallTimeMs: expect.any(Number),
+      solverWallTimeMs: expect.any(Number),
+      maxRssKb: expect.any(Number),
+    })
     const job = await enTransaction(pool, client => lireJob(client, jobId))
     expect(job?.state).toBe('SUCCEEDED')
   })

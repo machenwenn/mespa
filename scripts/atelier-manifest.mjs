@@ -67,8 +67,9 @@ function routingSteps(sectionKey, count) {
   })
 }
 
-export function generateAtelierManifest(seed = 42) {
+export function generateAtelierManifest(seed = 42, variant = 'normal') {
   if (!Number.isInteger(seed) || seed < 0) throw new RangeError('graine entière positive attendue')
+  if (!['normal', 'sature'].includes(variant)) throw new RangeError('variante attendue : normal | sature')
   const sections = ['A', 'B'].map(sectionKey => ({
     key: sectionKey,
     code: `ATELIER-${sectionKey}`,
@@ -98,7 +99,13 @@ export function generateAtelierManifest(seed = 42) {
     { key: 'NUIT', startHour: 22, endHour: 6 },
   ]
   const staffingWindows = workforcePools.flatMap(pool => Array.from({ length: 30 }, (_, dayIndex) =>
-    shifts.map((shift, shiftIndex) => shiftWindow(dayIndex, shift.startHour, shift.endHour, pool.capacities[shiftIndex], pool.key)),
+    shifts.map((shift, shiftIndex) => shiftWindow(
+      dayIndex,
+      shift.startHour,
+      shift.endHour,
+      variant === 'sature' ? Math.max(1, pool.capacities[shiftIndex] - 1) : pool.capacities[shiftIndex],
+      pool.key,
+    )),
   ).flat())
   const maintenances = [
     ['A-M1', '2027-02-07T08:00:00.000Z', '2027-02-07T10:00:00.000Z'],
@@ -111,7 +118,7 @@ export function generateAtelierManifest(seed = 42) {
     machineKey,
     kind: 'maintenance',
     startAt,
-    endAt,
+    endAt: new Date(Date.parse(endAt) + (variant === 'sature' ? 2 * 3600 * 1000 : 0)).toISOString(),
     label: `Maintenance ATELIER ${index + 1}`,
   }))
   const routings = sections.flatMap(section => [4, 5, 6].map(count => ({
@@ -135,7 +142,7 @@ export function generateAtelierManifest(seed = 42) {
       operationCount,
       quantity: 1,
       unit: 'piece',
-      dueAt: new Date(Date.parse(ATELIER_ORIGIN) + (20 * 86400 + localIndex * 3600) * 1000).toISOString(),
+      dueAt: new Date(Date.parse(ATELIER_ORIGIN) + (20 * 86400 + localIndex * 3600 - (variant === 'sature' ? 2 * 86400 : 0)) * 1000).toISOString(),
       urgent,
       urgency: urgent ? {
         motive: `Urgence fictive ATELIER ${globalIndex + 1}`,

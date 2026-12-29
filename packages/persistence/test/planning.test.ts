@@ -323,6 +323,24 @@ avecBase('GNT-01 · déplacement manuel persistant', () => {
     expect(apres).toHaveLength(0)
   })
 
+  it('applique les règles de réglage à l’engagement initial sans créer de version si elles sont violées', async () => {
+    const monde = await creerMonde()
+    const opA = await operation(monde.slotId, { setupKey: 'FAM-A' })
+    const opB = await operation(monde.slotId, { setupKey: 'FAM-B' })
+    const ctx = {
+      ...contexte([opA, opB], [{ id: monde.slotId }]),
+      setupRules: [{ fromSetupKey: 'FAM-A', toSetupKey: 'FAM-B', setupSeconds: 600 }],
+    }
+    await expect(engagerInitial(monde, [
+      { operationId: opA.id, slotId: monde.slotId, debut: 80 * H, fin: 81 * H },
+      { operationId: opB.id, slotId: monde.slotId, debut: 81 * H, fin: 82 * H },
+    ], ctx)).rejects.toMatchObject({
+      code: 'CONFLICT',
+      violations: expect.arrayContaining([expect.objectContaining({ code: 'SETUP_CONFLICT', operationId: opB.id })]),
+    })
+    expect(await lireVersions(pool, monde.sectionId)).toHaveLength(0)
+  })
+
   it('contrôle les droits côté serveur et refuse un engagement initial invalide', async () => {
     const monde = await creerMonde()
     const opA = await operation(monde.slotId)

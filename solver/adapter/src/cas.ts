@@ -105,6 +105,7 @@ export interface OperationIndustrielle {
   priorityClass?: string
   priorityClassRank?: number
   referenceSegments?: SegmentFixeCas[]
+  hintSegments?: SegmentFixeCas[]
   zones?: { frozenUntilSeconds: number; limitedUntilSeconds: number }
   interruptible: boolean
   eligibleSlotIds: string[]
@@ -310,9 +311,21 @@ export interface ResultatIndustriel {
 
 export type StatutEntree = 'INPUT_REJECTED' | 'FAILED' | 'CANCELLED'
 
-export type SortieAdaptateur<T = ResultatSolveur> =
+export interface SolverExecutionMetrics {
+  wallTimeMs: number
+  solverWallTimeMs: number | null
+  userCpuMs: number | null
+  systemCpuMs: number | null
+  maxRssKb: number | null
+  threads: number
+  seed: number
+  budgetSeconds: number
+}
+
+export type SortieAdaptateur<T = ResultatSolveur> = (
   | { ok: true; resultat: T }
   | { ok: false; statut: StatutEntree; detail: string; resultatBrut?: unknown; verification?: SolutionVerification }
+) & { metrics?: SolverExecutionMetrics }
 
 function entier(value: unknown, label: string, minimum = Number.MIN_SAFE_INTEGER): number {
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < minimum) {
@@ -480,9 +493,17 @@ function chargerIndustriel(json: unknown): CasIndustriel {
         throw new Error(`segment de référence incohérent pour ${operation.id}`)
       }
     }
+    for (const segment of operation.hintSegments ?? []) {
+      segmentFixe(segment, `segment d’amorce de ${operation.id}`)
+      const slot = slots.get(segment.slotId)
+      if (segment.operationId !== operation.id || segment.orderId !== operation.orderId || !slot || slot.resourceId !== segment.resourceId || !operation.eligibleSlotIds.includes(segment.slotId) || segment.end > cas.horizon) {
+        throw new Error(`segment d’amorce incohérent pour ${operation.id}`)
+      }
+    }
     validerBesoins(operation.workforceNeeds, operation.id)
     validerPhasesFixes(operation.fixedSegments, operation.workforceNeeds, operation.id)
     validerPhasesFixes(operation.referenceSegments ?? [], operation.workforceNeeds, operation.id)
+    validerPhasesFixes(operation.hintSegments ?? [], operation.workforceNeeds, operation.id)
     operations.set(operation.id, operation)
   }
   const operationsByOrder = new Map<string, OperationIndustrielle[]>()

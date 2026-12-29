@@ -6,6 +6,7 @@ import type { PlanInput, PlanOperation } from '../src/plan.js'
 import { construireReference } from '../src/reference.js'
 import { comparerPriorite, explicationDepartage, ORDRE_INITIAL, type ContextePriorite } from '../src/priorites.js'
 import { translationStricte, zoneTouchee, ZONES_INITIALES } from '../src/zones.js'
+import { verifierPlan } from '../src/verificateur.js'
 
 const H = 3600
 
@@ -47,6 +48,136 @@ describe('HUM-01 · la référence déterministe place deux travaux à 6 h et le
     const debuts = ref.segments.map(s => s.start).sort((a, b) => a - b)
     expect(debuts).toEqual([6 * H, 6 * H, 7 * H])
     expect(ref.unplaced).toEqual([])
+  })
+})
+
+describe('SEQ-01 · la référence respecte les prédécesseurs avant les départages de priorité', () => {
+  it('place le prédécesseur même lorsque son identifiant le classe après son successeur', () => {
+    const predecessor = op({ id: 'z-predecessor', durationSeconds: H })
+    const successor = op({
+      id: 'a-successor',
+      durationSeconds: H,
+      predecessors: [{ id: predecessor.id, minDelaySeconds: 0 }],
+    })
+    const reference = construireReference(base({ operations: [successor, predecessor] }))
+    expect(reference.unplaced).toEqual([])
+    expect(reference.ordre).toEqual([predecessor.id, successor.id])
+    expect(reference.segments.map(segment => [segment.operationId, segment.start])).toEqual([
+      [predecessor.id, 0],
+      [successor.id, H],
+    ])
+  })
+})
+
+describe('HOR-01 · affectation initiale en zone gelée', () => {
+  it('filtre uniquement le gel propre à l’affectation initiale à chaque placement', () => {
+    const input = base({
+      horizonSeconds: 48 * H,
+      operations: [op({ id: 'a', durationSeconds: H })],
+      slots: [{ id: 'S1', windows: [{ start: 0, end: 48 * H }] }],
+      zones: { frozenUntilSeconds: 24 * H, limitedUntilSeconds: 24 * H },
+      workforcePools: [{ poolId: 'equipe', start: 24 * H, end: 48 * H, headcount: 1 }],
+    })
+    const standard = construireReference(input)
+    const initial = construireReference(input, undefined, { initialAssignment: true })
+    expect(standard.segments[0]?.start).toBe(24 * H)
+    expect(initial.unplaced).toEqual([])
+    expect(initial.segments[0]?.start).toBe(0)
+    const violations = verifierPlan({ ...input, segments: initial.segments }).violations
+    expect(violations.length).toBeGreaterThan(0)
+    expect(violations.every(violation => violation.code === 'FROZEN_WINDOW')).toBe(true)
+  })
+})
+
+describe('SEQ-01 · réglage de la référence selon le voisin', () => {
+  it('recalcule les durées et les phases depuis la clé initiale et les familles', () => {
+    const operations = ['a', 'b', 'c'].map((id, index) => op({
+      id,
+      durationSeconds: 2 * H,
+      setupKey: index === 2 ? 'Y' : 'X',
+      setupSeconds: H,
+      phaseDurations: { setup: H, startup: 0, run: H, unallocated: 0 },
+      workforce: [{ poolId: 'equipe', count: 1 }],
+      workforcePhases: [{ poolId: 'equipe', setup: 1, startup: 0, run: 1 }],
+    }))
+    const input = base({
+      operations,
+      slots: [{ id: 'S1', windows: [{ start: 0, end: 24 * H }], initialSetupKey: 'X' }],
+      workforcePools: [{ poolId: 'equipe', start: 0, end: 24 * H, headcount: 1 }],
+    })
+    const reference = construireReference(input)
+    expect(reference.unplaced).toEqual([])
+    expect(reference.segments.map(segment => segment.phases?.setup)).toEqual([0, 0, H])
+    expect(reference.segments.map(segment => segment.end - segment.start)).toEqual([H, H, 2 * H])
+    expect(verifierPlan({ ...input, segments: reference.segments }).ok).toBe(true)
+  })
+
+  it('reprend la phase de l’opération quand le segment n’a pas de phases allouées', () => {
+    const operations = ['a', 'b'].map((id, index) => op({
+      id,
+      durationSeconds: 2 * H,
+      setupKey: index === 0 ? 'X' : 'Y',
+      setupSeconds: H,
+      phaseDurations: { setup: H, startup: 0, run: H, unallocated: 0 },
+    }))
+    const input = base({
+      operations,
+      slots: [{ id: 'S1', windows: [{ start: 0, end: 24 * H }], initialSetupKey: 'X' }],
+    })
+    const reference = construireReference(input)
+    expect(reference.unplaced).toEqual([])
+    expect(reference.segments.find(segment => segment.operationId === 'b')?.phases).toBeUndefined()
+    expect(verifierPlan({ ...input, segments: reference.segments }).ok).toBe(true)
+  })
+
+  it('conserve le réglage initial historique quand le slot ne déclare aucune clé', () => {
+    const operation = op({
+      id: 'a-initial',
+      durationSeconds: 2 * H,
+      setupKey: 'X',
+      setupSeconds: H,
+      phaseDurations: { setup: H, startup: 0, run: H, unallocated: 0 },
+    })
+    const input = base({ operations: [operation] })
+    const reference = construireReference(input)
+    expect(reference.unplaced).toEqual([])
+    expect(reference.segments).toHaveLength(1)
+    expect(reference.segments[0]).toMatchObject({ start: 0, end: 2 * H })
+    expect(verifierPlan({ ...input, segments: reference.segments }).ok).toBe(true)
+  })
+
+  it('utilise le voisin chronologique pour un réglage inséré avant un segment protégé', () => {
+    const fixed = op({
+      id: 'z-fixed',
+      durationSeconds: H,
+      setupKey: 'Y',
+      setupSeconds: 0,
+      phaseDurations: { setup: 0, startup: 0, run: H, unallocated: 0 },
+      started: true,
+      referenceSegments: [{
+        operationId: 'z-fixed',
+        slotId: 'S1',
+        start: 4 * H,
+        end: 5 * H,
+        phases: { setup: 0, startup: 0, run: H, unallocated: 0 },
+      }],
+    })
+    const inserted = op({
+      id: 'a-inserted',
+      durationSeconds: 2 * H,
+      setupKey: 'X',
+      setupSeconds: H,
+      phaseDurations: { setup: H, startup: 0, run: H, unallocated: 0 },
+    })
+    const input = base({
+      operations: [inserted, fixed],
+      slots: [{ id: 'S1', windows: [{ start: 0, end: 24 * H }], initialSetupKey: 'X' }],
+    })
+    const reference = construireReference(input)
+    expect(reference.unplaced).toEqual([])
+    const segment = reference.segments.find(candidate => candidate.operationId === inserted.id)!
+    expect([segment.start, segment.end, segment.phases?.setup]).toEqual([0, H, 0])
+    expect(verifierPlan({ ...input, segments: reference.segments }).ok).toBe(true)
   })
 })
 

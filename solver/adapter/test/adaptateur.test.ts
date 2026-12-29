@@ -38,6 +38,20 @@ avecSolveur('OPT-01 · cas discriminant, minimum prouvé', () => {
   }, 60_000)
 })
 
+avecSolveur('PERF-02 · ressources réelles du processus solveur', () => {
+  it('mesure le temps, les CPU et la mémoire sans changer le résultat', async () => {
+    const sortie = await resoudre(CAS_OPT01, { budgetSeconds: 30, seed: 42, threads: 1 })
+    expect(sortie.ok).toBe(true)
+    expect(sortie.metrics?.wallTimeMs).toBeGreaterThan(0)
+    expect(sortie.metrics?.solverWallTimeMs).toBeGreaterThan(0)
+    expect(sortie.metrics?.userCpuMs).toBeGreaterThanOrEqual(0)
+    expect(sortie.metrics?.systemCpuMs).toBeGreaterThanOrEqual(0)
+    expect(sortie.metrics?.maxRssKb).toBeGreaterThan(0)
+    expect(sortie.metrics).toMatchObject({ threads: 1, seed: 42, budgetSeconds: 30 })
+    if (sortie.ok) expect(sortie.resultat.status).toBe('OPTIMAL')
+  }, 60_000)
+})
+
 avecSolveur('HUM-01 · trois travaux, deux personnes', () => {
   it('place deux travaux à 0 et le troisième à 3600', async () => {
     const sortie = await resoudre(CAS_HUM01, { budgetSeconds: 30 })
