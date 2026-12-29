@@ -1,10 +1,11 @@
 # MES-029 · E2E-02 · preuve technique
 
 - **Exigence** : deux navigateurs authentifiés traversent le système réel, y compris calcul, conflit, redémarrage et interruption CP-SAT.
-- **Statut** : critères obligatoires locaux satisfaits sur le SHA applicatif exact ; revue humaine et CI distante en attente.
+- **Statut** : critères obligatoires locaux et CI distante satisfaits ; revue humaine en attente et échec initial documenté comme risque résiduel non reproduit.
 - **Commit de départ** : `577a7dabe5e85386cbbc38d04698d8ca48867854` (`main`).
-- **Commit applicatif testé** : `b31aba21a6b2b18e833c7e48651f7f408186fab6`.
-- **Commit de preuve** : commit documentaire distinct portant ce rapport et les artefacts finaux ; son SHA est indiqué dans la PR. Il ne modifie ni le code ni les tests exécutés.
+- **Commit applicatif testé localement** : `b31aba21a6b2b18e833c7e48651f7f408186fab6`.
+- **Commit E2E validé par la CI** : `f75d36c9a48ee5948673a151cfd7cf36ee708f87`, qui ajoute seulement le diagnostic du corps de prévisualisation.
+- **Commit de preuve** : commit documentaire distinct portant ce rapport et les artefacts finaux ; son SHA est indiqué dans la PR. Il ne modifie ni le code applicatif ni les scénarios exécutés.
 - **Mission suivante** : MES-030 non commencée.
 
 ## Environnement et préparation
@@ -99,6 +100,17 @@ Les mesures MICRO ci-dessous sont communes aux trois exécutions ; les valeurs d
 
 Les JSON contiennent 15 groupes de contrôles MICRO et 16 groupes ATELIER, avec les identifiants de job, worker, processus et navigateurs. Les logs sont expurgés des secrets, cookies et URL de connexion. Les captures d’échec sous `apps/web/test-results/` ne sont pas commitées comme preuves de succès.
 
+## CI distante
+
+Les deux premières exécutions (`52512837742` et `52512910235`) ont échoué sur une prévisualisation ATELIER `409` attendue à `200`. Le commit `f75d36c9a48ee5948673a151cfd7cf36ee708f87` conserve désormais le corps problem+json dans le diagnostic du test, sans changer le statut attendu ni les contrôles métier.
+
+Les deux exécutions suivantes sont toutes vertes :
+
+- [Workflow push `52514135123`](https://github.com/machenwenn/mespa/actions/runs/52514135123) sur `f75d36c9a48ee5948673a151cfd7cf36ee708f87` : [job E2E-02](https://github.com/machenwenn/mespa/actions/runs/52514135123/job/162466957977), 3/3 MICRO et 1/1 ATELIER, 15 puis 16 groupes, zéro ignoré ;
+- [Workflow pull request `52514142191`](https://github.com/machenwenn/mespa/actions/runs/52514142191) sur le commit de fusion `e2f32c9ac7f6af97d10b24d192e57f95a8076c98` : [job E2E-02](https://github.com/machenwenn/mespa/actions/runs/52514142191/job/162466980427), mêmes résultats.
+
+Tous les autres jobs de ces deux workflows passent également. **Limite de preuve** : le `409` initial ne s’est pas reproduit après l’ajout du diagnostic ; aucune cause racine n’est affirmée et toute récurrence devra être analysée avec le nouveau corps d’erreur. Ce point est un risque de reproductibilité résiduel, pas une réussite masquée par un retry : les workflows ci-dessus sont des exécutions distinctes sur le commit diagnostiqué.
+
 ## Contrôles complémentaires
 
 | Commande sur `b31aba21a6b2b18e833c7e48651f7f408186fab6` | Résultat final |
@@ -115,6 +127,7 @@ Les JSON contiennent 15 groupes de contrôles MICRO et 16 groupes ATELIER, avec 
 | `python -m unittest discover -s tests` depuis `solver/prototype` | 37 tests réussis, zéro ignoré |
 | `node --test scripts/e2e-02.test.mjs` | 3 tests réussis, zéro ignoré |
 | `git diff --check` et `git diff --cached --check` | Réussis avant le commit de preuve ; rejoués sur son index |
+| Workflows GitHub `52514135123` et `52514142191` | Tous les jobs réussis, y compris 3/3 MICRO et 1/1 ATELIER, zéro ignoré |
 
 Droits et non-mutation : les refus administrateur, lecteur et inter-section sont accompagnés d’une comparaison de snapshot. Idempotence : le rejeu d’apply restitue le même reçu sans nouvelle version. Concurrence et reprise : les verrous, versions, résultats, baux et heartbeats sont relus après redémarrage et après SIGKILL. Audit et événements : les commandes d’administration et les transitions SSE sont exercées par les consommateurs réels.
 
@@ -130,12 +143,13 @@ Droits et non-mutation : les refus administrateur, lecteur et inter-section sont
 
 ## Non vérifié et restant à réaliser
 
-- **CI distante** : le job `e2e-02` est défini mais son exécution GitHub Actions reste à observer sur la PR ; aucune réussite distante n’est déclarée ici.
+- **Revue humaine** : elle reste à obtenir avant la clôture de la mission.
+- **Échec initial non reproduit** : le `409` des deux premiers workflows n’a pas de cause racine établie ; le diagnostic enrichi est conservé pour toute récurrence.
 - **Exploitation** : aucun déploiement, test de production, validation métier ou décision d’exploitation n’est réalisé.
 - **Optimalité mathématique** : non certifiée ; les solutions ATELIER retenues sont `FEASIBLE` et physiquement vérifiées.
 - **Endurance** : trois MICRO et un ATELIER prouvent la reproductibilité demandée, pas une campagne de longue durée.
-- **Suite** : revue humaine et CI à obtenir ; MES-030 reste à faire et n’a pas été commencée.
+- **Suite** : revue humaine à obtenir et risque du `409` initial à surveiller ; MES-030 reste à faire et n’a pas été commencée.
 
 ## Conclusion
 
-**Critères obligatoires locaux satisfaits sur `b31aba21a6b2b18e833c7e48651f7f408186fab6`.** Les douze étapes, les trois MICRO vierges, l’ATELIER 100 OF / 500 opérations, l’interruption CP-SAT avec reprise unique, les migrations et les contrôles communs ont été exécutés sans test critique ignoré. Restent explicitement non vérifiés : la CI GitHub distante, la revue humaine et toute décision d’exploitation. MES-030 n’a pas été commencée.
+**Critères obligatoires locaux satisfaits sur `b31aba21a6b2b18e833c7e48651f7f408186fab6` et CI distante verte sur `f75d36c9a48ee5948673a151cfd7cf36ee708f87`.** Les douze étapes, les trois MICRO vierges, l’ATELIER 100 OF / 500 opérations, l’interruption CP-SAT avec reprise unique, les migrations et les contrôles communs ont été exécutés sans test critique ignoré. Les workflows `52514135123` et `52514142191` confirment ces parcours sur GitHub. Restent la revue humaine, toute décision d’exploitation et l’analyse de toute récurrence du `409` initial non reproduit. MES-030 n’a pas été commencée.
