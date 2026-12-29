@@ -196,6 +196,56 @@ jobs:
           DATABASE_URL: postgres://mespa:mespa@localhost:5432/mespa
           MESPA_PYTHON: python3
 
+  rec02:
+    name: REC-02 récupération, SNP-02 et journées CP-SAT
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env:
+          POSTGRES_USER: mespa
+          POSTGRES_PASSWORD: mespa
+          POSTGRES_DB: mespa
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U mespa -d mespa" --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      DATABASE_URL: postgres://mespa:mespa@localhost:5432/mespa_recovery
+      MESPA_PYTHON: python3
+      MESPA_RECOVERY_TEST_ALLOW_RESET: '1'
+      MESPA_SESSION_SECRET: mespa-ci-test-session-secret-0123456789-abcdefghijklmnopqrstuvwxyz
+      MESPA_TEST_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: python3 -m pip install --user -r solver/prototype/requirements.txt
+      - run: pnpm --filter @mespa/worker... build
+      - run: mkdir -p recette-artifacts/rec02
+      - run: pnpm test:rec02:unit | tee recette-artifacts/rec02/unit.tap
+      - run: createdb -h localhost -U mespa mespa_recovery
+        env:
+          PGPASSWORD: mespa
+      - run: node scripts/migrate.mjs up
+      - run: node --test scripts/recovery.test.mjs | tee recette-artifacts/rec02/recovery.tap
+      - run: node scripts/migrate.mjs up
+      - run: node --test scripts/snp-02.test.mjs | tee recette-artifacts/rec02/snp-02.tap
+      - run: node scripts/rec-02.mjs --report-dir recette-artifacts/rec02 | tee recette-artifacts/rec02/rec-02.log
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mes-031-rec-02
+          path: recette-artifacts/rec02/
+          if-no-files-found: warn
+          retention-days: 14
+
   e2e-02:
     name: E2E-02 MICRO et ATELIER sur deux navigateurs et CP-SAT réels
     runs-on: ubuntu-latest

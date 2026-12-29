@@ -21,7 +21,7 @@ Commencer par [les règles communes et le message de lancement](missions/README.
 | MES-028 | MES-025, MES-027 | [Scénarios, explications et restauration](missions/MES-028.md) | CMP-02 · [Preuve technique locale en revue](recette/MES-028-preuve.md) · L’ordonnanceur compare, confirme une sélection et prépare une restauration depuis le navigateur. |
 | MES-029 | MES-028 | [Parcours industriel automatisé](missions/MES-029.md) | E2E-02 · [Preuve technique locale en revue](recette/MES-029-preuve.md) · Deux navigateurs traversent le système réel, y compris calcul, conflit et redémarrage. |
 | MES-030 | MES-029 | [Mesure de charge et reprise en environnement isolé](missions/MES-030.md) | PERF-02 · [Preuve locale avec écarts bloquants](recette/MES-030-preuve.md) · OPS-02 local réussi ; PERF-02 échoué et cellules critiques non mesurées. |
-| MES-031 | MES-030 | [Recette préalable au pilote en parallèle](missions/MES-031.md) | REC-02 · Un dossier de preuves permet de décider si l’essai sur site peut commencer. |
+| MES-031 | MES-030 | [Recette préalable au pilote en parallèle](missions/MES-031.md) | REC-02 · [Preuve candidate](recette/MES-031-preuve.md) · [Matrice suspendue](recette/bilans/REC-02-traceabilite.md) · PERF-02 et les compléments OPS-02 restent ouverts ; PIL-01 en attente. |
 
 ## Ordonnancement des agents
 

@@ -19,7 +19,7 @@ Les contrôles Node, les tests de paquets et les essais PostgreSQL apportent des
 | CMP-02 | [MES-028](../missions/MES-028.md) · L’ordonnanceur compare, confirme une sélection et prépare une restauration depuis le navigateur. |
 | E2E-02 | [MES-029](../missions/MES-029.md) · [Preuve locale en revue](MES-029-preuve.md) · Deux navigateurs traversent le système réel, y compris calcul, conflit et redémarrage. |
 | PERF-02 | [MES-030](../missions/MES-030.md) · [Preuve locale avec écarts bloquants](MES-030-preuve.md) · Objectifs non tenus et matrice incomplète. |
-| REC-02 | [MES-031](../missions/MES-031.md) · Un dossier de preuves permet de décider si l’essai sur site peut commencer. |
+| REC-02 | [MES-031](../missions/MES-031.md) · [Preuve candidate](MES-031-preuve.md) · [Matrice suspendue](bilans/REC-02-traceabilite.md) · Les preuves absentes restent visibles et PIL-01 demeure en attente. |
 | OPS-02 | [MES-030](../missions/MES-030.md) · [Preuve locale réussie](MES-030-preuve.md) · Reprise physique locale avec RPO/RTO mesurés et absence de double effet. |
 
 ## Cas métier et techniques

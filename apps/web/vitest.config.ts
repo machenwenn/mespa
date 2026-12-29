@@ -7,7 +7,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['lib/**/*.test.ts', 'test/**/*.test.ts'],
+    include: ['lib/**/*.test.ts', 'test/**/*.test.ts', 'test/**/*.test.mjs'],
     // Les tests d'intégration partagent la même base PostgreSQL : exécution
     // séquentielle des fichiers pour éviter les interférences de nettoyage.
     fileParallelism: false,

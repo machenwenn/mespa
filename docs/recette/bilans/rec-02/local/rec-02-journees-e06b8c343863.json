@@ -1,0 +1,1478 @@
+{
+  "schema": "mespa-rec02-days-v1",
+  "mission": "MES-031",
+  "case": "REC-02",
+  "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+  "createdAt": "2026-12-29T19:39:45.216Z",
+  "status": "réussi",
+  "scope": "Comparaison domaine et CP-SAT sur données synthétiques ; aucun engagement applicatif et aucune mesure de gain industriel.",
+  "python": "/tmp/mespa-mes030-venv/bin/python",
+  "budgetSeconds": 10,
+  "days": [
+    {
+      "day": 1,
+      "label": "panne-absence-urgence",
+      "inputId": "25bec7be-4a53-5b36-ad0e-1f7feeefccfa",
+      "referenceDate": "2027-01-11T00:00:00.000Z",
+      "timezone": "Europe/Paris",
+      "seed": 42,
+      "horizonSeconds": 86400,
+      "synthetic": true,
+      "operationCountInput": 5,
+      "operationCountSolver": 5,
+      "sourceRevision": {
+        "planVersion": 0,
+        "planVersionId": null
+      },
+      "activeSegmentCount": 0,
+      "planVersionCount": 0,
+      "engagementExecuted": false,
+      "zones": {
+        "frozenUntilSeconds": 0,
+        "limitedUntilSeconds": 1
+      },
+      "outage": {
+        "slot": "M-REC-1",
+        "startSeconds": 28800,
+        "endSeconds": 36000
+      },
+      "absence": {
+        "startSeconds": 43200,
+        "endSeconds": 46800,
+        "headcount": 0
+      },
+      "urgencyOrderId": "d10b84fa-b6b4-55d5-ab22-728de7a3633e",
+      "setupKeys": [
+        "FAM-A",
+        "FAM-B"
+      ],
+      "reference": {
+        "order": [
+          "70a7161d-d6f2-5a71-aab3-77e495ad23fe",
+          "c6065f5a-a775-5b86-a2b7-08623521861e",
+          "a18175ee-4cbf-5821-a691-58a321b9177d",
+          "e4e71f01-820b-57af-aa1e-01de29a62f55",
+          "91b6e545-b243-5eb9-ae49-3d92141af703"
+        ],
+        "unplaced": [],
+        "segments": [
+          {
+            "operationId": "70a7161d-d6f2-5a71-aab3-77e495ad23fe",
+            "slotId": "cf1cadf9-db73-578a-a60d-b7547b374210",
+            "start": 36000,
+            "end": 41400,
+            "phases": {
+              "setup": 0,
+              "startup": 0,
+              "run": 5400,
+              "unallocated": 0
+            }
+          },
+          {
+            "operationId": "c6065f5a-a775-5b86-a2b7-08623521861e",
+            "slotId": "cf1cadf9-db73-578a-a60d-b7547b374210",
+            "start": 46800,
+            "end": 49200,
+            "phases": {
+              "setup": 600,
+              "startup": 0,
+              "run": 1800,
+              "unallocated": 0
+            }
+          },
+          {
+            "operationId": "a18175ee-4cbf-5821-a691-58a321b9177d",
+            "slotId": "cf1cadf9-db73-578a-a60d-b7547b374210",
+            "start": 21600,
+            "end": 25200,
+            "phases": {
+              "setup": 0,
+              "startup": 0,
+              "run": 3600,
+              "unallocated": 0
+            }
+          },
+          {
+            "operationId": "e4e71f01-820b-57af-aa1e-01de29a62f55",
+            "slotId": "cf1cadf9-db73-578a-a60d-b7547b374210",
+            "start": 49200,
+            "end": 51000,
+            "phases": {
+              "setup": 0,
+              "startup": 0,
+              "run": 1800,
+              "unallocated": 0
+            }
+          },
+          {
+            "operationId": "91b6e545-b243-5eb9-ae49-3d92141af703",
+            "slotId": "e423f6dc-7b93-5fff-a4c9-331ffe556393",
+            "start": 25200,
+            "end": 28800,
+            "phases": {
+              "setup": 0,
+              "startup": 0,
+              "run": 3600,
+              "unallocated": 0
+            }
+          }
+        ],
+        "segmentCount": 5,
+        "verification": {
+          "ok": true,
+          "violations": []
+        },
+        "indicators": {
+          "ofIncomplets": 0,
+          "ofSansEcheance": 0,
+          "retardCumuleSeconds": 0,
+          "retardMaxSeconds": 0,
+          "ofUrgentsEnRetard": 0,
+          "operationsDeplacees": 0,
+          "decalageAbsoluSeconds": 0,
+          "operationsDeplaceesParZone": {},
+          "setupCount": 1,
+          "setupSeconds": 600,
+          "chargeParSlot": {},
+          "ratioChargeParSlot": {},
+          "picEffectifParGroupe": {}
+        }
+      },
+      "optimized": {
+        "solverStatus": "OPTIMAL",
+        "verificationDecision": "ACCEPTED",
+        "solverDetail": null,
+        "controllerVerification": {
+          "schemaVersion": 1,
+          "controllerVersion": "VER-02-1.1.0",
+          "decision": "ACCEPTED",
+          "physicalValid": true,
+          "complete": true,
+          "solverStatus": "OPTIMAL",
+          "optimalityDeclared": true,
+          "optimalityCertified": false,
+          "engagementCandidate": true,
+          "checkedAt": "2027-01-11T00:00:00.000Z",
+          "inputFingerprint": "76fbafa448293c799d9e1dc90c983ef46fb99594c9fef42d1d00d535180fe975",
+          "resultFingerprint": "7da7af29e4bd8be40c0149ed68fe74558fe44f8ce4eb00ec0f233b977fcd4d15",
+          "correlationId": "a6d94c83-7221-5e72-a5b5-0b395f63c113",
+          "violations": []
+        },
+        "segments": [
+          {
+            "operationId": "a18175ee-4cbf-5821-a691-58a321b9177d",
+            "slotId": "cf1cadf9-db73-578a-a60d-b7547b374210",
+            "start": 21600,
+            "end": 25200,
+            "phases": {
+              "setup": 0,
+              "startup": 0,
+              "run": 3600,
+              "unallocated": 0
+            }
+          },
+          {
+            "operationId": "91b6e545-b243-5eb9-ae49-3d92141af703",
+            "slotId": "e423f6dc-7b93-5fff-a4c9-331ffe556393",
+            "start": 25200,
+            "end": 28800,
+            "phases": {
+              "setup": 0,
+              "startup": 0,
+              "run": 3600,
+              "unallocated": 0
+            }
+          },
+          {
+            "operationId": "70a7161d-d6f2-5a71-aab3-77e495ad23fe",
+            "slotId": "cf1cadf9-db73-578a-a60d-b7547b374210",
+            "start": 36000,
+            "end": 41400,
+            "phases": {
+              "setup": 0,
+              "startup": 0,
+              "run": 5400,
+              "unallocated": 0
+            }
+          },
+          {
+            "operationId": "c6065f5a-a775-5b86-a2b7-08623521861e",
+            "slotId": "cf1cadf9-db73-578a-a60d-b7547b374210",
+            "start": 46800,
+            "end": 49200,
+            "phases": {
+              "setup": 600,
+              "startup": 0,
+              "run": 1800,
+              "unallocated": 0
+            }
+          },
+          {
+            "operationId": "e4e71f01-820b-57af-aa1e-01de29a62f55",
+            "slotId": "cf1cadf9-db73-578a-a60d-b7547b374210",
+            "start": 49200,
+            "end": 51000,
+            "phases": {
+              "setup": 0,
+              "startup": 0,
+              "run": 1800,
+              "unallocated": 0
+            }
+          }
+        ],
+        "segmentCount": 5,
+        "reservationCount": 0,
+        "complete": true,
+        "verification": {
+          "ok": true,
+          "violations": []
+        },
+        "indicators": {
+          "ofIncomplets": 0,
+          "ofSansEcheance": 0,
+          "retardCumuleSeconds": 0,
+          "retardMaxSeconds": 0,
+          "ofUrgentsEnRetard": 0,
+          "operationsDeplacees": 0,
+          "decalageAbsoluSeconds": 0,
+          "operationsDeplaceesParZone": {},
+          "setupCount": 1,
+          "setupSeconds": 600,
+          "chargeParSlot": {},
+          "ratioChargeParSlot": {},
+          "picEffectifParGroupe": {}
+        },
+        "objective": [
+          {
+            "name": "incompleteOrders",
+            "weight": 1,
+            "value": 0,
+            "status": "OPTIMAL",
+            "level": 1,
+            "pass": 1,
+            "class": "urgency",
+            "referenceValue": 0,
+            "bound": 0,
+            "optimalityGap": 0
+          },
+          {
+            "name": "incompleteOrders",
+            "weight": 1,
+            "value": 0,
+            "status": "OPTIMAL",
+            "level": 1,
+            "pass": 2,
+            "class": "latenessRisk",
+            "referenceValue": 0,
+            "bound": 0,
+            "optimalityGap": 0
+          },
+          {
+            "name": "weightedTardiness",
+            "weight": 1,
+            "value": 0,
+            "status": "OPTIMAL",
+            "level": 2,
+            "pass": 3,
+            "referenceValue": 0,
+            "bound": 0,
+            "optimalityGap": 0
+          },
+          {
+            "name": "limitedMoves",
+            "weight": 1,
+            "value": 0,
+            "status": "OPTIMAL",
+            "level": 3,
+            "pass": 4,
+            "referenceValue": 0,
+            "bound": 0,
+            "optimalityGap": 0
+          },
+          {
+            "name": "setupCost",
+            "weight": 1,
+            "value": 600,
+            "status": "OPTIMAL",
+            "level": 4,
+            "pass": 5,
+            "referenceValue": 600,
+            "bound": 600,
+            "optimalityGap": 0
+          },
+          {
+            "name": "makespan",
+            "weight": 1,
+            "value": 51000,
+            "status": "OPTIMAL",
+            "level": 5,
+            "pass": 6,
+            "referenceValue": 51000,
+            "bound": 51000,
+            "optimalityGap": 0
+          }
+        ],
+        "metrics": {
+          "wallTimeMs": 1053.04707,
+          "solverWallTimeMs": 94.58069399988744,
+          "userCpuMs": 787.742,
+          "systemCpuMs": 176.981,
+          "maxRssKb": 97360,
+          "threads": 1,
+          "seed": 42,
+          "budgetSeconds": 10
+        }
+      },
+      "comparable": true,
+      "hardViolations": [],
+      "indicatorDeltas": {
+        "ofIncomplets": 0,
+        "ofSansEcheance": 0,
+        "retardCumuleSeconds": 0,
+        "retardMaxSeconds": 0,
+        "ofUrgentsEnRetard": 0,
+        "operationsDeplacees": 0,
+        "decalageAbsoluSeconds": 0,
+        "setupCount": 0,
+        "setupSeconds": 0,
+        "operationsDeplaceesParZone": {
+          "gelee": 0,
+          "limitee": 0,
+          "libre": 0
+        },
+        "chargeParSlot": {
+          "cf1cadf9-db73-578a-a60d-b7547b374210": 0,
+          "e423f6dc-7b93-5fff-a4c9-331ffe556393": 0
+        },
+        "ratioChargeParSlot": {
+          "cf1cadf9-db73-578a-a60d-b7547b374210": null,
+          "e423f6dc-7b93-5fff-a4c9-331ffe556393": null
+        },
+        "picEffectifParGroupe": {
+          "6c2fed24-3a38-5cd4-a64d-1c9cf197045d": 0
+        }
+      },
+      "orders": [
+        {
+          "orderId": "d10b84fa-b6b4-55d5-ab22-728de7a3633e",
+          "manualInterventionsStatus": "non exécuté",
+          "referenceEndSeconds": 49200,
+          "optimizedEndSeconds": 49200,
+          "deliveryDeltaSeconds": 0,
+          "dueSeconds": 50400,
+          "referenceTardinessSeconds": 0,
+          "optimizedTardinessSeconds": 0,
+          "completeReference": true,
+          "completeOptimized": true,
+          "movedOperations": 0,
+          "addedSegments": 0,
+          "removedSegments": 0,
+          "differences": [],
+          "optimizedExplanations": [
+            {
+              "id": "d10b84fa-b6b4-55d5-ab22-728de7a3633e",
+              "profileId": "2f533937-7a99-517f-a0da-3587fa7892d2",
+              "profileVersion": 1,
+              "score": 20918,
+              "weight": 20918,
+              "startingRank": 1,
+              "priorityClass": "urgency",
+              "priorityClassRank": 3,
+              "criteria": [
+                {
+                  "code": "started",
+                  "rank": 1,
+                  "enabled": true,
+                  "weight": 0,
+                  "rawValue": 1,
+                  "unit": "boolean",
+                  "normalizedValue": 0,
+                  "coefficient": 0,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "locked",
+                  "rank": 2,
+                  "enabled": true,
+                  "weight": 0,
+                  "rawValue": 1,
+                  "unit": "boolean",
+                  "normalizedValue": 0,
+                  "coefficient": 0,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "urgency",
+                  "rank": 3,
+                  "enabled": true,
+                  "weight": 10,
+                  "rawValue": 0,
+                  "unit": "boolean",
+                  "normalizedValue": 100,
+                  "coefficient": 40,
+                  "contribution": 20000,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "latenessRisk",
+                  "rank": 4,
+                  "enabled": true,
+                  "weight": 5,
+                  "rawValue": 1200,
+                  "unit": "seconds",
+                  "normalizedValue": 50,
+                  "coefficient": 15,
+                  "contribution": 750,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "dueDate",
+                  "rank": 5,
+                  "enabled": true,
+                  "weight": 2,
+                  "rawValue": 50400,
+                  "unit": "seconds",
+                  "normalizedValue": 42,
+                  "coefficient": 4,
+                  "contribution": 168,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "seniority",
+                  "rank": 6,
+                  "enabled": true,
+                  "weight": 1,
+                  "rawValue": 0,
+                  "unit": "seconds",
+                  "normalizedValue": 0,
+                  "coefficient": 1,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                }
+              ],
+              "urgency": {
+                "declared": true,
+                "active": true,
+                "expired": false,
+                "weight": 5
+              },
+              "referenceStart": 36000,
+              "referenceEnd": 49200,
+              "optimizedRank": 3,
+              "placed": true,
+              "tardinessSeconds": 0,
+              "firstStart": 36000,
+              "realEnd": 49200,
+              "referenceGapSeconds": 0
+            }
+          ],
+          "manualInterventions": null
+        },
+        {
+          "orderId": "64aa4f71-f5a4-56c6-a82e-7c9eca93dd2e",
+          "manualInterventionsStatus": "non exécuté",
+          "referenceEndSeconds": 51000,
+          "optimizedEndSeconds": 51000,
+          "deliveryDeltaSeconds": 0,
+          "dueSeconds": 64800,
+          "referenceTardinessSeconds": 0,
+          "optimizedTardinessSeconds": 0,
+          "completeReference": true,
+          "completeOptimized": true,
+          "movedOperations": 0,
+          "addedSegments": 0,
+          "removedSegments": 0,
+          "differences": [],
+          "optimizedExplanations": [
+            {
+              "id": "64aa4f71-f5a4-56c6-a82e-7c9eca93dd2e",
+              "profileId": "2f533937-7a99-517f-a0da-3587fa7892d2",
+              "profileVersion": 1,
+              "score": 475,
+              "weight": 475,
+              "startingRank": 2,
+              "priorityClass": "latenessRisk",
+              "priorityClassRank": 4,
+              "criteria": [
+                {
+                  "code": "started",
+                  "rank": 1,
+                  "enabled": true,
+                  "weight": 0,
+                  "rawValue": 1,
+                  "unit": "boolean",
+                  "normalizedValue": 0,
+                  "coefficient": 0,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "locked",
+                  "rank": 2,
+                  "enabled": true,
+                  "weight": 0,
+                  "rawValue": 1,
+                  "unit": "boolean",
+                  "normalizedValue": 0,
+                  "coefficient": 0,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "urgency",
+                  "rank": 3,
+                  "enabled": true,
+                  "weight": 10,
+                  "rawValue": 1,
+                  "unit": "boolean",
+                  "normalizedValue": 0,
+                  "coefficient": 40,
+                  "contribution": 0,
+                  "active": false,
+                  "missing": false
+                },
+                {
+                  "code": "latenessRisk",
+                  "rank": 4,
+                  "enabled": true,
+                  "weight": 5,
+                  "rawValue": 37500,
+                  "unit": "seconds",
+                  "normalizedValue": 25,
+                  "coefficient": 15,
+                  "contribution": 375,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "dueDate",
+                  "rank": 5,
+                  "enabled": true,
+                  "weight": 2,
+                  "rawValue": 64800,
+                  "unit": "seconds",
+                  "normalizedValue": 25,
+                  "coefficient": 4,
+                  "contribution": 100,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "seniority",
+                  "rank": 6,
+                  "enabled": true,
+                  "weight": 1,
+                  "rawValue": 0,
+                  "unit": "seconds",
+                  "normalizedValue": 0,
+                  "coefficient": 1,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                }
+              ],
+              "urgency": {
+                "declared": false,
+                "active": false,
+                "expired": false,
+                "weight": 1
+              },
+              "referenceStart": 21600,
+              "referenceEnd": 51000,
+              "optimizedRank": 1,
+              "placed": true,
+              "tardinessSeconds": 0,
+              "firstStart": 21600,
+              "realEnd": 51000,
+              "referenceGapSeconds": 0
+            }
+          ],
+          "manualInterventions": null
+        },
+        {
+          "orderId": "64b324b8-d403-576c-a30e-508d4bc36d68",
+          "manualInterventionsStatus": "non exécuté",
+          "referenceEndSeconds": 28800,
+          "optimizedEndSeconds": 28800,
+          "deliveryDeltaSeconds": 0,
+          "dueSeconds": 72000,
+          "referenceTardinessSeconds": 0,
+          "optimizedTardinessSeconds": 0,
+          "completeReference": true,
+          "completeOptimized": true,
+          "movedOperations": 0,
+          "addedSegments": 0,
+          "removedSegments": 0,
+          "differences": [],
+          "optimizedExplanations": [
+            {
+              "id": "64b324b8-d403-576c-a30e-508d4bc36d68",
+              "profileId": "2f533937-7a99-517f-a0da-3587fa7892d2",
+              "profileVersion": 1,
+              "score": 443,
+              "weight": 443,
+              "startingRank": 3,
+              "priorityClass": "latenessRisk",
+              "priorityClassRank": 4,
+              "criteria": [
+                {
+                  "code": "started",
+                  "rank": 1,
+                  "enabled": true,
+                  "weight": 0,
+                  "rawValue": 1,
+                  "unit": "boolean",
+                  "normalizedValue": 0,
+                  "coefficient": 0,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "locked",
+                  "rank": 2,
+                  "enabled": true,
+                  "weight": 0,
+                  "rawValue": 1,
+                  "unit": "boolean",
+                  "normalizedValue": 0,
+                  "coefficient": 0,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "urgency",
+                  "rank": 3,
+                  "enabled": true,
+                  "weight": 10,
+                  "rawValue": 1,
+                  "unit": "boolean",
+                  "normalizedValue": 0,
+                  "coefficient": 40,
+                  "contribution": 0,
+                  "active": false,
+                  "missing": false
+                },
+                {
+                  "code": "latenessRisk",
+                  "rank": 4,
+                  "enabled": true,
+                  "weight": 5,
+                  "rawValue": 46800,
+                  "unit": "seconds",
+                  "normalizedValue": 25,
+                  "coefficient": 15,
+                  "contribution": 375,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "dueDate",
+                  "rank": 5,
+                  "enabled": true,
+                  "weight": 2,
+                  "rawValue": 72000,
+                  "unit": "seconds",
+                  "normalizedValue": 17,
+                  "coefficient": 4,
+                  "contribution": 68,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "seniority",
+                  "rank": 6,
+                  "enabled": true,
+                  "weight": 1,
+                  "rawValue": 0,
+                  "unit": "seconds",
+                  "normalizedValue": 0,
+                  "coefficient": 1,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                }
+              ],
+              "urgency": {
+                "declared": false,
+                "active": false,
+                "expired": false,
+                "weight": 1
+              },
+              "referenceStart": 25200,
+              "referenceEnd": 28800,
+              "optimizedRank": 2,
+              "placed": true,
+              "tardinessSeconds": 0,
+              "firstStart": 25200,
+              "realEnd": 28800,
+              "referenceGapSeconds": 0
+            }
+          ],
+          "manualInterventions": null
+        }
+      ],
+      "manualInterventions": null,
+      "manualInterventionsStatus": "non exécuté",
+      "industrialGainDeclared": false,
+      "industrialGainStatus": "hors périmètre motivé : journées synthétiques non représentatives du site"
+    },
+    {
+      "day": 2,
+      "label": "absence-urgence-changements-de-serie",
+      "inputId": "1d3282e3-63bb-5b3f-a4c3-9bcaaaad34f5",
+      "referenceDate": "2027-01-12T00:00:00.000Z",
+      "timezone": "Europe/Paris",
+      "seed": 42,
+      "horizonSeconds": 86400,
+      "synthetic": true,
+      "operationCountInput": 5,
+      "operationCountSolver": 5,
+      "sourceRevision": {
+        "planVersion": 0,
+        "planVersionId": null
+      },
+      "activeSegmentCount": 0,
+      "planVersionCount": 0,
+      "engagementExecuted": false,
+      "zones": {
+        "frozenUntilSeconds": 0,
+        "limitedUntilSeconds": 1
+      },
+      "outage": null,
+      "absence": {
+        "startSeconds": 43200,
+        "endSeconds": 46800,
+        "headcount": 0
+      },
+      "urgencyOrderId": "38779f7c-3262-5cad-a327-8b58c558a359",
+      "setupKeys": [
+        "FAM-A",
+        "FAM-B"
+      ],
+      "reference": {
+        "order": [
+          "184680c0-e7ce-5876-a123-63f685b15477",
+          "2404fabb-d923-50b9-a033-e4854d04230d",
+          "f410c2c4-cda8-5863-ae94-c925bdd6acb8",
+          "4c411437-2be5-5608-a6c0-fb1893e53770",
+          "c0f6f8ef-fa31-5b95-a545-1039650ccfc5"
+        ],
+        "unplaced": [],
+        "segments": [
+          {
+            "operationId": "184680c0-e7ce-5876-a123-63f685b15477",
+            "slotId": "c23581f8-057e-5c26-aee6-0887b74972b6",
+            "start": 21600,
+            "end": 25200,
+            "phases": {
+              "setup": 0,
+              "startup": 0,
+              "run": 3600,
+              "unallocated": 0
+            }
+          },
+          {
+            "operationId": "2404fabb-d923-50b9-a033-e4854d04230d",
+            "slotId": "c23581f8-057e-5c26-aee6-0887b74972b6",
+            "start": 25200,
+            "end": 27300,
+            "phases": {
+              "setup": 300,
+              "startup": 0,
+              "run": 1800,
+              "unallocated": 0
+            }
+          },
+          {
+            "operationId": "f410c2c4-cda8-5863-ae94-c925bdd6acb8",
+            "slotId": "c23581f8-057e-5c26-aee6-0887b74972b6",
+            "start": 46800,
+            "end": 52200,
+            "phases": {
+              "setup": 0,
+              "startup": 0,
+              "run": 5400,
+              "unallocated": 0
+            }
+          },
+          {
+            "operationId": "4c411437-2be5-5608-a6c0-fb1893e53770",
+            "slotId": "c23581f8-057e-5c26-aee6-0887b74972b6",
+            "start": 52200,
+            "end": 54600,
+            "phases": {
+              "setup": 600,
+              "startup": 0,
+              "run": 1800,
+              "unallocated": 0
+            }
+          },
+          {
+            "operationId": "c0f6f8ef-fa31-5b95-a545-1039650ccfc5",
+            "slotId": "f281d3ef-9a64-5b51-a478-58135dc5d3d8",
+            "start": 27300,
+            "end": 30900,
+            "phases": {
+              "setup": 0,
+              "startup": 0,
+              "run": 3600,
+              "unallocated": 0
+            }
+          }
+        ],
+        "segmentCount": 5,
+        "verification": {
+          "ok": true,
+          "violations": []
+        },
+        "indicators": {
+          "ofIncomplets": 0,
+          "ofSansEcheance": 0,
+          "retardCumuleSeconds": 4200,
+          "retardMaxSeconds": 4200,
+          "ofUrgentsEnRetard": 0,
+          "operationsDeplacees": 0,
+          "decalageAbsoluSeconds": 0,
+          "operationsDeplaceesParZone": {},
+          "setupCount": 2,
+          "setupSeconds": 900,
+          "chargeParSlot": {},
+          "ratioChargeParSlot": {},
+          "picEffectifParGroupe": {}
+        }
+      },
+      "optimized": {
+        "solverStatus": "OPTIMAL",
+        "verificationDecision": "ACCEPTED",
+        "solverDetail": null,
+        "controllerVerification": {
+          "schemaVersion": 1,
+          "controllerVersion": "VER-02-1.1.0",
+          "decision": "ACCEPTED",
+          "physicalValid": true,
+          "complete": true,
+          "solverStatus": "OPTIMAL",
+          "optimalityDeclared": true,
+          "optimalityCertified": false,
+          "engagementCandidate": true,
+          "checkedAt": "2027-01-12T00:00:00.000Z",
+          "inputFingerprint": "c2acd4dfc980c7c4839a370455591aa73fb556a5fc465342e7b3a84c3ec15b2f",
+          "resultFingerprint": "5afa86c47c52e0c9d666a041e1526356275cd42c312ba40ae1b4c5e563f8a03e",
+          "correlationId": "c747a5e8-9997-517c-a617-bf6d90f9cbf2",
+          "violations": []
+        },
+        "segments": [
+          {
+            "operationId": "184680c0-e7ce-5876-a123-63f685b15477",
+            "slotId": "c23581f8-057e-5c26-aee6-0887b74972b6",
+            "start": 21600,
+            "end": 25200,
+            "phases": {
+              "setup": 0,
+              "startup": 0,
+              "run": 3600,
+              "unallocated": 0
+            }
+          },
+          {
+            "operationId": "2404fabb-d923-50b9-a033-e4854d04230d",
+            "slotId": "c23581f8-057e-5c26-aee6-0887b74972b6",
+            "start": 25200,
+            "end": 27300,
+            "phases": {
+              "setup": 300,
+              "startup": 0,
+              "run": 1800,
+              "unallocated": 0
+            }
+          },
+          {
+            "operationId": "c0f6f8ef-fa31-5b95-a545-1039650ccfc5",
+            "slotId": "f281d3ef-9a64-5b51-a478-58135dc5d3d8",
+            "start": 27300,
+            "end": 30900,
+            "phases": {
+              "setup": 0,
+              "startup": 0,
+              "run": 3600,
+              "unallocated": 0
+            }
+          },
+          {
+            "operationId": "f410c2c4-cda8-5863-ae94-c925bdd6acb8",
+            "slotId": "c23581f8-057e-5c26-aee6-0887b74972b6",
+            "start": 30900,
+            "end": 36300,
+            "phases": {
+              "setup": 0,
+              "startup": 0,
+              "run": 5400,
+              "unallocated": 0
+            }
+          },
+          {
+            "operationId": "4c411437-2be5-5608-a6c0-fb1893e53770",
+            "slotId": "c23581f8-057e-5c26-aee6-0887b74972b6",
+            "start": 36300,
+            "end": 38700,
+            "phases": {
+              "setup": 600,
+              "startup": 0,
+              "run": 1800,
+              "unallocated": 0
+            }
+          }
+        ],
+        "segmentCount": 5,
+        "reservationCount": 0,
+        "complete": true,
+        "verification": {
+          "ok": true,
+          "violations": []
+        },
+        "indicators": {
+          "ofIncomplets": 0,
+          "ofSansEcheance": 0,
+          "retardCumuleSeconds": 0,
+          "retardMaxSeconds": 0,
+          "ofUrgentsEnRetard": 0,
+          "operationsDeplacees": 2,
+          "decalageAbsoluSeconds": 31800,
+          "operationsDeplaceesParZone": {},
+          "setupCount": 2,
+          "setupSeconds": 900,
+          "chargeParSlot": {},
+          "ratioChargeParSlot": {},
+          "picEffectifParGroupe": {}
+        },
+        "objective": [
+          {
+            "name": "incompleteOrders",
+            "weight": 1,
+            "value": 0,
+            "status": "OPTIMAL",
+            "level": 1,
+            "pass": 1,
+            "class": "urgency",
+            "referenceValue": 0,
+            "bound": 0,
+            "optimalityGap": 0
+          },
+          {
+            "name": "incompleteOrders",
+            "weight": 1,
+            "value": 0,
+            "status": "OPTIMAL",
+            "level": 1,
+            "pass": 2,
+            "class": "latenessRisk",
+            "referenceValue": 0,
+            "bound": 0,
+            "optimalityGap": 0
+          },
+          {
+            "name": "weightedTardiness",
+            "weight": 1,
+            "value": 0,
+            "status": "OPTIMAL",
+            "level": 2,
+            "pass": 3,
+            "referenceValue": 7005600,
+            "bound": 0,
+            "optimalityGap": 0
+          },
+          {
+            "name": "limitedMoves",
+            "weight": 1,
+            "value": 0,
+            "status": "OPTIMAL",
+            "level": 3,
+            "pass": 4,
+            "referenceValue": 0,
+            "bound": 0,
+            "optimalityGap": 0
+          },
+          {
+            "name": "setupCost",
+            "weight": 1,
+            "value": 900,
+            "status": "OPTIMAL",
+            "level": 4,
+            "pass": 5,
+            "referenceValue": 900,
+            "bound": 900,
+            "optimalityGap": 0
+          },
+          {
+            "name": "makespan",
+            "weight": 1,
+            "value": 38700,
+            "status": "OPTIMAL",
+            "level": 5,
+            "pass": 6,
+            "referenceValue": 54600,
+            "bound": 38700,
+            "optimalityGap": 0
+          }
+        ],
+        "metrics": {
+          "wallTimeMs": 1032.1138850000002,
+          "solverWallTimeMs": 93.64833499785163,
+          "userCpuMs": 770.363,
+          "systemCpuMs": 208.76799999999997,
+          "maxRssKb": 98448,
+          "threads": 1,
+          "seed": 42,
+          "budgetSeconds": 10
+        }
+      },
+      "comparable": true,
+      "hardViolations": [],
+      "indicatorDeltas": {
+        "ofIncomplets": 0,
+        "ofSansEcheance": 0,
+        "retardCumuleSeconds": -4200,
+        "retardMaxSeconds": -4200,
+        "ofUrgentsEnRetard": 0,
+        "operationsDeplacees": 2,
+        "decalageAbsoluSeconds": 31800,
+        "setupCount": 0,
+        "setupSeconds": 0,
+        "operationsDeplaceesParZone": {
+          "gelee": 0,
+          "limitee": 0,
+          "libre": 2
+        },
+        "chargeParSlot": {
+          "c23581f8-057e-5c26-aee6-0887b74972b6": 0,
+          "f281d3ef-9a64-5b51-a478-58135dc5d3d8": 0
+        },
+        "ratioChargeParSlot": {
+          "c23581f8-057e-5c26-aee6-0887b74972b6": null,
+          "f281d3ef-9a64-5b51-a478-58135dc5d3d8": null
+        },
+        "picEffectifParGroupe": {
+          "f64d8264-51cc-55ff-ac3d-e25af5ecb079": 0
+        }
+      },
+      "orders": [
+        {
+          "orderId": "6822e50c-3575-5296-a819-b3f7f19026d5",
+          "manualInterventionsStatus": "non exécuté",
+          "referenceEndSeconds": 54600,
+          "optimizedEndSeconds": 38700,
+          "deliveryDeltaSeconds": -15900,
+          "dueSeconds": 50400,
+          "referenceTardinessSeconds": 4200,
+          "optimizedTardinessSeconds": 0,
+          "completeReference": true,
+          "completeOptimized": true,
+          "movedOperations": 2,
+          "addedSegments": 0,
+          "removedSegments": 0,
+          "differences": [
+            {
+              "operationId": "4c411437-2be5-5608-a6c0-fb1893e53770",
+              "status": "deplace",
+              "deltaSeconds": -15900,
+              "zone": "libre",
+              "addedSegments": 0,
+              "removedSegments": 0
+            },
+            {
+              "operationId": "f410c2c4-cda8-5863-ae94-c925bdd6acb8",
+              "status": "deplace",
+              "deltaSeconds": -15900,
+              "zone": "libre",
+              "addedSegments": 0,
+              "removedSegments": 0
+            }
+          ],
+          "optimizedExplanations": [
+            {
+              "id": "6822e50c-3575-5296-a819-b3f7f19026d5",
+              "profileId": "0aa32e89-5c82-508c-abe5-f90957d6d2ac",
+              "profileVersion": 1,
+              "score": 1668,
+              "weight": 1668,
+              "startingRank": 2,
+              "priorityClass": "latenessRisk",
+              "priorityClassRank": 4,
+              "criteria": [
+                {
+                  "code": "started",
+                  "rank": 1,
+                  "enabled": true,
+                  "weight": 0,
+                  "rawValue": 1,
+                  "unit": "boolean",
+                  "normalizedValue": 0,
+                  "coefficient": 0,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "locked",
+                  "rank": 2,
+                  "enabled": true,
+                  "weight": 0,
+                  "rawValue": 1,
+                  "unit": "boolean",
+                  "normalizedValue": 0,
+                  "coefficient": 0,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "urgency",
+                  "rank": 3,
+                  "enabled": true,
+                  "weight": 10,
+                  "rawValue": 1,
+                  "unit": "boolean",
+                  "normalizedValue": 0,
+                  "coefficient": 40,
+                  "contribution": 0,
+                  "active": false,
+                  "missing": false
+                },
+                {
+                  "code": "latenessRisk",
+                  "rank": 4,
+                  "enabled": true,
+                  "weight": 5,
+                  "rawValue": -4800,
+                  "unit": "seconds",
+                  "normalizedValue": 100,
+                  "coefficient": 15,
+                  "contribution": 1500,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "dueDate",
+                  "rank": 5,
+                  "enabled": true,
+                  "weight": 2,
+                  "rawValue": 50400,
+                  "unit": "seconds",
+                  "normalizedValue": 42,
+                  "coefficient": 4,
+                  "contribution": 168,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "seniority",
+                  "rank": 6,
+                  "enabled": true,
+                  "weight": 1,
+                  "rawValue": 0,
+                  "unit": "seconds",
+                  "normalizedValue": 0,
+                  "coefficient": 1,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                }
+              ],
+              "urgency": {
+                "declared": false,
+                "active": false,
+                "expired": false,
+                "weight": 1
+              },
+              "referenceStart": 46800,
+              "referenceEnd": 54600,
+              "optimizedRank": 3,
+              "placed": true,
+              "tardinessSeconds": 0,
+              "firstStart": 30900,
+              "realEnd": 38700,
+              "referenceGapSeconds": -15900,
+              "activeConstraint": {
+                "code": "OBJECTIVE_TRADEOFF",
+                "detail": "écart de -15900 s à la référence après arbitrage lexicographique",
+                "params": {
+                  "orderId": "6822e50c-3575-5296-a819-b3f7f19026d5",
+                  "levelReached": "OPTIMAL"
+                }
+              },
+              "causeType": "verified"
+            }
+          ],
+          "manualInterventions": null
+        },
+        {
+          "orderId": "38779f7c-3262-5cad-a327-8b58c558a359",
+          "manualInterventionsStatus": "non exécuté",
+          "referenceEndSeconds": 27300,
+          "optimizedEndSeconds": 27300,
+          "deliveryDeltaSeconds": 0,
+          "dueSeconds": 64800,
+          "referenceTardinessSeconds": 0,
+          "optimizedTardinessSeconds": 0,
+          "completeReference": true,
+          "completeOptimized": true,
+          "movedOperations": 0,
+          "addedSegments": 0,
+          "removedSegments": 0,
+          "differences": [],
+          "optimizedExplanations": [
+            {
+              "id": "38779f7c-3262-5cad-a327-8b58c558a359",
+              "profileId": "0aa32e89-5c82-508c-abe5-f90957d6d2ac",
+              "profileVersion": 1,
+              "score": 20475,
+              "weight": 20475,
+              "startingRank": 1,
+              "priorityClass": "urgency",
+              "priorityClassRank": 3,
+              "criteria": [
+                {
+                  "code": "started",
+                  "rank": 1,
+                  "enabled": true,
+                  "weight": 0,
+                  "rawValue": 1,
+                  "unit": "boolean",
+                  "normalizedValue": 0,
+                  "coefficient": 0,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "locked",
+                  "rank": 2,
+                  "enabled": true,
+                  "weight": 0,
+                  "rawValue": 1,
+                  "unit": "boolean",
+                  "normalizedValue": 0,
+                  "coefficient": 0,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "urgency",
+                  "rank": 3,
+                  "enabled": true,
+                  "weight": 10,
+                  "rawValue": 0,
+                  "unit": "boolean",
+                  "normalizedValue": 100,
+                  "coefficient": 40,
+                  "contribution": 20000,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "latenessRisk",
+                  "rank": 4,
+                  "enabled": true,
+                  "weight": 5,
+                  "rawValue": 37500,
+                  "unit": "seconds",
+                  "normalizedValue": 25,
+                  "coefficient": 15,
+                  "contribution": 375,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "dueDate",
+                  "rank": 5,
+                  "enabled": true,
+                  "weight": 2,
+                  "rawValue": 64800,
+                  "unit": "seconds",
+                  "normalizedValue": 25,
+                  "coefficient": 4,
+                  "contribution": 100,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "seniority",
+                  "rank": 6,
+                  "enabled": true,
+                  "weight": 1,
+                  "rawValue": 0,
+                  "unit": "seconds",
+                  "normalizedValue": 0,
+                  "coefficient": 1,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                }
+              ],
+              "urgency": {
+                "declared": true,
+                "active": true,
+                "expired": false,
+                "weight": 5
+              },
+              "referenceStart": 21600,
+              "referenceEnd": 27300,
+              "optimizedRank": 1,
+              "placed": true,
+              "tardinessSeconds": 0,
+              "firstStart": 21600,
+              "realEnd": 27300,
+              "referenceGapSeconds": 0
+            }
+          ],
+          "manualInterventions": null
+        },
+        {
+          "orderId": "efa69513-b397-5331-aa91-38f7581a198a",
+          "manualInterventionsStatus": "non exécuté",
+          "referenceEndSeconds": 30900,
+          "optimizedEndSeconds": 30900,
+          "deliveryDeltaSeconds": 0,
+          "dueSeconds": 72000,
+          "referenceTardinessSeconds": 0,
+          "optimizedTardinessSeconds": 0,
+          "completeReference": true,
+          "completeOptimized": true,
+          "movedOperations": 0,
+          "addedSegments": 0,
+          "removedSegments": 0,
+          "differences": [],
+          "optimizedExplanations": [
+            {
+              "id": "efa69513-b397-5331-aa91-38f7581a198a",
+              "profileId": "0aa32e89-5c82-508c-abe5-f90957d6d2ac",
+              "profileVersion": 1,
+              "score": 443,
+              "weight": 443,
+              "startingRank": 3,
+              "priorityClass": "latenessRisk",
+              "priorityClassRank": 4,
+              "criteria": [
+                {
+                  "code": "started",
+                  "rank": 1,
+                  "enabled": true,
+                  "weight": 0,
+                  "rawValue": 1,
+                  "unit": "boolean",
+                  "normalizedValue": 0,
+                  "coefficient": 0,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "locked",
+                  "rank": 2,
+                  "enabled": true,
+                  "weight": 0,
+                  "rawValue": 1,
+                  "unit": "boolean",
+                  "normalizedValue": 0,
+                  "coefficient": 0,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "urgency",
+                  "rank": 3,
+                  "enabled": true,
+                  "weight": 10,
+                  "rawValue": 1,
+                  "unit": "boolean",
+                  "normalizedValue": 0,
+                  "coefficient": 40,
+                  "contribution": 0,
+                  "active": false,
+                  "missing": false
+                },
+                {
+                  "code": "latenessRisk",
+                  "rank": 4,
+                  "enabled": true,
+                  "weight": 5,
+                  "rawValue": 46800,
+                  "unit": "seconds",
+                  "normalizedValue": 25,
+                  "coefficient": 15,
+                  "contribution": 375,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "dueDate",
+                  "rank": 5,
+                  "enabled": true,
+                  "weight": 2,
+                  "rawValue": 72000,
+                  "unit": "seconds",
+                  "normalizedValue": 17,
+                  "coefficient": 4,
+                  "contribution": 68,
+                  "active": true,
+                  "missing": false
+                },
+                {
+                  "code": "seniority",
+                  "rank": 6,
+                  "enabled": true,
+                  "weight": 1,
+                  "rawValue": 0,
+                  "unit": "seconds",
+                  "normalizedValue": 0,
+                  "coefficient": 1,
+                  "contribution": 0,
+                  "active": true,
+                  "missing": false
+                }
+              ],
+              "urgency": {
+                "declared": false,
+                "active": false,
+                "expired": false,
+                "weight": 1
+              },
+              "referenceStart": 27300,
+              "referenceEnd": 30900,
+              "optimizedRank": 2,
+              "placed": true,
+              "tardinessSeconds": 0,
+              "firstStart": 27300,
+              "realEnd": 30900,
+              "referenceGapSeconds": 0
+            }
+          ],
+          "manualInterventions": null
+        }
+      ],
+      "manualInterventions": null,
+      "manualInterventionsStatus": "non exécuté",
+      "industrialGainDeclared": false,
+      "industrialGainStatus": "hors périmètre motivé : journées synthétiques non représentatives du site"
+    }
+  ],
+  "manualInterventions": null,
+  "manualInterventionsStatus": "non exécuté",
+  "industrialGainDeclared": false,
+  "industrialGainStatus": "hors périmètre motivé : aucune conclusion industrielle sur données synthétiques",
+  "pilotDecision": "en attente"
+}

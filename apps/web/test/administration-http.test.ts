@@ -284,6 +284,23 @@ avecBase('MES-026 · contrats HTTP réels avec PostgreSQL', () => {
     })
     expect(staleRevoke.response.status).toBe(412)
     limitedVersion = revoked.payload.result.version
+    const revokedAccess = await command({
+      schemaVersion: 1,
+      kind: 'site.create',
+      reason: 'Ancienne session après révocation du rôle',
+      code: 'INTERDIT-ROLE-REVOQUE',
+      timezone: 'Europe/Paris',
+    }, { cookie: limitedCookie })
+    expect(revokedAccess.response.status).toBe(401)
+    expect((await pool.query("SELECT count(*)::int AS n FROM site WHERE code = 'INTERDIT-ROLE-REVOQUE'")).rows[0]!.n).toBe(0)
+    const revocationAudit = await pool.query(
+      "SELECT motive, payload FROM audit_event WHERE action = 'user.role.revoke' AND entity_id = $1 ORDER BY id DESC LIMIT 1",
+      [limitedId],
+    )
+    expect(revocationAudit.rows[0]).toMatchObject({
+      motive: 'Révocation HTTP versionnée',
+      payload: { roleCode: 'lecteur', scope: { kind: 'section', refId: sectionA } },
+    })
 
     const lastGlobal = await command({
       schemaVersion: 1,

@@ -1,0 +1,49 @@
+{
+  "mission": "MES-029",
+  "case": "E2E-02",
+  "profile": "MICRO",
+  "seed": 42,
+  "origin": "2027-01-11T00:00:00.000Z",
+  "timezone": "Europe/Paris",
+  "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+  "environment": {
+    "node": "v22.24.0",
+    "python": "/tmp/mespa-mes030-venv/bin/python",
+    "ortools": "9.15.6755"
+  },
+  "runs": [
+    {
+      "iteration": 1,
+      "runId": "424cc7cba994-1",
+      "databaseName": "mespa_e2e_micro_424cc7cba994-1",
+      "port": "40881",
+      "startedAt": "2026-12-29T19:41:18.744Z",
+      "finishedAt": "2026-12-29T19:42:21.650Z",
+      "status": "passed",
+      "measures": "micro-1.json",
+      "junit": "micro-1.xml"
+    },
+    {
+      "iteration": 2,
+      "runId": "0debd3c24a21-2",
+      "databaseName": "mespa_e2e_micro_0debd3c24a21-2",
+      "port": "33791",
+      "startedAt": "2026-12-29T19:42:21.824Z",
+      "finishedAt": "2026-12-29T19:43:22.166Z",
+      "status": "passed",
+      "measures": "micro-2.json",
+      "junit": "micro-2.xml"
+    },
+    {
+      "iteration": 3,
+      "runId": "d490756cee39-3",
+      "databaseName": "mespa_e2e_micro_d490756cee39-3",
+      "port": "39715",
+      "startedAt": "2026-12-29T19:43:22.317Z",
+      "finishedAt": "2026-12-29T19:44:22.148Z",
+      "status": "passed",
+      "measures": "micro-3.json",
+      "junit": "micro-3.xml"
+    }
+  ]
+}

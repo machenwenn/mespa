@@ -1,0 +1,14 @@
+▶ MES-026 · récupération locale approuvée et auditée
+  ✔ refuse sans approbation explicite et sans mutation (126.349394ms)
+  ✔ refuse une base non loopback avant toute connexion (131.722975ms)
+  ✔ réactive, change le secret, révoque et audite sans divulguer les secrets (316.405685ms)
+  ✔ audite aussi une cible refusée sans la créer (243.488381ms)
+✔ MES-026 · récupération locale approuvée et auditée (1340.70544ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1500.531664

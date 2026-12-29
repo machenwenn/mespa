@@ -1,0 +1,83 @@
+{
+  "mission": "MES-029",
+  "case": "E2E-02",
+  "ciRun": "https://github.com/machenwenn/mespa/actions/runs/52598087008",
+  "profiles": [
+    {
+      "mission": "MES-029",
+      "case": "E2E-02",
+      "profile": "MICRO",
+      "seed": 42,
+      "origin": "2027-01-11T00:00:00.000Z",
+      "timezone": "Europe/Paris",
+      "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+      "environment": {
+        "node": "v24.24.0",
+        "python": "python3",
+        "ortools": "9.15.6755"
+      },
+      "runs": [
+        {
+          "iteration": 1,
+          "runId": "838c0f6022d8-1",
+          "databaseName": "mespa_e2e_micro_838c0f6022d8-1",
+          "port": "42761",
+          "startedAt": "2026-12-29T19:38:31.547Z",
+          "finishedAt": "2026-12-29T19:39:28.779Z",
+          "status": "passed",
+          "measures": "micro-1.json",
+          "junit": "micro-1.xml"
+        },
+        {
+          "iteration": 2,
+          "runId": "af59a20a92e5-2",
+          "databaseName": "mespa_e2e_micro_af59a20a92e5-2",
+          "port": "34799",
+          "startedAt": "2026-12-29T19:39:28.797Z",
+          "finishedAt": "2026-12-29T19:40:24.673Z",
+          "status": "passed",
+          "measures": "micro-2.json",
+          "junit": "micro-2.xml"
+        },
+        {
+          "iteration": 3,
+          "runId": "a786aba6d0f4-3",
+          "databaseName": "mespa_e2e_micro_a786aba6d0f4-3",
+          "port": "46847",
+          "startedAt": "2026-12-29T19:40:24.689Z",
+          "finishedAt": "2026-12-29T19:41:20.444Z",
+          "status": "passed",
+          "measures": "micro-3.json",
+          "junit": "micro-3.xml"
+        }
+      ]
+    },
+    {
+      "mission": "MES-029",
+      "case": "E2E-02",
+      "profile": "ATELIER",
+      "seed": 42,
+      "origin": "2027-01-11T00:00:00.000Z",
+      "timezone": "Europe/Paris",
+      "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+      "environment": {
+        "node": "v24.24.0",
+        "python": "python3",
+        "ortools": "9.15.6755"
+      },
+      "runs": [
+        {
+          "iteration": 1,
+          "runId": "137512c22138-1",
+          "databaseName": "mespa_e2e_atelier_137512c22138-1",
+          "port": "36483",
+          "startedAt": "2026-12-29T19:41:29.482Z",
+          "finishedAt": "2026-12-29T19:44:54.525Z",
+          "status": "passed",
+          "measures": "atelier-1.json",
+          "junit": "atelier-1.xml"
+        }
+      ]
+    }
+  ]
+}

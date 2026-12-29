@@ -49,6 +49,7 @@ Ce registre intègre les arbitrages du cadrage et de la revue. Les décisions ac
 | 0043 | Acté pour MES-029, preuve technique locale en revue | Parcours E2E sur bases jetables, deux navigateurs authentifiés, Next compilé, worker et CP-SAT distincts ; traçabilité terminale par migration 0015 et distinction entre base et réglage observé des réservations. | [ADR 0043](0043-parcours-industriel-e2e.md) · [E2E-02](../recette/MES-029-preuve.md) |
 | 0044 | Acté pour MES-030, preuves partielles consignées | Mesures strictes sur HTTP/PostgreSQL/Chromium/worker/CP-SAT, profils chargeables, métriques additives 0016 et reprise physique WAL sur instance distincte ; export logique seulement diagnostique. | [ADR 0044](0044-mesure-charge-reprise.md) · [PERF-02/OPS-02](../recette/MES-030-preuve.md) |
 | 0045 | Acté pour MES-030, à consolider dans REC-02 | Référence topologique et réglages chronologiques, modèle CP-SAT compact à contraintes identiques, amorce facultative conditionnée au fingerprint et contrôleur `VER-02-1.1.0`. | [ADR 0045](0045-reference-amorce-cpsat.md) · tests de référence, adaptateur et worker |
+| 0046 | Acté pour MES-031 | Preuves candidates complètes et distinctes de l’historique, doublons refusés, défauts métier défavorables, preuves ou objectifs ouverts suspendus ; PIL-01 reste une décision humaine. | [ADR 0046](0046-classification-rec-02.md) · [Tests](../../scripts/rec-02-traceability.test.mjs) · [Preuve REC-02](../recette/MES-031-preuve.md) |
 
 ## Format pour la suite
 
