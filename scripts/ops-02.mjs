@@ -280,12 +280,15 @@ async function markSourceTransaction(url) {
     const marked = await client.query(`SELECT txid_current()::text AS xid, now() AS at,
       pg_logical_emit_message(true, 'MESPA_OPS02', 'transaction technique de reprise') AS wal_position`)
     const segment = await client.query('SELECT pg_walfile_name(pg_current_wal_lsn()) AS name')
-    await client.query('SELECT pg_switch_wal()')
+    const switched = await client.query('SELECT pg_switch_wal() AS lsn')
+    const afterSwitch = await client.query('SELECT pg_walfile_name(pg_current_wal_lsn()) AS name')
     return {
       xid: marked.rows[0].xid,
       at: new Date(marked.rows[0].at).toISOString(),
       walPosition: marked.rows[0].wal_position,
       segment: segment.rows[0].name,
+      segmentAfterSwitch: afterSwitch.rows[0].name,
+      switchLsn: switched.rows[0].lsn,
     }
   } finally {
     await client.end()
@@ -296,9 +299,11 @@ async function switchSourceWal(url) {
   const client = new pg.Client({ connectionString: url })
   await client.connect()
   try {
+    await client.query("SELECT pg_logical_emit_message(true, 'MESPA_OPS02', 'couverture technique de reprise')")
     const segment = await client.query('SELECT pg_walfile_name(pg_current_wal_lsn()) AS name')
-    await client.query('SELECT pg_switch_wal()')
-    return { segment: segment.rows[0].name }
+    const switched = await client.query('SELECT pg_switch_wal() AS lsn')
+    const afterSwitch = await client.query('SELECT pg_walfile_name(pg_current_wal_lsn()) AS name')
+    return { segment: segment.rows[0].name, segmentAfterSwitch: afterSwitch.rows[0].name, switchLsn: switched.rows[0].lsn }
   } finally {
     await client.end()
   }
@@ -400,6 +405,8 @@ async function physicalRecovery(target, env) {
     env: { PGPASSWORD: sourceConnection.password },
     timeoutMs: 600_000,
   })
+  const coverage = await switchSourceWal(target.sourceUrl)
+  await waitForFile(join(walDir, coverage.segment))
   const marker = await markSourceTransaction(target.sourceUrl)
   await waitForFile(join(walDir, marker.segment))
   const before = await snapshotDatabase(target.sourceUrl)
@@ -407,8 +414,6 @@ async function physicalRecovery(target, env) {
   if (!Number.isFinite(incidentMs)) throw new Error('MESPA_OPS02_INCIDENT_AT invalide')
   const incidentAt = new Date(incidentMs)
   if (incidentMs < Date.parse(marker.at)) throw new Error('incident antérieur à la dernière transaction à récupérer')
-  const coverage = await switchSourceWal(target.sourceUrl)
-  await waitForFile(join(walDir, coverage.segment))
   if (env.MESPA_OPS02_SOURCE_STOP_COMMAND) {
     const parsed = JSON.parse(env.MESPA_OPS02_SOURCE_STOP_COMMAND)
     if (!Array.isArray(parsed) || parsed.length === 0 || parsed.some(part => typeof part !== 'string')) {
@@ -466,7 +471,7 @@ async function physicalRecovery(target, env) {
         coverageSegment: coverage.segment,
         coverageSegmentArchived: true,
         coverageSegmentDistinct,
-        recoveryTarget: 'fin des WAL archivés après commutation de couverture',
+        recoveryTarget: 'fin des WAL archivés comprenant la couverture et le marqueur',
       },
       rpoSeconds: recoveredMs === null ? null : (incidentMs - recoveredMs) / 1000,
       recoveredTransactionXid: after.lastCommittedXid,
