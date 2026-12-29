@@ -1,0 +1,174 @@
+{
+  "mission": "MES-029",
+  "case": "E2E-02",
+  "profile": "ATELIER",
+  "seed": 42,
+  "origin": "2027-01-11T00:00:00.000Z",
+  "timezone": "Europe/Paris",
+  "commit": "e0700a47bc911f559cb78db93862f72a547ba714",
+  "status": "passed",
+  "skipped": 0,
+  "checks": {
+    "sharedSectionReadRole": {
+      "userId": "54336b77-418e-4e2f-992b-2472f9f2d209",
+      "sectionId": "76c2d925-c43f-437b-980c-8c8f44411e40",
+      "role": "lecteur"
+    },
+    "adminWithoutApply": {
+      "status": 200,
+      "permissions": [
+        "admin.audit.read",
+        "admin.calendar.read",
+        "admin.calendar.write",
+        "admin.organization.read",
+        "admin.organization.write",
+        "admin.routing.read",
+        "admin.routing.write",
+        "admin.users",
+        "admin.workforce.read",
+        "admin.workforce.write",
+        "aps.profile.publish",
+        "aps.profile.read",
+        "aps.read",
+        "aps.simulate",
+        "planning.history",
+        "planning.read",
+        "work-order.create",
+        "work-order.progress",
+        "work-order.read",
+        "work-order.release"
+      ]
+    },
+    "gam02": {
+      "operations": 4,
+      "totalSeconds": 39600,
+      "stored": {
+        "operations": 4,
+        "seconds": 39600,
+        "slots": 8
+      }
+    },
+    "atelierCardinalities": {
+      "sections": 2,
+      "machines": 12,
+      "orders": 100,
+      "operations": 500,
+      "urgent": 10,
+      "maintenances": 5,
+      "locks": 15,
+      "segments": 500
+    },
+    "initialGantt": {
+      "version": 1,
+      "unplaced": 0,
+      "maintenances": 3,
+      "capacities": [
+        8,
+        5,
+        2
+      ]
+    },
+    "realSimulation": {
+      "simulationId": "7239450f-aa96-4d0d-ab9a-5bcdd32f6ff3",
+      "jobId": "0bd6f10d-bd45-4031-ae83-97d6efd38e5a",
+      "inputId": "b9697334-4f08-44ac-8bef-96da9873836b",
+      "correlationId": "540c6983-e66f-4941-93cb-e1a205a7dd3b",
+      "workerId": "worker-e2e-74fb1cc5a6e0-1",
+      "workerProcessId": 69606,
+      "webProcessId": 69598,
+      "verification": "ACCEPTED"
+    },
+    "adminApplyRefused": {
+      "previewStatus": 200,
+      "applyStatus": 403,
+      "unchanged": true
+    },
+    "breakdownVariant": {
+      "simulationId": "97e19159-51c5-4cff-ad41-6b5e25818810",
+      "parentSimulationId": "7239450f-aa96-4d0d-ab9a-5bcdd32f6ff3",
+      "comparable": true,
+      "activeVersion": 1,
+      "resourceId": "86073295-a082-4dca-86d8-9390b18283eb",
+      "startAt": "2027-01-14T00:00:00.000Z",
+      "endAt": "2027-01-14T02:00:00.000Z"
+    },
+    "moveAndSse": {
+      "operationId": "77541f91-ae5c-4d86-b30b-c93b90dac0b1",
+      "from": "2027-01-24T17:14:30.000Z",
+      "to": "2027-02-04T13:29:00.000Z",
+      "version": 2,
+      "lockAdded": true
+    },
+    "staleScenarioConflict": {
+      "status": 409,
+      "versionUnchanged": 2
+    },
+    "incompatibleSelection": {
+      "status": 409,
+      "unchanged": true
+    },
+    "applyReplayAndReconnect": {
+      "simulationId": "7164a2ed-ef35-4690-a5ac-27c646e86090",
+      "appliedVersion": 3,
+      "appliedOrderId": "295bb0bb-30f1-4c63-b1ce-59c631387de3",
+      "excludedOrderId": "3968fb61-b940-404c-9e80-4c83a80c6112",
+      "excludedUnchanged": true,
+      "replayed": true,
+      "versions": 3,
+      "reconnectWithoutManualReload": true
+    },
+    "processRestart": {
+      "before": 3,
+      "after": 3,
+      "versionsPreserved": 3,
+      "locksPreserved": 16,
+      "resultsPreserved": 3,
+      "oldWorkerProcessId": 69606,
+      "oldWebProcessId": 69598,
+      "newWorkerProcessId": 70003,
+      "newWebProcessId": 70002,
+      "heartbeatsBefore": 58,
+      "heartbeatsAfter": 59
+    },
+    "restore": {
+      "targetVersion": 2,
+      "createdVersion": 4,
+      "historyPreserved": true
+    },
+    "readerAndSecondSection": {
+      "readerWriteStatus": 403,
+      "readerCrossSectionStatus": 403,
+      "schedulerCrossSectionStatus": 403,
+      "secondSimulationId": "eee66edd-7c43-44b2-8414-e31585c00f14",
+      "secondSection": "e906a4ff-271a-4ddf-bf36-f771debef545",
+      "outsideOperations": 0,
+      "sectionAUnchanged": true
+    },
+    "atelierInterruption": {
+      "jobA": "b862ea90-f2b2-47e7-bb6e-f9c466271141",
+      "jobB": "34ffb87e-e81e-45fd-b50e-43b85b3f86a1",
+      "solverProcessId": 70110,
+      "solverStartedBeforeKill": true,
+      "attemptBefore": 1,
+      "attemptAfter": 2,
+      "leaseBefore": "1",
+      "leaseAfter": "2",
+      "operationsA": 250,
+      "operationsB": 250,
+      "aggregatedOperations": 500,
+      "uniqueResults": true,
+      "planVersionsUnchanged": true,
+      "solverA": "FEASIBLE",
+      "solverB": "FEASIBLE"
+    }
+  },
+  "browsers": {
+    "chromium": "161.0.8219.4",
+    "firefox": "162.0.1"
+  },
+  "environment": {
+    "node": "v22.24.0",
+    "python": "/tmp/mespa-mes030-venv/bin/python",
+    "postgresql": "17.12 (Debian 17.12-0+deb13u1)"
+  }
+}

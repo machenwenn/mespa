@@ -1,11 +1,12 @@
 # MES-030 · PERF-02 et OPS-02 · preuve technique
 
 - **Exigence** : mesurer les parcours réels de charge et démontrer une reprise physique isolée, sans substituer de données ni masquer les écarts.
-- **Statut** : **PERF-02 échoué et matrice incomplète ; OPS-02 réussi sur l’environnement jetable local. Mission ouverte sur les chemins critiques non mesurés ; passage au pilote suspendu.**
+- **Statut** : **PERF-02 échoué et matrice incomplète ; OPS-02 réussi sur l’environnement jetable local ; E2E-02 ATELIER réussi après correction des régressions. Mission ouverte sur les chemins critiques non mesurés ; passage au pilote suspendu.**
 - **Commit de départ** : `44208f4d7184fdd7532103a14db895b21def27f8` (`main`).
 - **Commit des mesures PERF-02** : `9f09086fb6634abb19ea1d6165a0a9e1f265f7b7`.
 - **Commit de la reprise OPS-02 finale** : `93d997dac98856823880010ef9ef8da7c3e5f28f`.
 - **Commit applicatif et outillage à intégrer** : `bf3928b57acd99334154f0eb198fa4e27511e6e8` ; les commits intermédiaires ne modifient que les outils OPS-02 puis la présentation de l’agrégat, pas les parcours mesurés.
+- **Commit des corrections de référence, d’amorce et d’E2E-02** : `e0700a47bc911f559cb78db93862f72a547ba714`.
 - **Commit de preuve** : commit documentaire distinct portant ce rapport et les artefacts expurgés ; son SHA est indiqué dans la PR.
 - **Date d’exécution** : 2026-12-29, heures UTC consignées dans chaque rapport.
 
@@ -41,6 +42,16 @@ cd solver/prototype && '<PYTHON_OR_TOOLS>' -m unittest discover -s tests
 node scripts/check.mjs
 node --test scripts/recette.test.mjs
 git diff --check
+```
+
+E2E-02 ATELIER sur le commit de code, après le build commun ; la base jetable est conservée le temps d’extraire les diagnostics puis supprimée :
+
+```sh
+MESPA_TEST_COMMIT='e0700a47bc911f559cb78db93862f72a547ba714' \
+MESPA_E2E_ADMIN_DATABASE_URL='<URL_ADMIN_POSTGRESQL_LOOPBACK_HORS_DEPOT>' \
+MESPA_PYTHON='<PYTHON_OR_TOOLS>' \
+NEXT_TELEMETRY_DISABLED=1 \
+node scripts/e2e-02.mjs --profile ATELIER --skip-build --keep-database --report-dir /tmp/mes030-e2e-final-e0700a4
 ```
 
 ## Commandes PERF-02 exécutées
@@ -79,8 +90,15 @@ Chaque série courte comporte trois échauffements et 30 mesures ; chaque calcul
 | Retour applicatif OPS-02 | Ancien verdict `réussi` avec `planVersion: 0` et sans contrôle de segments | Sélection d’une section avec plan actif ; version `12`, 8 segments, historique identique | Corrigé et prouvé | [Avant](MES-030-rapports/diagnostics/ops02-avant-retour-projection-44208f4d7184.json) · [Après](MES-030-rapports/ops02-physical-93d997dac988.json) |
 | Couverture WAL | Segments requis et de couverture identiques (`53`/`53`), alors que le verdict affichait `réussi` | Messages techniques dans deux segments non vides ; couverture `6D`, marqueur `6E`, `coverageSegmentDistinct: true` | Corrigé et prouvé | [Avant](MES-030-rapports/diagnostics/ops02-avant-couverture-distincte-9f09086fb663.json) · [Après](MES-030-rapports/ops02-physical-93d997dac988.json) |
 | Job restauré transitoire | Une exécution sur `2872bb1` termine le job `FAILED` et reste `suspendu` ; sa cause n’a pas été conservée | Rapport enrichi de `attempt` et `last_error` ; exécution finale `SUCCEEDED`, tentative 2, `last_error: null` | Succès final prouvé, cause du transitoire non affirmée | [Échec conservé](MES-030-rapports/diagnostics/ops02-job-transitoire-2872bb1e3fd2.json) · [Succès final](MES-030-rapports/ops02-physical-93d997dac988.json) |
+| Réglage et délais dans la référence | Divergence worker/vérificateur sur les réservations, puis `SETUP_CONFLICT expected 60 observed 0` ; un arc avec délai maximal était ignoré | `baseSetupSeconds` distinct des phases observées et `maxDelaySeconds` propagé jusqu’à `verifierPlan` ; tests domaine et worker dédiés | Corrigé sans assouplir le contrôle d’application | [Tests de référence](../../packages/domain/test/reference-zones.test.ts) · [Test worker](../../apps/worker/test/simulation.test.ts) |
+| Référence partielle avec verrous | Job `c288045b-eef5-4006-a5d6-3320936223b0` : `UNKNOWN`, 250 non placées, 16 `LOCK_CONFLICT` ; seulement 16 amorces | Les violations initiales « prédécesseur absent » ne bloquent plus les autres OF ; 246 amorces, résultat direct `FEASIBLE` 246/4 en 42,9 s, `ACCEPTED` sans violation | Cause racine reproduite puis corrigée ; aucune règle de verrou retirée | [ADR 0045](../decisions/0045-reference-amorce-cpsat.md) · [Test de non-régression](../../packages/domain/test/reference-zones.test.ts) |
+| Exploitation de l’amorce CP-SAT | Cas ATELIER-B : `UNKNOWN` en 24,58 s et zéro segment ; tableau vide confondu avec champ absent | Réparation bornée dans un clone, sans contrainte reportée au modèle résolu ; `hintPlaced` et `hintsEnabled` explicites ; chemin applicatif `FEASIBLE` 246/4, double contrôle `ACCEPTED` | Corrigé sans fixer les variables ni déclarer une optimalité restreinte | [Tests Python](../../solver/prototype/tests/test_priorities_stability.py) · [Tests adaptateur](../../solver/adapter/test/industriel.test.ts) |
+| Contrainte active non canonique | Job `f35a0553-3631-4b6e-9e81-dd28ca4eec1c` : `FEASIBLE` physiquement valide mais un `INDICATOR_MISMATCH` | Tri des opérations par identifiant dans Node comme dans Python ; le résultat persisté est relu `ACCEPTED`, `physicalValid: true`, zéro violation | Corrigé sans accepter une solution physiquement invalide | [Test VER-02](../../packages/domain/test/ver-02.test.ts) |
+| Prévisualisation partielle E2E | Un seul OF prévisualisé entrait en conflit de réglage avec l’OF exclu | Le refus admin prévisualise tous les OF du résultat ; le parcours distinct de recalcul à un OF conserve le cas partiel | Scénario aligné sur MES-025, validation de réglage inchangée | [Scénario E2E](../../apps/web/browser/e2e-02-simulation.ts) · [Rapport final](MES-030-rapports/e2e-02-atelier-e0700a4/atelier-1.json) |
 
 ## Résultats PERF-02 sur le commit `9f09086`
+
+**Ces mesures sont historiques.** Elles sont antérieures aux corrections de référence et d’amorce du commit `e0700a47bc911f559cb78db93862f72a547ba714`. Elles documentent les défauts et les cibles non tenues sur `9f09086`, mais ne sont pas présentées comme les performances du candidat final. Les familles affectées par ces corrections doivent être rejouées sur le candidat retenu ; en attendant, PERF-02 reste échoué et incomplet, sans réutiliser une ancienne mesure favorable.
 
 ### Index des exécutions
 
@@ -145,6 +163,12 @@ L’[agrégat JSON](MES-030-rapports/perf-02-aggregate-9f09086fb663.json) et sa 
 
 La comparaison à l’heuristique sur la même entrée, les attentes de verrous PostgreSQL détaillées, les lectures/déplacements pendant optimisation sur tous les profils et le mode `--sessions 1 --concurrent` restent non démontrés. Ce dernier mode est refusé par le CLI et ne doit pas être déduit des deux sessions concurrentes. VUE et VOLUME sont **non mesurés** : la préparation avec vérification complète à chaque placement et au contrôle final a dépassé dix minutes sur l’hôte de diagnostic, sans plan engagé. Les tentatives avec vérification différée ont été rejetées car elles laissaient des violations de gel et de réglage.
 
+## E2E-02 ATELIER · non-régression finale
+
+Les workflows GitHub initiaux `52568826569` (push, job E2E `162655184340`) et `52568876170` (pull request, job E2E `162655353142`) ont reproduit la régression. Les diagnostics locaux ont ensuite isolé la projection des réglages et des délais, l’effondrement de la référence partielle avec verrous, l’exploitation des amorces et l’ordre non canonique des explications ; le détail et les valeurs avant/après sont dans le tableau des défauts.
+
+Sur le commit `e0700a47bc911f559cb78db93862f72a547ba714`, l’exécution locale `74fb1cc5a6e0-1` est **réussie de 18:26:05,424 à 18:29:55,621 UTC**, sans test ignoré. Les jobs d’interruption `b862ea90-f2b2-47e7-bb6e-f9c466271141` et `34ffb87e-e81e-45fd-b50e-43b85b3f86a1` terminent tous deux `FEASIBLE` à la tentative 2, avec 250 opérations chacun, un résultat unique et aucune version de plan modifiée. Les [synthèses](MES-030-rapports/e2e-02-atelier-e0700a4/summary.json), [mesures](MES-030-rapports/e2e-02-atelier-e0700a4/atelier-1.json), [journaux](MES-030-rapports/e2e-02-atelier-e0700a4/atelier-1.log) et [résultats JUnit](MES-030-rapports/e2e-02-atelier-e0700a4/atelier-1.xml) sont versionnés. Ce vert fonctionnel ne clôt aucun écart PERF-02.
+
 ## OPS-02 · exercice physique final
 
 Commande exécutée avec les approbations et commandes de topologie injectées depuis le fichier protégé :
@@ -174,15 +198,17 @@ Topologie expurgée : source `postgresql://127.0.0.1:5432/mespa_e2e_ops02_source
 
 | Commande ou contrôle | Commit | Résultat |
 |---|---|---|
-| `DATABASE_URL=... MESPA_PYTHON=... corepack pnpm test` | `93d997d` | **466 tests réussis**, zéro ignoré ; domaine 150, persistance 50, adaptateur 57, web 59, worker 63 et scripts 38 inclus |
-| `corepack pnpm test:migration` sur base `_migration` | `93d997d` | **19/19**, zéro ignoré, dont 0016 up/down/up |
-| Python `unittest discover -s tests` | `93d997d` | **37/37**, zéro ignoré |
-| `corepack pnpm typecheck` et `corepack pnpm build` | `93d997d` | Réussis, Next.js compilé |
-| `corepack pnpm lint` | `bf3928b` | Réussi |
+| `DATABASE_URL=... MESPA_PYTHON=... corepack pnpm test` | `e0700a4` | **471 tests réussis**, zéro ignoré ; contrats 22, application 27, domaine 154, persistance 50, adaptateur 57, web 59, worker 64 et scripts 38 |
+| `corepack pnpm test:migration` sur base `_migration` | `e0700a4` | **19/19**, zéro ignoré, dont 0016 up/down/up |
+| Python `unittest discover -s tests` | `e0700a4` | **40/40**, zéro ignoré |
+| `corepack pnpm typecheck` et `corepack pnpm build` | `e0700a4` | Réussis, Next.js compilé |
+| `corepack pnpm lint` | `e0700a4` | Réussi |
 | `node --test scripts/perf-02-aggregate.test.mjs scripts/ops-02.test.mjs` | `bf3928b` | **13/13**, zéro ignoré |
-| `node scripts/check.mjs` | commit de preuve | **89 documents, 514 liens locaux, 31 tâches et 39 cas vérifiés** |
+| `node --test scripts/recette.test.mjs` | `e0700a4` | **5/5**, zéro ignoré |
+| E2E-02 ATELIER, parcours complet et interruption CP-SAT | `e0700a4` | **1/1 réussi**, zéro ignoré, run `74fb1cc5a6e0-1` ; deux jobs `FEASIBLE` à la tentative 2, 500 opérations et aucun double effet · [rapport](MES-030-rapports/e2e-02-atelier-e0700a4/summary.json) |
+| `node scripts/check.mjs` | commit de preuve | **89 documents, 528 liens locaux, 31 tâches et 39 cas vérifiés** |
 | `git diff --check` et scan des secrets | commit de preuve | Réussis ; aucun mot de passe, cookie, clé privée ou URL authentifiée dans les rapports |
-| CI GitHub | PR draft | En attente au moment de la rédaction locale |
+| CI GitHub | PR draft | Runs initiaux `52568826569` et `52568876170` en échec sur E2E-02 ; runs finaux indiqués dans la PR |
 
 Droits et non-mutation : les campagnes utilisent les services d’administration et les droits réels ; le défaut initial de droit croisé ATELIER a été reproduit puis corrigé par une attribution explicite de rôle lecteur. Concurrence : les HTTP 412 et conflits de version restent dans les compteurs. Migration : les anciens résultats conservent leur payload et reçoivent `metrics: {}`. Retour arrière : la colonne 0016 est additive et son `down` ne supprime aucune ligne métier.
 
@@ -197,4 +223,4 @@ Droits et non-mutation : les campagnes utilisent les services d’administration
 
 ## Conclusion
 
-**OPS-02 démontre une reprise physique locale conforme à ses cibles, avec WAL distinct, historique intact et absence de double effet. PERF-02 ne démontre pas les objectifs de service et sa matrice reste incomplète.** Les outils, profils, consommateurs, migration 0016, tests et runbooks sont livrés avec les rapports négatifs et les diagnostics avant/après. MES-030 ne doit pas être déclarée vérifiée tant que les chemins critiques ci-dessus restent ouverts ; MES-031 et toute décision de pilote restent suspendues à leur résolution et à une revue humaine distincte.
+**OPS-02 démontre une reprise physique locale conforme à ses cibles, avec WAL distinct, historique intact et absence de double effet. E2E-02 ATELIER est rétabli sur le commit `e0700a4`, y compris l’interruption CP-SAT. PERF-02 ne démontre toujours pas les objectifs de service et sa matrice reste incomplète ; ses anciennes mesures sont historiques et ne valent pas validation du candidat final.** Les outils, profils, consommateurs, migration 0016, tests et runbooks sont livrés avec les rapports négatifs et les diagnostics avant/après. MES-030 ne doit pas être déclarée vérifiée tant que les chemins critiques ci-dessus restent ouverts ; MES-031 et toute décision de pilote restent suspendues à leur résolution et à une revue humaine distincte.
