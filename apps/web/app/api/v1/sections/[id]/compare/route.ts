@@ -1,15 +1,17 @@
 // GET /api/v1/sections/{id}/compare — compare deux versions du plan (MES-015).
-// Droit minimal : planning.read. Calcule les indicateurs de chaque version et
+// Droit minimal : planning.history. Calcule les indicateurs de chaque version et
 // leurs écarts (REQ-APS-009, cas CMP-01).
 
+import { VersionComparisonResponse } from '@mespa/contracts'
 import { controlerDroit, enTransaction, lireVersions } from '@mespa/persistence'
-import { calculerIndicateurs, comparerIndicateurs } from '@mespa/domain'
+import { calculerIndicateurs, comparerIndicateursDetaille } from '@mespa/domain'
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 
 import { construireContexteAvecPool } from '@/lib/contexte'
 import { getPool } from '@/lib/db'
 import { erreurVersProblem, problemDetail } from '@/lib/erreurs'
+import { dateRecette } from '@/lib/horloge-recette'
 import { lireSession } from '@/lib/session'
 
 export const dynamic = 'force-dynamic'
@@ -43,10 +45,10 @@ export async function GET(req: NextRequest, { params }: Params): Promise<NextRes
 
   try {
     await enTransaction(pool, async client => {
-      await controlerDroit(client, session.userId, 'planning.read', sectionId)
+      await controlerDroit(client, session.userId, 'planning.history', sectionId)
     })
 
-    const origineUtcMs = Date.now()
+    const origineUtcMs = dateRecette()?.getTime() ?? Date.now()
     const ctx = await construireContexteAvecPool(pool, sectionId, origineUtcMs, HORIZON_S)
     if (!ctx) {
       return problemDetail('NOT_FOUND', `section ${sectionId} introuvable`, correlationId)
@@ -68,32 +70,39 @@ export async function GET(req: NextRequest, { params }: Params): Promise<NextRes
         slotId: s.slotId,
         start: Math.floor((new Date(s.startAt).getTime() - origine) / 1000),
         end: Math.floor((new Date(s.endAt).getTime() - origine) / 1000),
+        phases: s.phases,
       }))
 
-    const indFrom = calculerIndicateurs({
+    const commun = {
       operations: ctx.contexte.operations,
-      segments: segmentsDe(vFrom),
       fenetre,
       maintenantSeconds: 0,
+      zones: ctx.contexte.zones,
+      secondesOuvertesParSlot: new Map(ctx.contexte.slots.map(slot => [
+        slot.id,
+        slot.windows.reduce((total, window) => total + Math.max(0, window.end - window.start), 0),
+      ])),
+    }
+    const indFrom = calculerIndicateurs({
+      ...commun,
+      segments: segmentsDe(vFrom),
     })
     const indTo = calculerIndicateurs({
-      operations: ctx.contexte.operations,
+      ...commun,
       segments: segmentsDe(vTo),
       segmentsReference: segmentsDe(vFrom),
-      fenetre,
-      maintenantSeconds: 0,
     })
 
-    const ecarts = comparerIndicateurs(indFrom, indTo)
+    const ecarts = comparerIndicateursDetaille(indFrom, indTo)
 
-    return NextResponse.json({
+    return NextResponse.json(VersionComparisonResponse.parse({
       schemaVersion: 1,
       sectionId,
       from: { version: versionFrom, indicateurs: serialiser(indFrom) },
       to: { version: versionTo, indicateurs: serialiser(indTo) },
       ecarts,
       correlationId,
-    })
+    }))
   } catch (erreur) {
     return erreurVersProblem(erreur, correlationId)
   }
@@ -102,12 +111,17 @@ export async function GET(req: NextRequest, { params }: Params): Promise<NextRes
 function serialiser(ind: ReturnType<typeof calculerIndicateurs>) {
   return {
     ofIncomplets: ind.ofIncomplets,
+    ofSansEcheance: ind.ofSansEcheance,
     retardCumuleSeconds: ind.retardCumuleSeconds,
     retardMaxSeconds: ind.retardMaxSeconds,
     ofUrgentsEnRetard: ind.ofUrgentsEnRetard,
     operationsDeplacees: ind.operationsDeplacees,
     decalageAbsoluSeconds: ind.decalageAbsoluSeconds,
+    operationsDeplaceesParZone: Object.fromEntries(ind.operationsDeplaceesParZone),
+    setupCount: ind.setupCount,
+    setupSeconds: ind.setupSeconds,
     chargeParSlot: Object.fromEntries(ind.chargeParSlot),
+    ratioChargeParSlot: Object.fromEntries(ind.ratioChargeParSlot),
     picEffectifParGroupe: Object.fromEntries(ind.picEffectifParGroupe),
   }
 }

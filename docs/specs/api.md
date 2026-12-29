@@ -10,15 +10,19 @@ Contrat cible. Les schémas et routes du lot 1 sont alignés sur [MES-020](../mi
 | POST `/operations/{id}/assign` | `planning.move` | Affectation initiale distincte, slot éligible et fin calculée par le serveur ; exiger aussi `planning.lock` si verrou demandé |
 | POST `/operations/{id}/locks` et DELETE `/locks/{id}` | `planning.lock` | Ajouter ou retirer selon la portée et le motif |
 | POST `/simulations` | `aps.simulate` | 202, identifiants de simulation et de job, URL de suivi |
+| GET `/sections/{id}/scenarios` | `aps.read` | Liste keyset des scénarios persistés, 50 au maximum par page |
+| GET `/sections/{id}/scenario-options` | `planning.read` | OF, opérations, ressources, slots et permissions réels pour le paramétrage |
 | GET `/sections/{id}/profiles` | `aps.profile.read` | Versions immuables et métadonnées de publication autorisées |
 | POST `/sections/{id}/profiles` | `aps.profile.publish` | Publication conditionnelle, auditée et idempotente d'un profil |
 | POST `/sections/{id}/profiles/preview` | `aps.profile.read` | Classement chiffré de deux OF, sans mutation |
-| GET `/simulations/{id}` et `/jobs/{id}` | `aps.read` | Résultat, progression, indicateurs, statuts et explications |
+| GET `/simulations/{id}` et `/jobs/{id}` | `aps.read` | Entrée, résultat, preuve, indicateurs et statuts ; progression nullable jamais inventée |
 | POST `/simulations/{id}/preview` | `aps.read` | Recomposer le plan pour les OF sélectionnés, retourner résumé et jeton lié aux versions |
 | POST `/simulations/{id}/apply` | `aps.apply` et droits du périmètre | Confirmer exactement la sélection prévisualisée |
 | POST `/simulations/{id}/discard` | `aps.discard` | Abandon audité |
 | GET `/sections/{id}/versions` | `planning.history` | Versions et différences autorisées |
 | POST `/versions/{id}/restore-preview` | `planning.restore` | Créer une proposition de restauration soumise à validation |
+| POST `/versions/{id}/restore` | `planning.restore` | Confirmer le jeton et créer une nouvelle version après revalidation vivante |
+| GET `/sections/{id}/compare?from=…&to=…` | `planning.history` | Comparer deux versions par indicateurs et écarts signés |
 | GET `/sections/{id}/events` | `planning.read` et filtrage par événement | Flux SSE authentifié |
 
 La projection de plan expose aussi `operations`, `unplaced`, `diagnostics` et `totalRemainingSeconds`. Chaque segment peut porter `phases` (`setup`, `startup`, `run`, `unallocated`) pour revalider les cumuls humains ; ces données sont relues depuis la persistance, jamais acceptées dans le corps d'un déplacement. Les opérations sont lues depuis les instantanés figés, jamais reconstituées depuis le corps client. `includeCompleted=true` rend l'historique des OF terminés consultable avec le même droit de lecture. Un segment historique non résolu porte `orderId: null` et reste inventorié dans `legacy_operation_inventory`.
@@ -36,6 +40,16 @@ La réponse expose les ressources et leurs exceptions, les verrous, les zones, l
 `POST /operations/{id}/locks` et `DELETE /locks/{id}` utilisent les mêmes préconditions et un motif. La pose conserve auteur, périmètre et version sans créer de version de plan ; le retrait est audité. Les erreurs `CONFLICT` portent les violations stables dans `violations`, notamment `LOCK_CONFLICT` et `CALENDAR_CAPACITY`. Après 409 ou 412, le client relit l’état courant, conserve l’intention et exige une nouvelle confirmation distincte.
 
 Le flux `GET /sections/{id}/events` lit l’outbox sans la consommer pour chaque abonné. Il accepte `Last-Event-ID` ou `lastEventId`, envoie un signal de vie toutes les 15 s et interroge les nouveautés toutes les 2 s, avec rattrapage borné à 50 ms après une page de 100 événements. Un curseur invalide ou expiré produit `plan.reset`. Le navigateur déduplique, reporte le rendu pendant un glissement, gère `offline`/`online` et utilise au plus six replis périodiques de 10 s avant de continuer à tenter le SSE. Les choix sont tracés dans l’[ADR 0041](../decisions/0041-gantt-interactif.md) et la [preuve GNT-02](../recette/MES-027-preuve.md).
+
+### Scénarios, comparaison et restauration · CMP-02
+
+`GET /sections/{id}/scenarios` accepte `limit` entre 1 et 50 et un `cursor` keyset opaque. La liste et le détail séparent cycle, job, statut solveur et vérification indépendante. `job.progress` vaut `null` lorsqu’aucune progression n’est mesurée ; `elapsedSeconds` provient des timestamps et `budgetSeconds` de l’entrée persistée. `GET /sections/{id}/scenario-options` lit les OF `RELEASED` ou `IN_PROGRESS`, leur nombre d’opérations, les ressources, les slots, la version courante et les permissions. Aucune opération, capacité ou progression de remplacement n’est créée par ces lectures.
+
+La comparaison du navigateur porte sur la référence engagée et deux variantes au maximum. Section, date de référence, horizon, sélection, version de plan et empreinte métier doivent correspondre. Les hypothèses et paramètres divergents restent affichés. Seuls les résultats `OPTIMAL` ou `FEASIBLE` avec preuve `ACCEPTED` alimentent les différences et le classement ; `UNKNOWN`, `INFEASIBLE` et les résultats refusés restent consultables comme diagnostics, sans plan vide ni indicateur déduit. Les indicateurs sont calculés par `packages/domain/src/indicateurs.ts`, avec zéro distinct de non calculable, écarts signés et opération multisegment comptée une fois.
+
+`parameters.deterministicTimeBudget` est un nombre positif facultatif, distinct de `timeBudgetSeconds`. Il est conservé dans la photographie et dans sa relecture, donc dans l’empreinte de paramètres. La sélection d’OF entiers, le profil et la version référence invalident toute prévisualisation affichée qui ne correspond plus. Preview, apply, discard et restore réutilisent les jetons ENG-02, les droits courants et les empreintes vivantes ; une hypothèse de capacité non réalisée interdit l’engagement et un reliquat exige une variante liée explicite.
+
+`GET /sections/{id}/versions` expose parent, acteur, motif, horodatage, profil, paramètres, segments et changements. Les phases historiques `null` sont omises dans le contrat au lieu de devenir zéro. Pour une restauration, une allocation absente n’est déduite que pour un segment unique dont les phases vivantes totalisent exactement sa durée ; tout multisegment ou divergence reste refusé. La confirmation crée une nouvelle version après revalidation et invalide les brouillons dont la référence change. La migration 0014 donne au lecteur `aps.read` et `planning.history` sans droit d’écriture. Les choix sont tracés dans l’[ADR 0042](../decisions/0042-scenarios-comparaison.md) et la [preuve CMP-02](../recette/MES-028-preuve.md).
 
 ### Administration et accès local · ADM-02
 
@@ -64,7 +78,7 @@ Les erreurs internes ne renvoient pas leur message brut. Les choix, limites et p
 
 ### Création de simulation · SNP-02
 
-Le client transmet `schemaVersion`, `sectionId`, `horizonSeconds` (60 s à 90 jours), `profileId`, un libellé de 200 caractères au maximum, des paramètres `seed`/`threads`/`timeBudgetSeconds` bornés et au plus 20 hypothèses typées. `workOrderIds` est facultatif, sans doublon et limité à 1 000 UUID ; `parentSimulationId` est facultatif. Les variantes acceptées sont `breakdown` et `overtime` sur une ressource du périmètre avec bornes dans l'horizon, et `urgency` sur un OF sélectionné avec poids positif et `validUntil` facultative.
+Le client transmet `schemaVersion`, `sectionId`, `horizonSeconds` (60 s à 90 jours), `profileId`, un libellé de 200 caractères au maximum, des paramètres `seed`/`threads`/`timeBudgetSeconds` bornés, un `deterministicTimeBudget` positif facultatif et au plus 20 hypothèses typées. `workOrderIds` est facultatif, sans doublon et limité à 1 000 UUID ; `parentSimulationId` est facultatif. Les variantes acceptées sont `breakdown` et `overtime` sur une ressource du périmètre avec bornes dans l'horizon, et `urgency` sur un OF sélectionné avec poids positif et `validUntil` facultative.
 
 ```json
 {

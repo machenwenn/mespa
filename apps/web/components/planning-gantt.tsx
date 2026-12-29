@@ -20,6 +20,7 @@ import {
 
 import { useCsrf } from './command-form'
 import { GanttView } from './gantt-view'
+import { ScenarioConsole } from './scenario-console'
 import {
   ganttPixelsPerMs,
   ganttSegmentKey,
@@ -939,6 +940,19 @@ export function PlanningGantt({ sectionId, initialFrom, initialTo, onViewportCha
           </div>
         </div>
       </section>
+
+      {projection ? (
+        <ScenarioConsole
+          sectionId={sectionId}
+          projection={projection}
+          range={range}
+          onRefreshPlan={async () => loadProjectionRef.current(true)}
+          onSourceOperation={operationId => {
+            selectOperation(operationId)
+            document.getElementById('detail-operation')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }}
+        />
+      ) : null}
     </section>
   )
 }

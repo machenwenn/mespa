@@ -6,6 +6,7 @@ import { getPool } from '@/lib/db'
 import { erreurVersProblem, problemDetail } from '@/lib/erreurs'
 import { lireSession } from '@/lib/session'
 import { estCsrfValide } from '@/lib/csrf'
+import { optionsHorlogeRecette } from '@/lib/horloge-recette'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest, { params }: Params): Promise<NextRe
       acteurId: session.userId,
       correlationId,
       motif: 'Abandon explicite de la simulation par l’ordonnanceur',
-    })
+    }, optionsHorlogeRecette())
     return NextResponse.json({ schemaVersion: 1, simulationId, cycle: resultat.cycle, correlationId })
   } catch (erreur) {
     return erreurVersProblem(erreur, correlationId)

@@ -7,6 +7,7 @@ import { getPool } from '@/lib/db'
 import { erreurVersProblem, problemDetail } from '@/lib/erreurs'
 import { lireSession } from '@/lib/session'
 import { estCsrfValide } from '@/lib/csrf'
+import { dateRecette } from '@/lib/horloge-recette'
 
 export const dynamic = 'force-dynamic'
 
@@ -50,6 +51,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const resultat = await soumettreSimulationServeur(getPool(), {
       acteurId: session.userId,
       correlationId,
+      referenceDate: dateRecette(),
       cleIdempotence: cleIdempotence.data,
       commande: commande.data,
     })

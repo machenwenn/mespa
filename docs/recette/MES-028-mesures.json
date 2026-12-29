@@ -1,0 +1,143 @@
+{
+  "mission": "MES-028",
+  "case": "CMP-02",
+  "origin": "2027-01-07T23:00:00.000Z",
+  "timezone": "Europe/Paris",
+  "commit": "b4fead196ed820c6e6311c683c8e8d75348bcd9d",
+  "checks": {
+    "profile": {
+      "preview": true,
+      "publishedVersion": 2,
+      "frozenSeconds": 43200,
+      "limitedSeconds": 172800
+    },
+    "jobs": {
+      "variantA": {
+        "simulationId": "755dfe1f-100d-4cad-b70d-c57ebe078752",
+        "jobId": "b4ee53c1-39a0-4f8a-b10a-7db828c91a5d",
+        "state": "SUCCEEDED"
+      },
+      "variantB": {
+        "simulationId": "8fa3e8ec-d61d-499f-b6dc-04fb4fad9e5e",
+        "jobId": "3469f928-2dc3-42e3-a56e-05ab33060267",
+        "state": "SUCCEEDED",
+        "parentSimulationId": "755dfe1f-100d-4cad-b70d-c57ebe078752"
+      },
+      "progress": null
+    },
+    "reload": {
+      "urlPersisted": true,
+      "comparable": true,
+      "differencesOnly": true,
+      "synchronizedZoomWidths": [
+        28800,
+        28800,
+        28800
+      ],
+      "synchronizedScrollLeft": 500,
+      "filter": "OF-CMP-02-A",
+      "sourceReference": "OF-CMP-02-B"
+    },
+    "application": {
+      "planVersion": 2,
+      "appliedOrderId": "0ad44fad-8ef8-4f57-81e4-2321cb4222ed",
+      "remainingOrderId": "338ffe35-515a-48f1-bb37-5b2b4bd0dc46",
+      "otherVariant": "STALE",
+      "selectionAndProfileInvalidation": true,
+      "active": {
+        "segment_count": 2,
+        "slot_count": 2
+      }
+    },
+    "remainderAndDiscard": {
+      "simulationId": "78e34304-4b5e-47fc-8132-ca5e58ea19ec",
+      "parentSimulationId": "755dfe1f-100d-4cad-b70d-c57ebe078752",
+      "planVersion": 2,
+      "cycle": "DISCARDED"
+    },
+    "restore": {
+      "createdVersion": 3,
+      "targetVersion": 1,
+      "intermediateVersionsPreserved": true
+    },
+    "restoreRefusedAfterMaintenance": {
+      "status": 409,
+      "historyVersions": 3,
+      "currentVersion": 3,
+      "active": {
+        "segment_count": 2,
+        "slot_count": 1
+      }
+    },
+    "capacityHypothesisNotRealized": {
+      "simulationId": "45c96a38-5931-4571-8023-35a6c6ebbf78",
+      "status": 409,
+      "planVersion": 3
+    },
+    "reader": {
+      "compareScenarios": true,
+      "compareVersions": true,
+      "simulate": false,
+      "apply": false,
+      "restore": false
+    },
+    "realSolverStatuses": {
+      "optimal": {
+        "simulation_id": "72f257c2-d22a-49f7-851b-e420e363ff00",
+        "state": "SUCCEEDED",
+        "solver_status": "OPTIMAL",
+        "decision": "ACCEPTED"
+      },
+      "feasible": {
+        "simulation_id": "5169252d-72b5-4a99-9485-72a9bf59129a",
+        "state": "SUCCEEDED",
+        "solver_status": "FEASIBLE",
+        "decision": "ACCEPTED"
+      },
+      "unknown": {
+        "simulation_id": "629c02cc-f702-4386-8a45-ab9502deb9d0",
+        "state": "FAILED",
+        "solver_status": "UNKNOWN",
+        "decision": "REJECTED"
+      },
+      "controllerRefused": {
+        "simulation_id": "edf2a1ae-06df-4839-8768-40b9347a4654",
+        "state": "FAILED",
+        "solver_status": "OPTIMAL",
+        "decision": "REJECTED"
+      }
+    },
+    "feasibleActions": {
+      "compareOptimal": true,
+      "previewStatus": 200,
+      "confirmationEnabled": true,
+      "applied": false
+    },
+    "unknownActions": {
+      "diagnostic": true,
+      "ranking": false,
+      "previewStatus": 409
+    },
+    "controllerRefusedActions": {
+      "diagnostic": true,
+      "ranking": false,
+      "previewStatus": 409
+    },
+    "infeasibleActions": {
+      "state": "FAILED",
+      "solver_status": "INFEASIBLE",
+      "decision": "REJECTED",
+      "diagnostic": true,
+      "ranking": false,
+      "previewStatus": 409
+    }
+  },
+  "environment": {
+    "node": "v22.24.0",
+    "platform": "linux x64",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz",
+    "chromium": "161.0.8219.4",
+    "postgresql": "17.12 (Debian 17.12-0+deb13u1)",
+    "python": "/tmp/mespa-mes028-venv/bin/python"
+  }
+}

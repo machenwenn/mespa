@@ -709,7 +709,7 @@ function AdministrationConsoleInner(props: Props) {
 
       <section id="profils">
         <h2>Profils, simulations et audit</h2>
-        <p>Les paramètres de section utilisent les versions MES-023 disponibles. Le raccordement final des scénarios reste prévu par MES-028.</p>
+        <p>Les paramètres de section utilisent les versions de profil disponibles. Les scénarios, leur comparaison et la restauration se pilotent depuis le Gantt de la section avec les permissions courantes.</p>
         <Table caption="Versions de profils disponibles" headers={['Section', 'Code', 'Version', 'Gel (s)', 'Limitée (s)', 'Création']}>
           {data.profiles.map(profile => (
             <tr key={profile.id}>

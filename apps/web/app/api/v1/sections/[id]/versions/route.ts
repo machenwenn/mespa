@@ -2,6 +2,7 @@
 // Droit minimal : planning.history. Chaque version conserve parent, source,
 // acteur, motif et modifications (REQ-HIST-001).
 
+import { VersionListResponse } from '@mespa/contracts'
 import { controlerDroit, enTransaction, lireVersions } from '@mespa/persistence'
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
@@ -32,21 +33,28 @@ export async function GET(req: NextRequest, { params }: Params): Promise<NextRes
     })
 
     const versions = await lireVersions(pool, sectionId)
-    return NextResponse.json({
+    return NextResponse.json(VersionListResponse.parse({
       schemaVersion: 1,
       sectionId,
-      versions: versions.map(v => ({
-        id: v.id,
-        version: v.version,
-        parentVersionId: v.parentVersionId,
-        source: v.source,
-        actorId: v.actorId,
-        motive: v.motive,
-        createdAt: v.createdAt.toISOString(),
-        segments: v.segments,
-        changes: v.changes,
+      versions: versions.map(version => ({
+        id: version.id,
+        version: version.version,
+        parentVersionId: version.parentVersionId,
+        parentVersion: version.parentVersion,
+        source: version.source,
+        actorId: version.actorId,
+        actorName: version.actorName,
+        motive: version.motive,
+        createdAt: version.createdAt.toISOString(),
+        segments: version.segments,
+        changes: version.changes,
+        simulationId: version.simulationId,
+        profileId: version.profileId,
+        profileVersion: version.profileVersion,
+        parameters: version.parameters,
       })),
-    })
+      correlationId,
+    }))
   } catch (erreur) {
     return erreurVersProblem(erreur, correlationId)
   }

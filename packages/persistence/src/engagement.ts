@@ -7,7 +7,7 @@ import {
 } from '@mespa/contracts'
 import {
   calculerIndicateurs,
-  comparerIndicateurs,
+  comparerIndicateursDetaille,
   recomposerPlanSelection,
   verifierRecompositionOriginal,
   VERSION_REGLE_CHARGE,
@@ -45,7 +45,7 @@ import {
   type SegmentCommande,
   type TraceRefus,
 } from './planning.js'
-import { annulerJob, lireEntreeSimulation, transitionSimulation, type SimulationInputRow, type SimulationRow } from './simulations.js'
+import { annulerJob, invaliderSimulationsReference, lireEntreeSimulation, transitionSimulation, type SimulationInputRow, type SimulationRow } from './simulations.js'
 import { verrouillerPerimetreSections, type VersionVerrouillee } from './verrous.js'
 
 export interface CommandePreviewSimulation {
@@ -73,12 +73,17 @@ export interface EffetVoisinPreview {
 
 export interface IndicateursPreviewDto {
   ofIncomplets: number
+  ofSansEcheance: number
   retardCumuleSeconds: number
   retardMaxSeconds: number
   ofUrgentsEnRetard: number
   operationsDeplacees: number
   decalageAbsoluSeconds: number
+  operationsDeplaceesParZone: Record<string, number>
+  setupCount: number
+  setupSeconds: number
   chargeParSlot: Record<string, number>
+  ratioChargeParSlot: Record<string, number | null>
   picEffectifParGroupe: Record<string, number>
 }
 
@@ -95,7 +100,7 @@ export interface ResultatPreviewSimulation {
   indicators: {
     before: IndicateursPreviewDto
     after: IndicateursPreviewDto
-    delta: ReturnType<typeof comparerIndicateurs>
+    delta: ReturnType<typeof comparerIndicateursDetaille>
   }
   neighborEffects: EffetVoisinPreview[]
 }
@@ -341,19 +346,28 @@ async function lireResultatPersiste(client: PoolClient, simulationId: string): P
   }
 }
 
-function recordMap(values: Map<string, number>): Record<string, number> {
+function recordMap(values: ReadonlyMap<string, number>): Record<string, number> {
+  return Object.fromEntries([...values.entries()].sort(([a], [b]) => a.localeCompare(b)))
+}
+
+function recordNullableMap(values: ReadonlyMap<string, number | null>): Record<string, number | null> {
   return Object.fromEntries([...values.entries()].sort(([a], [b]) => a.localeCompare(b)))
 }
 
 function indicateursDto(values: IndicateursComparaison): IndicateursPreviewDto {
   return {
     ofIncomplets: values.ofIncomplets,
+    ofSansEcheance: values.ofSansEcheance,
     retardCumuleSeconds: values.retardCumuleSeconds,
     retardMaxSeconds: values.retardMaxSeconds,
     ofUrgentsEnRetard: values.ofUrgentsEnRetard,
     operationsDeplacees: values.operationsDeplacees,
     decalageAbsoluSeconds: values.decalageAbsoluSeconds,
+    operationsDeplaceesParZone: recordMap(values.operationsDeplaceesParZone),
+    setupCount: values.setupCount,
+    setupSeconds: values.setupSeconds,
     chargeParSlot: recordMap(values.chargeParSlot),
+    ratioChargeParSlot: recordNullableMap(values.ratioChargeParSlot),
     picEffectifParGroupe: recordMap(values.picEffectifParGroupe),
   }
 }
@@ -371,10 +385,15 @@ function calculerIndicateursPreview(
     operations,
     fenetre: { debut: 0, fin: contexte.horizonSeconds },
     maintenantSeconds: contexte.nowSeconds,
+    zones: contexte.zones,
+    secondesOuvertesParSlot: new Map(contexte.slots.map(slot => [
+      slot.id,
+      slot.windows.reduce((total, window) => total + Math.max(0, window.end - window.start), 0),
+    ])),
   }
   const before = calculerIndicateurs({ ...commun, segments: avant })
   const after = calculerIndicateurs({ ...commun, segments: apres, segmentsReference: avant })
-  return { before: indicateursDto(before), after: indicateursDto(after), delta: comparerIndicateurs(before, after) }
+  return { before: indicateursDto(before), after: indicateursDto(after), delta: comparerIndicateursDetaille(before, after) }
 }
 
 function effetsVoisins(
@@ -855,6 +874,14 @@ export async function appliquerSimulation(
         sectionId: simulation.section_id,
         source: 'aps',
         simulationId: c.simulationId,
+      })
+      await invaliderSimulationsReference(client, {
+        sectionId: simulation.section_id,
+        exceptSimulationId: c.simulationId,
+        planVersionId: versionId,
+        acteurId: c.acteurId,
+        correlationId: c.correlationId,
+        now,
       })
       const resultat: ResultatApplicationSimulation = {
         version: nouvelleVersion,

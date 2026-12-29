@@ -1076,12 +1076,27 @@ export interface VersionPlan {
   id: string
   version: number
   parentVersionId: string | null
+  parentVersion: number | null
   source: 'manual' | 'aps'
   actorId: string | null
+  actorName: string | null
   motive: string
   createdAt: Date
   segments: SegmentCommande[]
   changes: { operationId: string; before: SegmentCommande[]; after: SegmentCommande[] }[]
+  simulationId: string | null
+  profileId: string | null
+  profileVersion: number | null
+  parameters: Record<string, unknown> | null
+}
+
+function segmentHistoriqueDto(segment: SegmentCommande): SegmentCommande {
+  return {
+    ...segment,
+    startAt: new Date(segment.startAt).toISOString(),
+    endAt: new Date(segment.endAt).toISOString(),
+    phases: segment.phases ?? undefined,
+  }
 }
 
 /** Historique d'une section (REQ-HIST-001) : chaque version conserve parent, source, acteur, heure, motif et modifications. */
@@ -1090,14 +1105,22 @@ export async function lireVersions(pool: Pool, sectionId: string): Promise<Versi
     id: string
     version: number
     parent_version_id: string | null
+    parent_version: number | null
     source: string
     actor_id: string | null
+    actor_name: string | null
     motive: string
     created_at: Date
     segments: SegmentCommande[] | null
     changes: { operationId: string; before: SegmentCommande[]; after: SegmentCommande[] }[] | null
+    simulation_id: string | null
+    profile_id: string | null
+    profile_version: number | null
+    parameters: unknown
   }>(
-    `SELECT v.id, v.version, v.parent_version_id, v.source, v.actor_id, v.motive, v.created_at,
+    `SELECT v.id, v.version, v.parent_version_id, parent.version AS parent_version,
+            v.source, v.actor_id, u.display_name AS actor_name, v.motive, v.created_at,
+            scenario.simulation_id, scenario.profile_id, scenario.profile_version, scenario.parameters,
             (SELECT json_agg(json_build_object('operationId', s.operation_id, 'slotId', s.slot_id,
                        'startAt', s.start_at, 'endAt', s.end_at, 'phases', s.phases) ORDER BY s.start_at)
                FROM plan_segment s WHERE s.version_id = v.id) AS segments,
@@ -1105,6 +1128,18 @@ export async function lireVersions(pool: Pool, sectionId: string): Promise<Versi
                        'before', c.before_segments, 'after', c.after_segments))
                FROM plan_change c WHERE c.version_id = v.id) AS changes
      FROM plan_version v
+     LEFT JOIN plan_version parent ON parent.id = v.parent_version_id
+     LEFT JOIN mespa_user u ON u.id = v.actor_id
+     LEFT JOIN LATERAL (
+       SELECT s.id AS simulation_id, si.payload->'parameters' AS parameters,
+              NULLIF(si.payload->'sections'->0->>'profileId', '')::uuid AS profile_id,
+              NULLIF(si.payload->'sections'->0->>'profileVersion', '')::int AS profile_version
+       FROM simulation_applied_order applied
+       JOIN simulation s ON s.id = applied.simulation_id
+       JOIN simulation_input si ON si.id = s.input_id
+       WHERE applied.plan_version_id = v.id
+       ORDER BY s.created_at DESC, s.id DESC LIMIT 1
+     ) scenario ON TRUE
      WHERE v.section_id = $1
      ORDER BY v.version`,
     [sectionId],
@@ -1113,17 +1148,25 @@ export async function lireVersions(pool: Pool, sectionId: string): Promise<Versi
     id: row.id,
     version: row.version,
     parentVersionId: row.parent_version_id,
+    parentVersion: row.parent_version,
     source: row.source as 'manual' | 'aps',
     actorId: row.actor_id,
+    actorName: row.actor_name,
     motive: row.motive,
     createdAt: row.created_at,
     // json_build_object sérialise timestamptz au format PostgreSQL : normalisé en ISO JS.
-    segments: (row.segments ?? []).map(s => ({
-      ...s,
-      startAt: new Date(s.startAt).toISOString(),
-      endAt: new Date(s.endAt).toISOString(),
+    segments: (row.segments ?? []).map(segmentHistoriqueDto),
+    changes: (row.changes ?? []).map(change => ({
+      ...change,
+      before: change.before.map(segmentHistoriqueDto),
+      after: change.after.map(segmentHistoriqueDto),
     })),
-    changes: row.changes ?? [],
+    simulationId: row.simulation_id,
+    profileId: row.profile_id,
+    profileVersion: row.profile_version,
+    parameters: row.parameters !== null && typeof row.parameters === 'object' && !Array.isArray(row.parameters)
+      ? row.parameters as Record<string, unknown>
+      : null,
   }))
 }
 

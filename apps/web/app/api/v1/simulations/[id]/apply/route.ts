@@ -7,6 +7,7 @@ import { getPool } from '@/lib/db'
 import { erreurVersProblem, problemDetail } from '@/lib/erreurs'
 import { lireSession } from '@/lib/session'
 import { estCsrfValide } from '@/lib/csrf'
+import { optionsHorlogeRecette } from '@/lib/horloge-recette'
 
 export const dynamic = 'force-dynamic'
 
@@ -66,7 +67,7 @@ export async function POST(req: NextRequest, { params }: Params): Promise<NextRe
       previewToken: commande.data.previewToken,
       motif: commande.data.reason,
       versionAttendue,
-    })
+    }, optionsHorlogeRecette())
     return NextResponse.json(SimulationApplyResponse.parse({
       schemaVersion: 1,
       planVersion: resultat.version,
