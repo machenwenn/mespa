@@ -33,8 +33,9 @@ async function refuseAdminApply(ctx: ScenarioContext, simulationId: string): Pro
   const previewResponse = await postCsrf(adminContext, runtime, `/api/v1/simulations/${simulationId}/preview`, {
     schemaVersion: 1, workOrderIds: [orderId],
   })
-  expect(previewResponse.status()).toBe(200)
-  const preview = SimulationPreviewResponse.parse(await previewResponse.json())
+  const previewBody = await previewResponse.text()
+  expect(previewResponse.status(), previewBody.slice(0, 16_000)).toBe(200)
+  const preview = SimulationPreviewResponse.parse(JSON.parse(previewBody))
   const before = await planSnapshot(runtime.pool, world.sections.A.id)
   const applyResponse = await postCsrf(adminContext, runtime, `/api/v1/simulations/${simulationId}/apply`, {
     schemaVersion: 1,
