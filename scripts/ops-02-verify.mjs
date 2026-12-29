@@ -226,7 +226,7 @@ export async function verifyRecovery(env = process.env) {
     firstWorker = undefined
     secondWorker = await startWorker(pool, workerId)
     const terminalJobs = await waitExpiredJobs(pool, expiredIds)
-    const recoveredJobs = await pool.query('SELECT id, state FROM job WHERE id = ANY($1::uuid[]) ORDER BY id', [expiredIds])
+    const recoveredJobs = await pool.query('SELECT id, state, attempt, last_error FROM job WHERE id = ANY($1::uuid[]) ORDER BY id', [expiredIds])
     const expiredLeaseRecovery = expiredIds.length > 0 && terminalJobs &&
       recoveredJobs.rows.every(row => row.state === 'SUCCEEDED')
     await stopWorker(secondWorker)
