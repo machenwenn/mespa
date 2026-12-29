@@ -1,0 +1,175 @@
+{
+  "schema": "mespa-rec02-executions-v1",
+  "mission": "MES-031",
+  "baseCommit": "fec5b7aef490a2a7f88750bd321416b5e72b26f2",
+  "candidateCommit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+  "ciRun": "https://github.com/machenwenn/mespa/actions/runs/52598087008",
+  "generatedAt": "2026-12-29T19:45:17.355Z",
+  "scope": "Preuves techniques synthétiques et expurgées ; aucune mesure de site, signature humaine ou autorisation de production.",
+  "executions": [
+    {
+      "id": "GAM-02",
+      "status": "réussi",
+      "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+      "artifact": "https://github.com/machenwenn/mespa/actions/runs/52598087008/job/162756552381",
+      "command": "pnpm --filter @mespa/persistence test && pnpm --filter @mespa/web test",
+      "observed": "Quatre UUID stables, trois précédences et 39 600 s relus dans la projection HTTP ; persistance 50/50 et web 60/60, zéro ignoré.",
+      "skipped": 0,
+      "ciRun": "https://github.com/machenwenn/mespa/actions/runs/52598087008",
+      "changes": "Chemin rejoué sur e06b8c3 après les changements REC-02 et Next ; E2E-02 vérifie aussi les quatre opérations et 39 600 s persistés."
+    },
+    {
+      "id": "CHG-02",
+      "status": "réussi",
+      "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+      "artifact": "https://github.com/machenwenn/mespa/actions/runs/52598087008/job/162756552293",
+      "command": "pnpm --filter @mespa/worker test",
+      "observed": "Le worker persiste un segment de 36 000 s pour 100 pièces à 3 600 s pour dix ; 64/64 tests, zéro ignoré.",
+      "skipped": 0,
+      "ciRun": "https://github.com/machenwenn/mespa/actions/runs/52598087008",
+      "changes": "Charge réelle rejouée jusqu’au worker sur e06b8c3 ; aucun ancien résultat favorable repris."
+    },
+    {
+      "id": "SNP-02",
+      "status": "réussi",
+      "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+      "artifact": "rec-02/ci/snp-02.tap",
+      "command": "node --test scripts/snp-02.test.mjs",
+      "observed": "1/1 : POST HTTP 202, photographie v2 serveur, job worker et CP-SAT réels, résultat verified=true et rejeu idempotent identique ; zéro ignoré.",
+      "skipped": 0,
+      "ciRun": "https://github.com/machenwenn/mespa/actions/runs/52598087008",
+      "changes": "Nouveau job REC-02 162756552569 exécuté sur e06b8c3 avec PostgreSQL, Next, worker et Python réels."
+    },
+    {
+      "id": "OPT-04",
+      "status": "réussi",
+      "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+      "artifact": "https://github.com/machenwenn/mespa/actions/runs/52598087008/job/162756552365",
+      "command": "node --test scripts/opt-04.test.mjs",
+      "observed": "OPT-04 3/3, adaptateur 57/57 et Python 40/40 : créneaux, alternatives, précédences, réglages et refus indépendant vérifiés ; zéro ignoré.",
+      "skipped": 0,
+      "ciRun": "https://github.com/machenwenn/mespa/actions/runs/52598087008",
+      "changes": "Contraintes et budgets inchangés ; famille solveur rejouée sur e06b8c3."
+    },
+    {
+      "id": "HUM-02",
+      "status": "réussi",
+      "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+      "artifact": "https://github.com/machenwenn/mespa/actions/runs/52598087008/job/162756552293",
+      "command": "pnpm --filter @mespa/worker test",
+      "observed": "Capacités locales par phase et plage exercées avec CP-SAT et persistence ; surconsommation d’une seconde rejetée, worker 64/64, zéro ignoré.",
+      "skipped": 0,
+      "ciRun": "https://github.com/machenwenn/mespa/actions/runs/52598087008",
+      "changes": "Effectifs et plages non réduits ; contre-exemples personnel rejoués sur e06b8c3."
+    },
+    {
+      "id": "PRI-02",
+      "status": "réussi",
+      "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+      "artifact": "https://github.com/machenwenn/mespa/actions/runs/52598087008/job/162756552365",
+      "command": "pnpm --filter @mespa/solver-adapter test",
+      "observed": "57/57 : urgence avant standard, stabilité à retard égal, gel protégé, compromis quantifiés et UNKNOWN sans valeur inventée ; zéro ignoré.",
+      "skipped": 0,
+      "ciRun": "https://github.com/machenwenn/mespa/actions/runs/52598087008",
+      "changes": "Priorités, objectif lexicographique et stabilité rejoués sur e06b8c3 sans modifier les pondérations."
+    },
+    {
+      "id": "VER-02",
+      "status": "réussi",
+      "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+      "artifact": "https://github.com/machenwenn/mespa/actions/runs/52598087008/job/162756552293",
+      "command": "pnpm --filter @mespa/worker test",
+      "observed": "64/64 : collisions, durées, personnel, précédences, gel, réglages et preuves altérées refusés sans mutation ; zéro ignoré.",
+      "skipped": 0,
+      "ciRun": "https://github.com/machenwenn/mespa/actions/runs/52598087008",
+      "changes": "Contre-exemples du contrôleur original rejoués sur e06b8c3 ; aucun diagnostic filtré."
+    },
+    {
+      "id": "ENG-02",
+      "status": "réussi",
+      "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+      "artifact": "https://github.com/machenwenn/mespa/actions/runs/52598087008/job/162756552381",
+      "command": "pnpm --filter @mespa/persistence test && pnpm --filter @mespa/web test",
+      "observed": "Sélection relue et engagée une seule fois, deux clés concurrentes sans double effet, exclusions et versions périmées refusées ; persistance 50/50 et web 60/60.",
+      "skipped": 0,
+      "ciRun": "https://github.com/machenwenn/mespa/actions/runs/52598087008",
+      "changes": "Concurrence, idempotence et revalidation rejouées sur e06b8c3 et dans E2E-02."
+    },
+    {
+      "id": "ADM-02",
+      "status": "réussi",
+      "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+      "artifact": "https://github.com/machenwenn/mespa/actions/runs/52598087008/job/162756552381",
+      "command": "pnpm --filter @mespa/web test",
+      "observed": "Web 60/60 dont ancienne session à 401 sans création et audit user.role.revoke ; récupération 5/5 au job 162756552569 et SEC-01 4/4 au job 162756552427, zéro ignoré.",
+      "skipped": 0,
+      "ciRun": "https://github.com/machenwenn/mespa/actions/runs/52598087008",
+      "changes": "Assertion de révocation ajoutée puis rejouée ; lanceur Next et télémétrie par défaut testés sur e06b8c3."
+    },
+    {
+      "id": "GNT-02",
+      "status": "réussi",
+      "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+      "artifact": "https://github.com/machenwenn/mespa/actions/runs/52598087008/job/162756552381",
+      "command": "pnpm --filter @mespa/web test",
+      "observed": "Translation stricte, conflit de version, portées et SSE exercés ; E2E-02 confirme reconnexion sans rechargement et absence de double effet, web 60/60.",
+      "skipped": 0,
+      "ciRun": "https://github.com/machenwenn/mespa/actions/runs/52598087008",
+      "changes": "Consommateurs Gantt rejoués sur e06b8c3 ; les délais de notification du site restent un prérequis OPS-02 distinct."
+    },
+    {
+      "id": "CMP-02",
+      "status": "réussi",
+      "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+      "artifact": "https://github.com/machenwenn/mespa/actions/runs/52598087008/job/162756552381",
+      "command": "pnpm --filter @mespa/persistence test && pnpm --filter @mespa/web test",
+      "observed": "Comparaison, explication, application et restauration contrôlées ; E2E-02 restaure la version 2 en version 4 avec historique préservé, zéro ignoré.",
+      "skipped": 0,
+      "ciRun": "https://github.com/machenwenn/mespa/actions/runs/52598087008",
+      "changes": "Scénarios et restauration rejoués sur e06b8c3 sans écraser l’historique."
+    },
+    {
+      "id": "E2E-02",
+      "status": "réussi",
+      "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+      "artifact": "rec-02/e2e/ci/summary-e2e.json",
+      "command": "pnpm test:e2e && pnpm test:e2e:atelier",
+      "observed": "CI : MICRO 3/3 et ATELIER 1/1 sur Chromium/Firefox, refus 403/409 sans mutation, reprise attempt 2, 500 opérations et skipped=0 ; MICRO local également 3/3.",
+      "skipped": 0,
+      "ciRun": "https://github.com/machenwenn/mespa/actions/runs/52598087008",
+      "changes": "Installations neuves rejouées sur e06b8c3 ; migration depuis la référence validée séparément par 19/19 tests au job 162756551843."
+    },
+    {
+      "id": "PERF-02",
+      "status": "non exécuté",
+      "artifact": null,
+      "command": null,
+      "observed": "Campagne non rejouée sur e06b8c3. L’historique MES-030 reste échoué et incomplet : calculs 1 000 opérations non démontrés, seuils dépassés et cellules VUE/VOLUME/métriques absentes ; aucune ancienne mesure favorable n’est promue.",
+      "skipped": null,
+      "ciRun": null,
+      "changes": "Changements candidat évalués, mais la matrice de charge complète et le matériel de référence restent à exécuter ; les rapports MES-030 sont historiques."
+    },
+    {
+      "id": "OPS-02",
+      "status": "réussi",
+      "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+      "artifact": "rec-02/ops02-physical-e06b8c343863.json",
+      "command": "MESPA_TEST_COMMIT=e06b8c343863cab4783b1c20f93f16a2eec3300c MESPA_OPS02_CLEANUP=1 node scripts/ops-02.mjs --mode physical --report-dir /tmp/mes031-e06-ops02",
+      "observed": "Reprise physique locale réussie : RPO 0,405 s, RTO 7,724 s, WAL et marqueur récupérés, differences=[], aucun double effet, retour applicatif et modes dégradés contrôlés, backupPublished=false. CI dédiée absente ; délais de notification et retour répété sur site non mesurés.",
+      "skipped": 0,
+      "ciRun": null,
+      "changes": "Exécution locale sur e06b8c3 avec topologie loopback approuvée ; aucun identifiant CI n’est inventé et les prérequis du site restent ouverts."
+    },
+    {
+      "id": "REC-02",
+      "status": "réussi",
+      "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+      "artifact": "rec-02/ci/rec-02-journees-e06b8c343863.json",
+      "command": "node scripts/rec-02.mjs --report-dir recette-artifacts/rec02",
+      "observed": "Job 162756552569 : unitaires 18/18, récupération 5/5, SNP-02 1/1 et deux journées OPTIMAL/ACCEPTED avec 5 opérations transmises et aucune violation ; scénario local également réussi.",
+      "skipped": 0,
+      "ciRun": "https://github.com/machenwenn/mespa/actions/runs/52598087008",
+      "changes": "Nouveaux outillage et consommateurs exécutés sur e06b8c3 ; seuls les présents documents de preuve sont postérieurs au commit de code."
+    }
+  ]
+}

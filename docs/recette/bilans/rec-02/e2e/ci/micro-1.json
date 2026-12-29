@@ -1,0 +1,151 @@
+{
+  "mission": "MES-029",
+  "case": "E2E-02",
+  "profile": "MICRO",
+  "seed": 42,
+  "origin": "2027-01-11T00:00:00.000Z",
+  "timezone": "Europe/Paris",
+  "commit": "e06b8c343863cab4783b1c20f93f16a2eec3300c",
+  "status": "passed",
+  "skipped": 0,
+  "checks": {
+    "adminWithoutApply": {
+      "status": 200,
+      "permissions": [
+        "admin.audit.read",
+        "admin.calendar.read",
+        "admin.calendar.write",
+        "admin.organization.read",
+        "admin.organization.write",
+        "admin.routing.read",
+        "admin.routing.write",
+        "admin.users",
+        "admin.workforce.read",
+        "admin.workforce.write",
+        "aps.profile.publish",
+        "aps.profile.read",
+        "aps.read",
+        "aps.simulate",
+        "planning.history",
+        "planning.read",
+        "work-order.create",
+        "work-order.progress",
+        "work-order.read",
+        "work-order.release"
+      ]
+    },
+    "gam02": {
+      "operations": 4,
+      "totalSeconds": 39600,
+      "stored": {
+        "operations": 4,
+        "seconds": 39600,
+        "slots": 8
+      }
+    },
+    "microInitialAssignments": {
+      "version": 7,
+      "unplacedOperationId": "95d5a051-864b-45b4-8b93-b2d70e0aaf24"
+    },
+    "initialGantt": {
+      "version": 7,
+      "unplaced": 1,
+      "maintenances": 1,
+      "capacities": [
+        8,
+        5,
+        2
+      ]
+    },
+    "microPlanCompleted": {
+      "version": 8,
+      "segments": 8,
+      "unplaced": 0
+    },
+    "realSimulation": {
+      "simulationId": "a46f0759-03ae-42aa-9308-5f103f97451b",
+      "jobId": "6f62585f-f9e0-42ab-b0b2-68cb9d50c58c",
+      "inputId": "0b6bd2fc-55f2-4a14-bcfb-ec88af897aca",
+      "correlationId": "053dcd97-c160-4ecb-9d9e-5c3bf648baa2",
+      "workerId": "worker-e2e-838c0f6022d8-1",
+      "workerProcessId": 4503,
+      "webProcessId": 4495,
+      "verification": "ACCEPTED"
+    },
+    "adminApplyRefused": {
+      "previewStatus": 200,
+      "applyStatus": 403,
+      "unchanged": true
+    },
+    "breakdownVariant": {
+      "simulationId": "d66f16b9-5faa-4351-9a75-a1c17d90211d",
+      "parentSimulationId": "a46f0759-03ae-42aa-9308-5f103f97451b",
+      "comparable": true,
+      "activeVersion": 8,
+      "resourceId": "c6423e4b-ec41-4478-86cf-8a8bf6065b6d",
+      "startAt": "2027-01-14T08:00:00.000Z",
+      "endAt": "2027-01-14T10:00:00.000Z"
+    },
+    "moveAndSse": {
+      "operationId": "f1913332-8066-487c-9c23-331fbf70481f",
+      "from": "2027-01-14T19:00:00.000Z",
+      "to": "2027-01-14T23:00:00.000Z",
+      "version": 9,
+      "lockAdded": true
+    },
+    "staleScenarioConflict": {
+      "status": 409,
+      "versionUnchanged": 9
+    },
+    "incompatibleSelection": {
+      "status": 409,
+      "unchanged": true
+    },
+    "applyReplayAndReconnect": {
+      "simulationId": "72668ab6-dd39-4567-8eb2-f638dd5ffb15",
+      "appliedVersion": 10,
+      "appliedOrderId": "c68337fd-af7f-4257-a70c-7d7aa13a46b3",
+      "excludedOrderId": "b5bdf90e-295a-4441-ac75-478b103dcee1",
+      "excludedUnchanged": true,
+      "replayed": true,
+      "versions": 10,
+      "reconnectWithoutManualReload": true
+    },
+    "processRestart": {
+      "before": 10,
+      "after": 10,
+      "versionsPreserved": 10,
+      "locksPreserved": 1,
+      "resultsPreserved": 3,
+      "oldWorkerProcessId": 4503,
+      "oldWebProcessId": 4495,
+      "newWorkerProcessId": 5091,
+      "newWebProcessId": 5085,
+      "heartbeatsBefore": 39,
+      "heartbeatsAfter": 40
+    },
+    "restore": {
+      "targetVersion": 9,
+      "createdVersion": 11,
+      "historyPreserved": true
+    },
+    "readerAndSecondSection": {
+      "readerWriteStatus": 403,
+      "readerCrossSectionStatus": 403,
+      "schedulerCrossSectionStatus": 403,
+      "secondSimulationId": "cc1dce24-3bfa-473c-bffc-4cbbe59bdbaa",
+      "secondSection": "74f6d05d-7ecb-4738-8ee6-707d866a11a2",
+      "outsideOperations": 0,
+      "sectionAUnchanged": true
+    }
+  },
+  "browsers": {
+    "chromium": "161.0.8219.4",
+    "firefox": "162.0.1"
+  },
+  "environment": {
+    "node": "v24.24.0",
+    "python": "python3",
+    "postgresql": "17.12"
+  }
+}

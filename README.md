@@ -8,7 +8,7 @@ MESPA est un projet de logiciel de pilotage de production (MES). Le premier jalo
 
 - [Plan de développement et dépendances](docs/plan.md) · [Consignes de lancement des agents](docs/missions/README.md)
 - [MES-030 · Charge et reprise](docs/missions/MES-030.md) · [Preuve PERF-02/OPS-02](docs/recette/MES-030-preuve.md).
-- [MES-031 · Recette préalable au pilote](docs/missions/MES-031.md) · [ADR 0046](docs/decisions/0046-classification-rec-02.md).
+- [MES-031 · Recette préalable au pilote](docs/missions/MES-031.md) · [Preuve candidate](docs/recette/MES-031-preuve.md) · [Matrice REC-02](docs/recette/bilans/REC-02-traceabilite.md) · [ADR 0046](docs/decisions/0046-classification-rec-02.md).
 - [Recette commune](docs/recette/lot-2.md) · [Modèle de preuve](docs/recette/preuve.md) · [Décision d’intégration](docs/decisions/0031-integration.md).
 - Guides REC-02 : [ordonnanceur](docs/exploitation/rec-02-ordonnanceur.md) · [superviseur](docs/exploitation/rec-02-superviseur.md) · [exploitation](docs/exploitation/rec-02-exploitation.md).
 

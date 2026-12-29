@@ -1,0 +1,27 @@
+✔ REC-02 · historique et candidat distincts, absence MES-019 visible (2.345638ms)
+✔ REC-02 · une preuve historique ne valide pas un autre commit (0.707734ms)
+✔ REC-02 · matrice complète propose seulement la revue humaine (0.605451ms)
+✔ REC-02 · CI absente ou test critique ignoré maintient la suspension (0.931672ms)
+✔ REC-02 · refuse les exécutions dupliquées ou inconnues (0.618801ms)
+▶ REC-02 · un succès exige des preuves non vides et un résultat observable
+  ✔ artifact (1.121626ms)
+  ✔ command (0.278058ms)
+  ✔ observed (0.415215ms)
+  ✔ ciRun (0.486822ms)
+  ✔ changes (0.338019ms)
+  ✔ observed absent (0.406901ms)
+✔ REC-02 · un succès exige des preuves non vides et un résultat observable (3.787606ms)
+✔ REC-02 · ne devine pas le commit testé depuis le commit de départ (0.550478ms)
+✔ REC-02 · distingue un défaut bloquant d’un objectif de service non atteint (0.563157ms)
+✔ REC-02 · chaque écart indique le test, le responsable et le critère de sortie (0.317277ms)
+✔ REC-02 · deux journées synthétiques explicites et identiques pour les deux plans (114.43698ms)
+✔ REC-02 · clés initiales et règles de réglage propagées au worker et au contrôleur (8.061413ms)
+✔ REC-02 · référence vérifiée et comparaison identique sans écart inventé (3.932353ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 298.926816
